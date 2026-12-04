@@ -1,0 +1,17 @@
+{
+  "name": {
+    "zh": "厦门大学马来西亚分校",
+    "en": "Xiamen University Malaysia",
+    "ms": "Universiti Xiamen Malaysia"
+  },
+  "short_name": "XMUM",
+  "primary_color": "#1e4fa3",
+  "logo": "logo.png",
+  "languages": [
+    "zh",
+    "en",
+    "ms"
+  ],
+  "default_language": "en",
+  "walking_speed_mps": 1.2
+}

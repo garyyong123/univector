@@ -1,0 +1,3146 @@
+{
+  "meta": {
+    "name": "Sample University (fictional demo campus)",
+    "version": 1
+  },
+  "buildings": [
+    {
+      "id": "MB",
+      "name": {
+        "zh": "Main Building",
+        "en": "Main Building",
+        "ms": "Bangunan Utama"
+      },
+      "footprint": [
+        [
+          20.0,
+          25.0
+        ],
+        [
+          85.0,
+          25.0
+        ],
+        [
+          85.0,
+          60.0
+        ],
+        [
+          20.0,
+          60.0
+        ]
+      ],
+      "floors": [
+        0,
+        1,
+        2
+      ],
+      "floor_labels": {
+        "0": "G",
+        "1": "1",
+        "2": "2"
+      },
+      "entrances": [
+        "MB_0_entrance_south",
+        "MB_0_entrance_east"
+      ],
+      "has_indoor": true,
+      "height_m": 14
+    },
+    {
+      "id": "LIB",
+      "name": {
+        "zh": "Library",
+        "en": "Library",
+        "ms": "Perpustakaan"
+      },
+      "footprint": [
+        [
+          115.0,
+          30.0
+        ],
+        [
+          180.0,
+          30.0
+        ],
+        [
+          180.0,
+          58.0
+        ],
+        [
+          115.0,
+          58.0
+        ]
+      ],
+      "floors": [
+        0,
+        1,
+        2
+      ],
+      "floor_labels": {
+        "0": "G",
+        "1": "1",
+        "2": "2"
+      },
+      "entrances": [
+        "LIB_0_entrance_main"
+      ],
+      "has_indoor": false,
+      "height_m": 14
+    },
+    {
+      "id": "HALL",
+      "name": {
+        "zh": "Great Hall",
+        "en": "Great Hall",
+        "ms": "Dewan Besar"
+      },
+      "footprint": [
+        [
+          20.0,
+          90.0
+        ],
+        [
+          85.0,
+          90.0
+        ],
+        [
+          85.0,
+          125.0
+        ],
+        [
+          20.0,
+          125.0
+        ]
+      ],
+      "floors": [
+        0
+      ],
+      "floor_labels": {
+        "0": "G"
+      },
+      "entrances": [
+        "HALL_0_entrance_main"
+      ],
+      "has_indoor": false,
+      "height_m": 6
+    },
+    {
+      "id": "HOS",
+      "name": {
+        "zh": "Residence Hall",
+        "en": "Residence Hall",
+        "ms": "Kolej Kediaman"
+      },
+      "footprint": [
+        [
+          160.0,
+          90.0
+        ],
+        [
+          182.0,
+          90.0
+        ],
+        [
+          182.0,
+          128.0
+        ],
+        [
+          160.0,
+          128.0
+        ]
+      ],
+      "floors": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "floor_labels": {
+        "0": "G",
+        "1": "1",
+        "2": "2",
+        "3": "3",
+        "4": "4"
+      },
+      "entrances": [
+        "HOS_0_entrance_main"
+      ],
+      "has_indoor": false,
+      "height_m": 22
+    },
+    {
+      "id": "SC",
+      "name": {
+        "zh": "Sports Pavilion",
+        "en": "Sports Pavilion",
+        "ms": "Pavilion Sukan"
+      },
+      "footprint": [
+        [
+          112.0,
+          92.0
+        ],
+        [
+          140.0,
+          92.0
+        ],
+        [
+          140.0,
+          125.0
+        ],
+        [
+          112.0,
+          125.0
+        ]
+      ],
+      "floors": [
+        0
+      ],
+      "floor_labels": {
+        "0": "G"
+      },
+      "entrances": [
+        "SC_0_entrance_main"
+      ],
+      "has_indoor": false,
+      "height_m": 6
+    }
+  ],
+  "nodes": [
+    {
+      "id": "OUT_gate",
+      "type": "outdoor",
+      "name": {
+        "zh": "Main Gate",
+        "en": "Main Gate",
+        "ms": "Pintu Utama"
+      },
+      "aliases": [
+        "gate",
+        "main gate",
+        "pintu utama"
+      ],
+      "building": null,
+      "floor": 0,
+      "x": 100.0,
+      "y": 0.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r002",
+      "type": "outdoor",
+      "name": {
+        "zh": "Path near Main Building",
+        "en": "Path near Main Building",
+        "ms": "Laluan berhampiran Bangunan Utama"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 5.0,
+      "y": 10.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r003",
+      "type": "outdoor",
+      "name": {
+        "zh": "Path near Main Building",
+        "en": "Path near Main Building",
+        "ms": "Laluan berhampiran Bangunan Utama"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 28.5,
+      "y": 10.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r004",
+      "type": "outdoor",
+      "name": {
+        "zh": "Junction near Main Building",
+        "en": "Junction near Main Building",
+        "ms": "Simpang berhampiran Bangunan Utama"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 52.0,
+      "y": 10.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r005",
+      "type": "outdoor",
+      "name": {
+        "zh": "Path near Main Building",
+        "en": "Path near Main Building",
+        "ms": "Laluan berhampiran Bangunan Utama"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 73.5,
+      "y": 10.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r006",
+      "type": "outdoor",
+      "name": {
+        "zh": "Junction near Main Building",
+        "en": "Junction near Main Building",
+        "ms": "Simpang berhampiran Bangunan Utama"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 95.0,
+      "y": 10.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r007",
+      "type": "outdoor",
+      "name": {
+        "zh": "Junction near Main Building",
+        "en": "Junction near Main Building",
+        "ms": "Simpang berhampiran Bangunan Utama"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 100.0,
+      "y": 10.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r008",
+      "type": "outdoor",
+      "name": {
+        "zh": "Path near Library",
+        "en": "Path near Library",
+        "ms": "Laluan berhampiran Perpustakaan"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 126.0,
+      "y": 10.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r009",
+      "type": "outdoor",
+      "name": {
+        "zh": "Junction near Library",
+        "en": "Junction near Library",
+        "ms": "Simpang berhampiran Perpustakaan"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 152.0,
+      "y": 10.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r010",
+      "type": "outdoor",
+      "name": {
+        "zh": "Path near Library",
+        "en": "Path near Library",
+        "ms": "Laluan berhampiran Perpustakaan"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 173.5,
+      "y": 10.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r011",
+      "type": "outdoor",
+      "name": {
+        "zh": "Path near Library",
+        "en": "Path near Library",
+        "ms": "Laluan berhampiran Perpustakaan"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 195.0,
+      "y": 10.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r012",
+      "type": "outdoor",
+      "name": {
+        "zh": "Junction near Main Building",
+        "en": "Junction near Main Building",
+        "ms": "Simpang berhampiran Bangunan Utama"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 5.0,
+      "y": 75.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r013",
+      "type": "outdoor",
+      "name": {
+        "zh": "Path near Main Building",
+        "en": "Path near Main Building",
+        "ms": "Laluan berhampiran Bangunan Utama"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 28.5,
+      "y": 75.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r014",
+      "type": "outdoor",
+      "name": {
+        "zh": "Junction near Main Building",
+        "en": "Junction near Main Building",
+        "ms": "Simpang berhampiran Bangunan Utama"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 52.0,
+      "y": 75.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r015",
+      "type": "outdoor",
+      "name": {
+        "zh": "Path near Main Building",
+        "en": "Path near Main Building",
+        "ms": "Laluan berhampiran Bangunan Utama"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 76.0,
+      "y": 75.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r016",
+      "type": "outdoor",
+      "name": {
+        "zh": "Junction near Sports Pavilion",
+        "en": "Junction near Sports Pavilion",
+        "ms": "Simpang berhampiran Pavilion Sukan"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 100.0,
+      "y": 75.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r017",
+      "type": "outdoor",
+      "name": {
+        "zh": "Junction near Library",
+        "en": "Junction near Library",
+        "ms": "Simpang berhampiran Perpustakaan"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 126.0,
+      "y": 75.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r018",
+      "type": "outdoor",
+      "name": {
+        "zh": "Junction near Library",
+        "en": "Junction near Library",
+        "ms": "Simpang berhampiran Perpustakaan"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 150.0,
+      "y": 75.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r019",
+      "type": "outdoor",
+      "name": {
+        "zh": "Path near Residence Hall",
+        "en": "Path near Residence Hall",
+        "ms": "Laluan berhampiran Kolej Kediaman"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 172.5,
+      "y": 75.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r020",
+      "type": "outdoor",
+      "name": {
+        "zh": "Junction near Residence Hall",
+        "en": "Junction near Residence Hall",
+        "ms": "Simpang berhampiran Kolej Kediaman"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 195.0,
+      "y": 75.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r021",
+      "type": "outdoor",
+      "name": {
+        "zh": "Path near Great Hall",
+        "en": "Path near Great Hall",
+        "ms": "Laluan berhampiran Dewan Besar"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 5.0,
+      "y": 140.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r022",
+      "type": "outdoor",
+      "name": {
+        "zh": "Path near Great Hall",
+        "en": "Path near Great Hall",
+        "ms": "Laluan berhampiran Dewan Besar"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 26.7,
+      "y": 140.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r023",
+      "type": "outdoor",
+      "name": {
+        "zh": "Path near Great Hall",
+        "en": "Path near Great Hall",
+        "ms": "Laluan berhampiran Dewan Besar"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 48.3,
+      "y": 140.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r024",
+      "type": "outdoor",
+      "name": {
+        "zh": "Junction near Great Hall",
+        "en": "Junction near Great Hall",
+        "ms": "Simpang berhampiran Dewan Besar"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 70.0,
+      "y": 140.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r025",
+      "type": "outdoor",
+      "name": {
+        "zh": "Junction near Sports Pavilion",
+        "en": "Junction near Sports Pavilion",
+        "ms": "Simpang berhampiran Pavilion Sukan"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 100.0,
+      "y": 140.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r026",
+      "type": "outdoor",
+      "name": {
+        "zh": "Path near Sports Pavilion",
+        "en": "Path near Sports Pavilion",
+        "ms": "Laluan berhampiran Pavilion Sukan"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 125.0,
+      "y": 140.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r027",
+      "type": "outdoor",
+      "name": {
+        "zh": "Junction near Residence Hall",
+        "en": "Junction near Residence Hall",
+        "ms": "Simpang berhampiran Kolej Kediaman"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 150.0,
+      "y": 140.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r028",
+      "type": "outdoor",
+      "name": {
+        "zh": "Path near Residence Hall",
+        "en": "Path near Residence Hall",
+        "ms": "Laluan berhampiran Kolej Kediaman"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 170.0,
+      "y": 140.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r029",
+      "type": "outdoor",
+      "name": {
+        "zh": "Junction near Residence Hall",
+        "en": "Junction near Residence Hall",
+        "ms": "Simpang berhampiran Kolej Kediaman"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 190.0,
+      "y": 140.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r030",
+      "type": "outdoor",
+      "name": {
+        "zh": "Path near Residence Hall",
+        "en": "Path near Residence Hall",
+        "ms": "Laluan berhampiran Kolej Kediaman"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 195.0,
+      "y": 140.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r031",
+      "type": "outdoor",
+      "name": {
+        "zh": "Path near Main Building",
+        "en": "Path near Main Building",
+        "ms": "Laluan berhampiran Bangunan Utama"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 5.0,
+      "y": 31.7,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r032",
+      "type": "outdoor",
+      "name": {
+        "zh": "Path near Main Building",
+        "en": "Path near Main Building",
+        "ms": "Laluan berhampiran Bangunan Utama"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 5.0,
+      "y": 53.3,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r033",
+      "type": "outdoor",
+      "name": {
+        "zh": "Junction near Great Hall",
+        "en": "Junction near Great Hall",
+        "ms": "Simpang berhampiran Dewan Besar"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 5.0,
+      "y": 100.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r034",
+      "type": "outdoor",
+      "name": {
+        "zh": "Path near Great Hall",
+        "en": "Path near Great Hall",
+        "ms": "Laluan berhampiran Dewan Besar"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 5.0,
+      "y": 120.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r035",
+      "type": "outdoor",
+      "name": {
+        "zh": "Path near Main Building",
+        "en": "Path near Main Building",
+        "ms": "Laluan berhampiran Bangunan Utama"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 100.0,
+      "y": 26.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r036",
+      "type": "outdoor",
+      "name": {
+        "zh": "Junction near Main Building",
+        "en": "Junction near Main Building",
+        "ms": "Simpang berhampiran Bangunan Utama"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 100.0,
+      "y": 42.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r037",
+      "type": "outdoor",
+      "name": {
+        "zh": "Junction near Main Building",
+        "en": "Junction near Main Building",
+        "ms": "Simpang berhampiran Bangunan Utama"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 100.0,
+      "y": 50.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r038",
+      "type": "outdoor",
+      "name": {
+        "zh": "Junction near Sports Pavilion",
+        "en": "Junction near Sports Pavilion",
+        "ms": "Simpang berhampiran Pavilion Sukan"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 100.0,
+      "y": 82.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r039",
+      "type": "outdoor",
+      "name": {
+        "zh": "Path near Sports Pavilion",
+        "en": "Path near Sports Pavilion",
+        "ms": "Laluan berhampiran Pavilion Sukan"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 100.0,
+      "y": 111.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r040",
+      "type": "outdoor",
+      "name": {
+        "zh": "Path near Library",
+        "en": "Path near Library",
+        "ms": "Laluan berhampiran Perpustakaan"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 195.0,
+      "y": 35.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r041",
+      "type": "outdoor",
+      "name": {
+        "zh": "Junction near Library",
+        "en": "Junction near Library",
+        "ms": "Simpang berhampiran Perpustakaan"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 195.0,
+      "y": 60.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r042",
+      "type": "outdoor",
+      "name": {
+        "zh": "Path near Residence Hall",
+        "en": "Path near Residence Hall",
+        "ms": "Laluan berhampiran Kolej Kediaman"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 195.0,
+      "y": 96.7,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r043",
+      "type": "outdoor",
+      "name": {
+        "zh": "Path near Residence Hall",
+        "en": "Path near Residence Hall",
+        "ms": "Laluan berhampiran Kolej Kediaman"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 195.0,
+      "y": 118.3,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r044",
+      "type": "outdoor",
+      "name": {
+        "zh": "Path near Residence Hall",
+        "en": "Path near Residence Hall",
+        "ms": "Laluan berhampiran Kolej Kediaman"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 150.0,
+      "y": 92.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r045",
+      "type": "outdoor",
+      "name": {
+        "zh": "Junction near Residence Hall",
+        "en": "Junction near Residence Hall",
+        "ms": "Simpang berhampiran Kolej Kediaman"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 150.0,
+      "y": 109.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_r046",
+      "type": "outdoor",
+      "name": {
+        "zh": "Junction near Residence Hall",
+        "en": "Junction near Residence Hall",
+        "ms": "Simpang berhampiran Kolej Kediaman"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 150.0,
+      "y": 118.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "MB_0_entrance_south",
+      "type": "entrance",
+      "name": {
+        "zh": "Main Building South Door (steps)",
+        "en": "Main Building South Door (steps)",
+        "ms": "Pintu Selatan Bangunan Utama (tangga)"
+      },
+      "aliases": [],
+      "building": "MB",
+      "floor": 0,
+      "x": 52.0,
+      "y": 25.5,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "MB_0_entrance_east",
+      "type": "entrance",
+      "name": {
+        "zh": "Main Building East Door (ramp)",
+        "en": "Main Building East Door (ramp)",
+        "ms": "Pintu Timur Bangunan Utama (tanjakan)"
+      },
+      "aliases": [],
+      "building": "MB",
+      "floor": 0,
+      "x": 84.5,
+      "y": 42.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "LIB_0_entrance_main",
+      "type": "entrance",
+      "name": {
+        "zh": "Library",
+        "en": "Library",
+        "ms": "Perpustakaan"
+      },
+      "aliases": [
+        "library",
+        "perpustakaan",
+        "books"
+      ],
+      "building": "LIB",
+      "floor": 0,
+      "x": 115.5,
+      "y": 42.0,
+      "category": "library",
+      "landmark_id": null
+    },
+    {
+      "id": "HALL_0_entrance_main",
+      "type": "entrance",
+      "name": {
+        "zh": "Great Hall Entrance",
+        "en": "Great Hall Entrance",
+        "ms": "Pintu Masuk Dewan Besar"
+      },
+      "aliases": [],
+      "building": "HALL",
+      "floor": 0,
+      "x": 52.0,
+      "y": 90.5,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "HOS_0_entrance_main",
+      "type": "entrance",
+      "name": {
+        "zh": "Residence Hall Entrance",
+        "en": "Residence Hall Entrance",
+        "ms": "Pintu Masuk Kolej Kediaman"
+      },
+      "aliases": [],
+      "building": "HOS",
+      "floor": 0,
+      "x": 160.5,
+      "y": 109.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "SC_0_entrance_main",
+      "type": "entrance",
+      "name": {
+        "zh": "Sports Pavilion Entrance",
+        "en": "Sports Pavilion Entrance",
+        "ms": "Pintu Masuk Pavilion Sukan"
+      },
+      "aliases": [],
+      "building": "SC",
+      "floor": 0,
+      "x": 126.0,
+      "y": 92.5,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_L01",
+      "type": "landmark",
+      "name": {
+        "zh": "Entrance Arch",
+        "en": "Entrance Arch",
+        "ms": "Gerbang Masuk"
+      },
+      "aliases": [
+        "arch",
+        "gate arch",
+        "gerbang"
+      ],
+      "building": null,
+      "floor": 0,
+      "x": 95.0,
+      "y": 5.0,
+      "category": null,
+      "landmark_id": "L01"
+    },
+    {
+      "id": "OUT_L02",
+      "type": "landmark",
+      "name": {
+        "zh": "Flagpoles",
+        "en": "Flagpoles",
+        "ms": "Tiang Bendera"
+      },
+      "aliases": [
+        "flags",
+        "flagpoles",
+        "tiang bendera"
+      ],
+      "building": null,
+      "floor": 0,
+      "x": 92.0,
+      "y": 50.0,
+      "category": null,
+      "landmark_id": "L02"
+    },
+    {
+      "id": "OUT_L03",
+      "type": "landmark",
+      "name": {
+        "zh": "Duck Pond",
+        "en": "Duck Pond",
+        "ms": "Kolam Itik"
+      },
+      "aliases": [
+        "pond",
+        "ducks",
+        "kolam"
+      ],
+      "building": null,
+      "floor": 0,
+      "x": 152.0,
+      "y": 20.0,
+      "category": null,
+      "landmark_id": "L03"
+    },
+    {
+      "id": "OUT_L04",
+      "type": "landmark",
+      "name": {
+        "zh": "Green Strip",
+        "en": "Green Strip",
+        "ms": "Jalur Hijau"
+      },
+      "aliases": [
+        "lawn",
+        "grass",
+        "rumput"
+      ],
+      "building": null,
+      "floor": 0,
+      "x": 146.0,
+      "y": 118.0,
+      "category": null,
+      "landmark_id": "L04"
+    },
+    {
+      "id": "OUT_L05",
+      "type": "landmark",
+      "name": {
+        "zh": "Orange Clock",
+        "en": "Orange Clock",
+        "ms": "Jam Oren"
+      },
+      "aliases": [
+        "clock",
+        "jam"
+      ],
+      "building": null,
+      "floor": 0,
+      "x": 52.0,
+      "y": 70.0,
+      "category": null,
+      "landmark_id": "L05"
+    },
+    {
+      "id": "OUT_L06",
+      "type": "landmark",
+      "name": {
+        "zh": "Bike Rack",
+        "en": "Bike Rack",
+        "ms": "Rak Basikal"
+      },
+      "aliases": [
+        "bikes",
+        "bicycle",
+        "basikal"
+      ],
+      "building": null,
+      "floor": 0,
+      "x": 10.0,
+      "y": 100.0,
+      "category": null,
+      "landmark_id": "L06"
+    },
+    {
+      "id": "OUT_L07",
+      "type": "landmark",
+      "name": {
+        "zh": "Bus Stop",
+        "en": "Bus Stop",
+        "ms": "Perhentian Bas"
+      },
+      "aliases": [
+        "bus",
+        "bus stop",
+        "perhentian bas"
+      ],
+      "building": null,
+      "floor": 0,
+      "x": 190.0,
+      "y": 136.0,
+      "category": null,
+      "landmark_id": "L07"
+    },
+    {
+      "id": "OUT_L08",
+      "type": "landmark",
+      "name": {
+        "zh": "Red Tree",
+        "en": "Red Tree",
+        "ms": "Pokok Merah"
+      },
+      "aliases": [
+        "big tree",
+        "red tree",
+        "pokok"
+      ],
+      "building": null,
+      "floor": 0,
+      "x": 70.0,
+      "y": 135.0,
+      "category": null,
+      "landmark_id": "L08"
+    },
+    {
+      "id": "OUT_L09",
+      "type": "landmark",
+      "name": {
+        "zh": "Purple Sculpture",
+        "en": "Purple Sculpture",
+        "ms": "Arca Ungu"
+      },
+      "aliases": [
+        "sculpture",
+        "statue",
+        "arca"
+      ],
+      "building": null,
+      "floor": 0,
+      "x": 105.0,
+      "y": 82.0,
+      "category": null,
+      "landmark_id": "L09"
+    },
+    {
+      "id": "OUT_L10",
+      "type": "landmark",
+      "name": {
+        "zh": "Info Kiosk",
+        "en": "Info Kiosk",
+        "ms": "Kiosk Maklumat"
+      },
+      "aliases": [
+        "kiosk",
+        "information",
+        "maklumat"
+      ],
+      "building": null,
+      "floor": 0,
+      "x": 188.0,
+      "y": 60.0,
+      "category": null,
+      "landmark_id": "L10"
+    },
+    {
+      "id": "MB_0_c01",
+      "type": "junction",
+      "name": {
+        "zh": "Corridor, MB Level G",
+        "en": "Corridor, MB Level G",
+        "ms": "Koridor MB Aras G"
+      },
+      "aliases": [],
+      "building": "MB",
+      "floor": 0,
+      "x": 24.0,
+      "y": 42.5,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "MB_0_c02",
+      "type": "junction",
+      "name": {
+        "zh": "Corridor, MB Level G",
+        "en": "Corridor, MB Level G",
+        "ms": "Koridor MB Aras G"
+      },
+      "aliases": [],
+      "building": "MB",
+      "floor": 0,
+      "x": 35.4,
+      "y": 42.5,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "MB_0_c03",
+      "type": "junction",
+      "name": {
+        "zh": "Corridor, MB Level G",
+        "en": "Corridor, MB Level G",
+        "ms": "Koridor MB Aras G"
+      },
+      "aliases": [],
+      "building": "MB",
+      "floor": 0,
+      "x": 46.8,
+      "y": 42.5,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "MB_0_c04",
+      "type": "junction",
+      "name": {
+        "zh": "Corridor, MB Level G",
+        "en": "Corridor, MB Level G",
+        "ms": "Koridor MB Aras G"
+      },
+      "aliases": [],
+      "building": "MB",
+      "floor": 0,
+      "x": 58.2,
+      "y": 42.5,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "MB_0_c05",
+      "type": "junction",
+      "name": {
+        "zh": "Corridor, MB Level G",
+        "en": "Corridor, MB Level G",
+        "ms": "Koridor MB Aras G"
+      },
+      "aliases": [],
+      "building": "MB",
+      "floor": 0,
+      "x": 69.6,
+      "y": 42.5,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "MB_0_c06",
+      "type": "junction",
+      "name": {
+        "zh": "Corridor, MB Level G",
+        "en": "Corridor, MB Level G",
+        "ms": "Koridor MB Aras G"
+      },
+      "aliases": [],
+      "building": "MB",
+      "floor": 0,
+      "x": 81.0,
+      "y": 42.5,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "MB_0_stairs",
+      "type": "stairs",
+      "name": {
+        "zh": "Stairs (MB · Level G)",
+        "en": "Stairs (MB · Level G)",
+        "ms": "Tangga (MB · Aras G)"
+      },
+      "aliases": [],
+      "building": "MB",
+      "floor": 0,
+      "x": 24.0,
+      "y": 48.5,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "MB_0_lift",
+      "type": "lift",
+      "name": {
+        "zh": "Lift (MB · Level G)",
+        "en": "Lift (MB · Level G)",
+        "ms": "Lif (MB · Aras G)"
+      },
+      "aliases": [],
+      "building": "MB",
+      "floor": 0,
+      "x": 35.4,
+      "y": 48.5,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "MB_0_toilet_m",
+      "type": "toilet",
+      "name": {
+        "zh": "Men's Toilet (MB · Level G)",
+        "en": "Men's Toilet (MB · Level G)",
+        "ms": "Tandas Lelaki (MB · Aras G)"
+      },
+      "aliases": [
+        "toilet",
+        "restroom",
+        "washroom",
+        "tandas"
+      ],
+      "building": "MB",
+      "floor": 0,
+      "x": 24.0,
+      "y": 36.5,
+      "category": "toilet",
+      "landmark_id": null
+    },
+    {
+      "id": "MB_0_toilet_f",
+      "type": "toilet",
+      "name": {
+        "zh": "Women's Toilet (MB · Level G)",
+        "en": "Women's Toilet (MB · Level G)",
+        "ms": "Tandas Wanita (MB · Aras G)"
+      },
+      "aliases": [
+        "toilet",
+        "restroom",
+        "washroom",
+        "tandas"
+      ],
+      "building": "MB",
+      "floor": 0,
+      "x": 35.4,
+      "y": 36.5,
+      "category": "toilet",
+      "landmark_id": null
+    },
+    {
+      "id": "MB_0_G01",
+      "type": "room",
+      "name": {
+        "zh": "Registry",
+        "en": "Registry",
+        "ms": "Pendaftar"
+      },
+      "aliases": [
+        "registry",
+        "registration",
+        "pendaftaran",
+        "G01"
+      ],
+      "building": "MB",
+      "floor": 0,
+      "x": 46.8,
+      "y": 48.3,
+      "room_number": "G01",
+      "category": "office",
+      "landmark_id": null
+    },
+    {
+      "id": "MB_0_cafe",
+      "type": "facility",
+      "name": {
+        "zh": "Corner Cafe",
+        "en": "Corner Cafe",
+        "ms": "Kafe Sudut"
+      },
+      "aliases": [
+        "cafe",
+        "coffee",
+        "kopi"
+      ],
+      "building": "MB",
+      "floor": 0,
+      "x": 58.2,
+      "y": 48.2,
+      "category": "cafe",
+      "landmark_id": null
+    },
+    {
+      "id": "MB_0_G05",
+      "type": "room",
+      "name": {
+        "zh": "Health Centre",
+        "en": "Health Centre",
+        "ms": "Pusat Kesihatan"
+      },
+      "aliases": [
+        "clinic",
+        "doctor",
+        "klinik",
+        "G05"
+      ],
+      "building": "MB",
+      "floor": 0,
+      "x": 69.6,
+      "y": 48.7,
+      "room_number": "G05",
+      "category": "clinic",
+      "landmark_id": null
+    },
+    {
+      "id": "MB_0_atm",
+      "type": "facility",
+      "name": {
+        "zh": "ATM",
+        "en": "ATM",
+        "ms": "ATM"
+      },
+      "aliases": [
+        "atm",
+        "cash",
+        "mesin ATM"
+      ],
+      "building": "MB",
+      "floor": 0,
+      "x": 81.0,
+      "y": 48.1,
+      "category": "atm",
+      "landmark_id": null
+    },
+    {
+      "id": "MB_1_c01",
+      "type": "junction",
+      "name": {
+        "zh": "Corridor, MB Level 1",
+        "en": "Corridor, MB Level 1",
+        "ms": "Koridor MB Aras 1"
+      },
+      "aliases": [],
+      "building": "MB",
+      "floor": 1,
+      "x": 24.0,
+      "y": 42.5,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "MB_1_c02",
+      "type": "junction",
+      "name": {
+        "zh": "Corridor, MB Level 1",
+        "en": "Corridor, MB Level 1",
+        "ms": "Koridor MB Aras 1"
+      },
+      "aliases": [],
+      "building": "MB",
+      "floor": 1,
+      "x": 35.4,
+      "y": 42.5,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "MB_1_c03",
+      "type": "junction",
+      "name": {
+        "zh": "Corridor, MB Level 1",
+        "en": "Corridor, MB Level 1",
+        "ms": "Koridor MB Aras 1"
+      },
+      "aliases": [],
+      "building": "MB",
+      "floor": 1,
+      "x": 46.8,
+      "y": 42.5,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "MB_1_c04",
+      "type": "junction",
+      "name": {
+        "zh": "Corridor, MB Level 1",
+        "en": "Corridor, MB Level 1",
+        "ms": "Koridor MB Aras 1"
+      },
+      "aliases": [],
+      "building": "MB",
+      "floor": 1,
+      "x": 58.2,
+      "y": 42.5,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "MB_1_c05",
+      "type": "junction",
+      "name": {
+        "zh": "Corridor, MB Level 1",
+        "en": "Corridor, MB Level 1",
+        "ms": "Koridor MB Aras 1"
+      },
+      "aliases": [],
+      "building": "MB",
+      "floor": 1,
+      "x": 69.6,
+      "y": 42.5,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "MB_1_c06",
+      "type": "junction",
+      "name": {
+        "zh": "Corridor, MB Level 1",
+        "en": "Corridor, MB Level 1",
+        "ms": "Koridor MB Aras 1"
+      },
+      "aliases": [],
+      "building": "MB",
+      "floor": 1,
+      "x": 81.0,
+      "y": 42.5,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "MB_1_stairs",
+      "type": "stairs",
+      "name": {
+        "zh": "Stairs (MB · Level 1)",
+        "en": "Stairs (MB · Level 1)",
+        "ms": "Tangga (MB · Aras 1)"
+      },
+      "aliases": [],
+      "building": "MB",
+      "floor": 1,
+      "x": 24.0,
+      "y": 48.5,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "MB_1_lift",
+      "type": "lift",
+      "name": {
+        "zh": "Lift (MB · Level 1)",
+        "en": "Lift (MB · Level 1)",
+        "ms": "Lif (MB · Aras 1)"
+      },
+      "aliases": [],
+      "building": "MB",
+      "floor": 1,
+      "x": 35.4,
+      "y": 48.5,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "MB_1_toilet_m",
+      "type": "toilet",
+      "name": {
+        "zh": "Men's Toilet (MB · Level 1)",
+        "en": "Men's Toilet (MB · Level 1)",
+        "ms": "Tandas Lelaki (MB · Aras 1)"
+      },
+      "aliases": [
+        "toilet",
+        "restroom",
+        "washroom",
+        "tandas"
+      ],
+      "building": "MB",
+      "floor": 1,
+      "x": 24.0,
+      "y": 36.5,
+      "category": "toilet",
+      "landmark_id": null
+    },
+    {
+      "id": "MB_1_toilet_f",
+      "type": "toilet",
+      "name": {
+        "zh": "Women's Toilet (MB · Level 1)",
+        "en": "Women's Toilet (MB · Level 1)",
+        "ms": "Tandas Wanita (MB · Aras 1)"
+      },
+      "aliases": [
+        "toilet",
+        "restroom",
+        "washroom",
+        "tandas"
+      ],
+      "building": "MB",
+      "floor": 1,
+      "x": 35.4,
+      "y": 36.5,
+      "category": "toilet",
+      "landmark_id": null
+    },
+    {
+      "id": "MB_1_101",
+      "type": "room",
+      "name": {
+        "zh": "Lecture Hall 101",
+        "en": "Lecture Hall 101",
+        "ms": "Dewan Kuliah 101"
+      },
+      "aliases": [
+        "lecture hall",
+        "dewan kuliah",
+        "101"
+      ],
+      "building": "MB",
+      "floor": 1,
+      "x": 46.8,
+      "y": 48.5,
+      "room_number": "101",
+      "category": "lecture_hall",
+      "landmark_id": null
+    },
+    {
+      "id": "MB_1_102",
+      "type": "room",
+      "name": {
+        "zh": "Tutorial Room 102",
+        "en": "Tutorial Room 102",
+        "ms": "Bilik Tutorial 102"
+      },
+      "aliases": [
+        "tutorial 102",
+        "bilik tutorial 102",
+        "102"
+      ],
+      "building": "MB",
+      "floor": 1,
+      "x": 46.8,
+      "y": 36.6,
+      "room_number": "102",
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "MB_1_103",
+      "type": "room",
+      "name": {
+        "zh": "Tutorial Room 103",
+        "en": "Tutorial Room 103",
+        "ms": "Bilik Tutorial 103"
+      },
+      "aliases": [
+        "tutorial 103",
+        "bilik tutorial 103",
+        "103"
+      ],
+      "building": "MB",
+      "floor": 1,
+      "x": 58.2,
+      "y": 48.1,
+      "room_number": "103",
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "MB_1_104",
+      "type": "room",
+      "name": {
+        "zh": "Tutorial Room 104",
+        "en": "Tutorial Room 104",
+        "ms": "Bilik Tutorial 104"
+      },
+      "aliases": [
+        "tutorial 104",
+        "bilik tutorial 104",
+        "104"
+      ],
+      "building": "MB",
+      "floor": 1,
+      "x": 69.6,
+      "y": 48.5,
+      "room_number": "104",
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "MB_1_105",
+      "type": "room",
+      "name": {
+        "zh": "Tutorial Room 105",
+        "en": "Tutorial Room 105",
+        "ms": "Bilik Tutorial 105"
+      },
+      "aliases": [
+        "tutorial 105",
+        "bilik tutorial 105",
+        "105"
+      ],
+      "building": "MB",
+      "floor": 1,
+      "x": 69.6,
+      "y": 37.0,
+      "room_number": "105",
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "MB_1_106",
+      "type": "room",
+      "name": {
+        "zh": "Tutorial Room 106",
+        "en": "Tutorial Room 106",
+        "ms": "Bilik Tutorial 106"
+      },
+      "aliases": [
+        "tutorial 106",
+        "bilik tutorial 106",
+        "106"
+      ],
+      "building": "MB",
+      "floor": 1,
+      "x": 81.0,
+      "y": 48.4,
+      "room_number": "106",
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "MB_2_c01",
+      "type": "junction",
+      "name": {
+        "zh": "Corridor, MB Level 2",
+        "en": "Corridor, MB Level 2",
+        "ms": "Koridor MB Aras 2"
+      },
+      "aliases": [],
+      "building": "MB",
+      "floor": 2,
+      "x": 24.0,
+      "y": 42.5,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "MB_2_c02",
+      "type": "junction",
+      "name": {
+        "zh": "Corridor, MB Level 2",
+        "en": "Corridor, MB Level 2",
+        "ms": "Koridor MB Aras 2"
+      },
+      "aliases": [],
+      "building": "MB",
+      "floor": 2,
+      "x": 35.4,
+      "y": 42.5,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "MB_2_c03",
+      "type": "junction",
+      "name": {
+        "zh": "Corridor, MB Level 2",
+        "en": "Corridor, MB Level 2",
+        "ms": "Koridor MB Aras 2"
+      },
+      "aliases": [],
+      "building": "MB",
+      "floor": 2,
+      "x": 46.8,
+      "y": 42.5,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "MB_2_c04",
+      "type": "junction",
+      "name": {
+        "zh": "Corridor, MB Level 2",
+        "en": "Corridor, MB Level 2",
+        "ms": "Koridor MB Aras 2"
+      },
+      "aliases": [],
+      "building": "MB",
+      "floor": 2,
+      "x": 58.2,
+      "y": 42.5,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "MB_2_c05",
+      "type": "junction",
+      "name": {
+        "zh": "Corridor, MB Level 2",
+        "en": "Corridor, MB Level 2",
+        "ms": "Koridor MB Aras 2"
+      },
+      "aliases": [],
+      "building": "MB",
+      "floor": 2,
+      "x": 69.6,
+      "y": 42.5,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "MB_2_c06",
+      "type": "junction",
+      "name": {
+        "zh": "Corridor, MB Level 2",
+        "en": "Corridor, MB Level 2",
+        "ms": "Koridor MB Aras 2"
+      },
+      "aliases": [],
+      "building": "MB",
+      "floor": 2,
+      "x": 81.0,
+      "y": 42.5,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "MB_2_stairs",
+      "type": "stairs",
+      "name": {
+        "zh": "Stairs (MB · Level 2)",
+        "en": "Stairs (MB · Level 2)",
+        "ms": "Tangga (MB · Aras 2)"
+      },
+      "aliases": [],
+      "building": "MB",
+      "floor": 2,
+      "x": 24.0,
+      "y": 48.5,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "MB_2_lift",
+      "type": "lift",
+      "name": {
+        "zh": "Lift (MB · Level 2)",
+        "en": "Lift (MB · Level 2)",
+        "ms": "Lif (MB · Aras 2)"
+      },
+      "aliases": [],
+      "building": "MB",
+      "floor": 2,
+      "x": 35.4,
+      "y": 48.5,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "MB_2_toilet_m",
+      "type": "toilet",
+      "name": {
+        "zh": "Men's Toilet (MB · Level 2)",
+        "en": "Men's Toilet (MB · Level 2)",
+        "ms": "Tandas Lelaki (MB · Aras 2)"
+      },
+      "aliases": [
+        "toilet",
+        "restroom",
+        "washroom",
+        "tandas"
+      ],
+      "building": "MB",
+      "floor": 2,
+      "x": 24.0,
+      "y": 36.5,
+      "category": "toilet",
+      "landmark_id": null
+    },
+    {
+      "id": "MB_2_toilet_f",
+      "type": "toilet",
+      "name": {
+        "zh": "Women's Toilet (MB · Level 2)",
+        "en": "Women's Toilet (MB · Level 2)",
+        "ms": "Tandas Wanita (MB · Aras 2)"
+      },
+      "aliases": [
+        "toilet",
+        "restroom",
+        "washroom",
+        "tandas"
+      ],
+      "building": "MB",
+      "floor": 2,
+      "x": 35.4,
+      "y": 36.5,
+      "category": "toilet",
+      "landmark_id": null
+    },
+    {
+      "id": "MB_2_201",
+      "type": "room",
+      "name": {
+        "zh": "Computer Lab",
+        "en": "Computer Lab",
+        "ms": "Makmal Komputer"
+      },
+      "aliases": [
+        "lab",
+        "computer lab",
+        "makmal",
+        "201"
+      ],
+      "building": "MB",
+      "floor": 2,
+      "x": 46.8,
+      "y": 48.1,
+      "room_number": "201",
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "MB_2_prayer_room",
+      "type": "facility",
+      "name": {
+        "zh": "Prayer Room",
+        "en": "Prayer Room",
+        "ms": "Surau"
+      },
+      "aliases": [
+        "surau",
+        "prayer room",
+        "solat"
+      ],
+      "building": "MB",
+      "floor": 2,
+      "x": 46.8,
+      "y": 36.9,
+      "category": "prayer_room",
+      "landmark_id": null
+    },
+    {
+      "id": "MB_2_202",
+      "type": "room",
+      "name": {
+        "zh": "Staff Office 202",
+        "en": "Staff Office 202",
+        "ms": "Pejabat Staf 202"
+      },
+      "aliases": [
+        "202"
+      ],
+      "building": "MB",
+      "floor": 2,
+      "x": 58.2,
+      "y": 36.6,
+      "room_number": "202",
+      "category": "office",
+      "landmark_id": null
+    },
+    {
+      "id": "MB_2_203",
+      "type": "room",
+      "name": {
+        "zh": "Staff Office 203",
+        "en": "Staff Office 203",
+        "ms": "Pejabat Staf 203"
+      },
+      "aliases": [
+        "203"
+      ],
+      "building": "MB",
+      "floor": 2,
+      "x": 69.6,
+      "y": 48.8,
+      "room_number": "203",
+      "category": "office",
+      "landmark_id": null
+    },
+    {
+      "id": "MB_2_204",
+      "type": "room",
+      "name": {
+        "zh": "Staff Office 204",
+        "en": "Staff Office 204",
+        "ms": "Pejabat Staf 204"
+      },
+      "aliases": [
+        "204"
+      ],
+      "building": "MB",
+      "floor": 2,
+      "x": 81.0,
+      "y": 48.1,
+      "room_number": "204",
+      "category": "office",
+      "landmark_id": null
+    }
+  ],
+  "edges": [
+    {
+      "from": "OUT_r002",
+      "to": "OUT_r003",
+      "length_m": 23.5,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r003",
+      "to": "OUT_r004",
+      "length_m": 23.5,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r004",
+      "to": "OUT_r005",
+      "length_m": 21.5,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r005",
+      "to": "OUT_r006",
+      "length_m": 21.5,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r006",
+      "to": "OUT_r007",
+      "length_m": 5.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r007",
+      "to": "OUT_r008",
+      "length_m": 26.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r008",
+      "to": "OUT_r009",
+      "length_m": 26.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r009",
+      "to": "OUT_r010",
+      "length_m": 21.5,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r010",
+      "to": "OUT_r011",
+      "length_m": 21.5,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r012",
+      "to": "OUT_r013",
+      "length_m": 23.5,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r013",
+      "to": "OUT_r014",
+      "length_m": 23.5,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r014",
+      "to": "OUT_r015",
+      "length_m": 24.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r015",
+      "to": "OUT_r016",
+      "length_m": 24.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r016",
+      "to": "OUT_r017",
+      "length_m": 26.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r017",
+      "to": "OUT_r018",
+      "length_m": 24.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r018",
+      "to": "OUT_r019",
+      "length_m": 22.5,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r019",
+      "to": "OUT_r020",
+      "length_m": 22.5,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r021",
+      "to": "OUT_r022",
+      "length_m": 21.7,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r022",
+      "to": "OUT_r023",
+      "length_m": 21.6,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r023",
+      "to": "OUT_r024",
+      "length_m": 21.7,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r024",
+      "to": "OUT_r025",
+      "length_m": 30.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r025",
+      "to": "OUT_r026",
+      "length_m": 25.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r026",
+      "to": "OUT_r027",
+      "length_m": 25.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r027",
+      "to": "OUT_r028",
+      "length_m": 20.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r028",
+      "to": "OUT_r029",
+      "length_m": 20.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r029",
+      "to": "OUT_r030",
+      "length_m": 5.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r002",
+      "to": "OUT_r031",
+      "length_m": 21.7,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r031",
+      "to": "OUT_r032",
+      "length_m": 21.6,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r032",
+      "to": "OUT_r012",
+      "length_m": 21.7,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r012",
+      "to": "OUT_r033",
+      "length_m": 25.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r033",
+      "to": "OUT_r034",
+      "length_m": 20.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r034",
+      "to": "OUT_r021",
+      "length_m": 20.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_gate",
+      "to": "OUT_r007",
+      "length_m": 10.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r007",
+      "to": "OUT_r035",
+      "length_m": 16.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r035",
+      "to": "OUT_r036",
+      "length_m": 16.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r036",
+      "to": "OUT_r037",
+      "length_m": 8.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r037",
+      "to": "OUT_r016",
+      "length_m": 25.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r016",
+      "to": "OUT_r038",
+      "length_m": 7.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r038",
+      "to": "OUT_r039",
+      "length_m": 29.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r039",
+      "to": "OUT_r025",
+      "length_m": 29.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r011",
+      "to": "OUT_r040",
+      "length_m": 25.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r040",
+      "to": "OUT_r041",
+      "length_m": 25.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r041",
+      "to": "OUT_r020",
+      "length_m": 15.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r020",
+      "to": "OUT_r042",
+      "length_m": 21.7,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r042",
+      "to": "OUT_r043",
+      "length_m": 21.6,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r043",
+      "to": "OUT_r030",
+      "length_m": 21.7,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r018",
+      "to": "OUT_r044",
+      "length_m": 17.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r044",
+      "to": "OUT_r045",
+      "length_m": 17.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r045",
+      "to": "OUT_r046",
+      "length_m": 9.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_r046",
+      "to": "OUT_r027",
+      "length_m": 22.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_0_entrance_south",
+      "to": "OUT_r004",
+      "length_m": 15.5,
+      "kind": "door",
+      "accessible": false
+    },
+    {
+      "from": "MB_0_entrance_east",
+      "to": "OUT_r036",
+      "length_m": 15.5,
+      "kind": "door",
+      "accessible": true
+    },
+    {
+      "from": "LIB_0_entrance_main",
+      "to": "OUT_r036",
+      "length_m": 15.5,
+      "kind": "door",
+      "accessible": true
+    },
+    {
+      "from": "HALL_0_entrance_main",
+      "to": "OUT_r014",
+      "length_m": 15.5,
+      "kind": "door",
+      "accessible": true
+    },
+    {
+      "from": "HOS_0_entrance_main",
+      "to": "OUT_r045",
+      "length_m": 10.5,
+      "kind": "door",
+      "accessible": true
+    },
+    {
+      "from": "SC_0_entrance_main",
+      "to": "OUT_r017",
+      "length_m": 17.5,
+      "kind": "door",
+      "accessible": true
+    },
+    {
+      "from": "OUT_L01",
+      "to": "OUT_r006",
+      "length_m": 5.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_L02",
+      "to": "OUT_r037",
+      "length_m": 8.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_L03",
+      "to": "OUT_r009",
+      "length_m": 10.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_L04",
+      "to": "OUT_r046",
+      "length_m": 4.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_L05",
+      "to": "OUT_r014",
+      "length_m": 5.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_L06",
+      "to": "OUT_r033",
+      "length_m": 5.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_L07",
+      "to": "OUT_r029",
+      "length_m": 4.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_L08",
+      "to": "OUT_r024",
+      "length_m": 5.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_L09",
+      "to": "OUT_r038",
+      "length_m": 5.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_L10",
+      "to": "OUT_r041",
+      "length_m": 7.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_0_c01",
+      "to": "MB_0_c02",
+      "length_m": 11.4,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_0_c02",
+      "to": "MB_0_c03",
+      "length_m": 11.4,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_0_c03",
+      "to": "MB_0_c04",
+      "length_m": 11.4,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_0_c04",
+      "to": "MB_0_c05",
+      "length_m": 11.4,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_0_c05",
+      "to": "MB_0_c06",
+      "length_m": 11.4,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_0_stairs",
+      "to": "MB_0_c01",
+      "length_m": 6.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_0_lift",
+      "to": "MB_0_c02",
+      "length_m": 6.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_0_toilet_m",
+      "to": "MB_0_c01",
+      "length_m": 6.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_0_toilet_f",
+      "to": "MB_0_c02",
+      "length_m": 6.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_0_G01",
+      "to": "MB_0_c03",
+      "length_m": 5.8,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_0_cafe",
+      "to": "MB_0_c04",
+      "length_m": 5.7,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_0_G05",
+      "to": "MB_0_c05",
+      "length_m": 6.2,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_0_atm",
+      "to": "MB_0_c06",
+      "length_m": 5.6,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_1_c01",
+      "to": "MB_1_c02",
+      "length_m": 11.4,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_1_c02",
+      "to": "MB_1_c03",
+      "length_m": 11.4,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_1_c03",
+      "to": "MB_1_c04",
+      "length_m": 11.4,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_1_c04",
+      "to": "MB_1_c05",
+      "length_m": 11.4,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_1_c05",
+      "to": "MB_1_c06",
+      "length_m": 11.4,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_1_stairs",
+      "to": "MB_1_c01",
+      "length_m": 6.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_1_lift",
+      "to": "MB_1_c02",
+      "length_m": 6.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_1_toilet_m",
+      "to": "MB_1_c01",
+      "length_m": 6.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_1_toilet_f",
+      "to": "MB_1_c02",
+      "length_m": 6.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_1_101",
+      "to": "MB_1_c03",
+      "length_m": 6.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_1_102",
+      "to": "MB_1_c03",
+      "length_m": 5.9,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_1_103",
+      "to": "MB_1_c04",
+      "length_m": 5.6,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_1_104",
+      "to": "MB_1_c05",
+      "length_m": 6.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_1_105",
+      "to": "MB_1_c05",
+      "length_m": 5.5,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_1_106",
+      "to": "MB_1_c06",
+      "length_m": 5.9,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_2_c01",
+      "to": "MB_2_c02",
+      "length_m": 11.4,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_2_c02",
+      "to": "MB_2_c03",
+      "length_m": 11.4,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_2_c03",
+      "to": "MB_2_c04",
+      "length_m": 11.4,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_2_c04",
+      "to": "MB_2_c05",
+      "length_m": 11.4,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_2_c05",
+      "to": "MB_2_c06",
+      "length_m": 11.4,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_2_stairs",
+      "to": "MB_2_c01",
+      "length_m": 6.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_2_lift",
+      "to": "MB_2_c02",
+      "length_m": 6.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_2_toilet_m",
+      "to": "MB_2_c01",
+      "length_m": 6.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_2_toilet_f",
+      "to": "MB_2_c02",
+      "length_m": 6.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_2_201",
+      "to": "MB_2_c03",
+      "length_m": 5.6,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_2_prayer_room",
+      "to": "MB_2_c03",
+      "length_m": 5.6,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_2_202",
+      "to": "MB_2_c04",
+      "length_m": 5.9,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_2_203",
+      "to": "MB_2_c05",
+      "length_m": 6.3,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_2_204",
+      "to": "MB_2_c06",
+      "length_m": 5.6,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_0_entrance_south",
+      "to": "MB_0_c03",
+      "length_m": 17.8,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_0_entrance_east",
+      "to": "MB_0_c06",
+      "length_m": 3.5,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "MB_0_stairs",
+      "to": "MB_1_stairs",
+      "length_m": 8.0,
+      "kind": "stairs",
+      "accessible": false
+    },
+    {
+      "from": "MB_0_lift",
+      "to": "MB_1_lift",
+      "length_m": 10.0,
+      "kind": "lift",
+      "accessible": true
+    },
+    {
+      "from": "MB_1_stairs",
+      "to": "MB_2_stairs",
+      "length_m": 8.0,
+      "kind": "stairs",
+      "accessible": false
+    },
+    {
+      "from": "MB_1_lift",
+      "to": "MB_2_lift",
+      "length_m": 10.0,
+      "kind": "lift",
+      "accessible": true
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "L01",
+      "node_id": "OUT_L01",
+      "name": {
+        "zh": "Entrance Arch",
+        "en": "Entrance Arch",
+        "ms": "Gerbang Masuk"
+      },
+      "aliases": [
+        "arch",
+        "gate arch",
+        "gerbang"
+      ],
+      "description": {
+        "zh": "A dark green arch over the main drive at the gate.",
+        "en": "A dark green arch over the main drive at the gate.",
+        "ms": "Gerbang hijau gelap di atas jalan utama di pintu masuk."
+      },
+      "model": null,
+      "color": "#264653",
+      "shape": "arch"
+    },
+    {
+      "id": "L02",
+      "node_id": "OUT_L02",
+      "name": {
+        "zh": "Flagpoles",
+        "en": "Flagpoles",
+        "ms": "Tiang Bendera"
+      },
+      "aliases": [
+        "flags",
+        "flagpoles",
+        "tiang bendera"
+      ],
+      "description": {
+        "zh": "Three flagpoles east of the Main Building.",
+        "en": "Three flagpoles east of the Main Building.",
+        "ms": "Tiga tiang bendera di timur Bangunan Utama."
+      },
+      "model": null,
+      "color": "#e63946",
+      "shape": "flagpole"
+    },
+    {
+      "id": "L03",
+      "node_id": "OUT_L03",
+      "name": {
+        "zh": "Duck Pond",
+        "en": "Duck Pond",
+        "ms": "Kolam Itik"
+      },
+      "aliases": [
+        "pond",
+        "ducks",
+        "kolam"
+      ],
+      "description": {
+        "zh": "A small pond with ducks just south of the Library.",
+        "en": "A small pond with ducks just south of the Library.",
+        "ms": "Kolam kecil dengan itik di selatan Perpustakaan."
+      },
+      "model": null,
+      "color": "#457b9d",
+      "shape": "fountain"
+    },
+    {
+      "id": "L04",
+      "node_id": "OUT_L04",
+      "name": {
+        "zh": "Green Strip",
+        "en": "Green Strip",
+        "ms": "Jalur Hijau"
+      },
+      "aliases": [
+        "lawn",
+        "grass",
+        "rumput"
+      ],
+      "description": {
+        "zh": "A strip of lawn between the Sports Pavilion and the Residence Hall.",
+        "en": "A strip of lawn between the Sports Pavilion and the Residence Hall.",
+        "ms": "Jalur rumput antara Pavilion Sukan dan Kolej Kediaman."
+      },
+      "model": null,
+      "color": "#8ab17d",
+      "shape": "lawn"
+    },
+    {
+      "id": "L05",
+      "node_id": "OUT_L05",
+      "name": {
+        "zh": "Orange Clock",
+        "en": "Orange Clock",
+        "ms": "Jam Oren"
+      },
+      "aliases": [
+        "clock",
+        "jam"
+      ],
+      "description": {
+        "zh": "An orange clock on a post north of the Main Building.",
+        "en": "An orange clock on a post north of the Main Building.",
+        "ms": "Jam oren di atas tiang di utara Bangunan Utama."
+      },
+      "model": null,
+      "color": "#f4a261",
+      "shape": "clock_tower"
+    },
+    {
+      "id": "L06",
+      "node_id": "OUT_L06",
+      "name": {
+        "zh": "Bike Rack",
+        "en": "Bike Rack",
+        "ms": "Rak Basikal"
+      },
+      "aliases": [
+        "bikes",
+        "bicycle",
+        "basikal"
+      ],
+      "description": {
+        "zh": "A teal bike rack on the west road next to the Great Hall.",
+        "en": "A teal bike rack on the west road next to the Great Hall.",
+        "ms": "Rak basikal hijau kebiruan di jalan barat sebelah Dewan Besar."
+      },
+      "model": null,
+      "color": "#2a9d8f",
+      "shape": "bike_shed"
+    },
+    {
+      "id": "L07",
+      "node_id": "OUT_L07",
+      "name": {
+        "zh": "Bus Stop",
+        "en": "Bus Stop",
+        "ms": "Perhentian Bas"
+      },
+      "aliases": [
+        "bus",
+        "bus stop",
+        "perhentian bas"
+      ],
+      "description": {
+        "zh": "A yellow bus shelter at the north-east corner of campus.",
+        "en": "A yellow bus shelter at the north-east corner of campus.",
+        "ms": "Pondok bas kuning di sudut timur laut kampus."
+      },
+      "model": null,
+      "color": "#e9c46a",
+      "shape": "bus_stop"
+    },
+    {
+      "id": "L08",
+      "node_id": "OUT_L08",
+      "name": {
+        "zh": "Red Tree",
+        "en": "Red Tree",
+        "ms": "Pokok Merah"
+      },
+      "aliases": [
+        "big tree",
+        "red tree",
+        "pokok"
+      ],
+      "description": {
+        "zh": "A tree with red leaves north of the Great Hall.",
+        "en": "A tree with red leaves north of the Great Hall.",
+        "ms": "Pokok berdaun merah di utara Dewan Besar."
+      },
+      "model": null,
+      "color": "#bc4749",
+      "shape": "tree"
+    },
+    {
+      "id": "L09",
+      "node_id": "OUT_L09",
+      "name": {
+        "zh": "Purple Sculpture",
+        "en": "Purple Sculpture",
+        "ms": "Arca Ungu"
+      },
+      "aliases": [
+        "sculpture",
+        "statue",
+        "arca"
+      ],
+      "description": {
+        "zh": "A purple ring sculpture at the central crossroads.",
+        "en": "A purple ring sculpture at the central crossroads.",
+        "ms": "Arca cincin ungu di simpang tengah."
+      },
+      "model": null,
+      "color": "#6d597a",
+      "shape": "sculpture"
+    },
+    {
+      "id": "L10",
+      "node_id": "OUT_L10",
+      "name": {
+        "zh": "Info Kiosk",
+        "en": "Info Kiosk",
+        "ms": "Kiosk Maklumat"
+      },
+      "aliases": [
+        "kiosk",
+        "information",
+        "maklumat"
+      ],
+      "description": {
+        "zh": "A yellow information kiosk on the east road beside the Library.",
+        "en": "A yellow information kiosk on the east road beside the Library.",
+        "ms": "Kiosk maklumat kuning di jalan timur sebelah Perpustakaan."
+      },
+      "model": null,
+      "color": "#ffb703",
+      "shape": "booth"
+    }
+  ],
+  "areas": [
+    {
+      "id": "lawn",
+      "kind": "lawn",
+      "polygon": [
+        [
+          143.0,
+          90.0
+        ],
+        [
+          157.0,
+          90.0
+        ],
+        [
+          157.0,
+          128.0
+        ],
+        [
+          143.0,
+          128.0
+        ]
+      ],
+      "name": {
+        "zh": "Green Strip",
+        "en": "Green Strip",
+        "ms": "Jalur Hijau"
+      }
+    },
+    {
+      "id": "pond",
+      "kind": "water",
+      "polygon": [
+        [
+          140.0,
+          16.0
+        ],
+        [
+          160.0,
+          14.0
+        ],
+        [
+          168.0,
+          20.0
+        ],
+        [
+          158.0,
+          26.0
+        ],
+        [
+          142.0,
+          24.0
+        ]
+      ]
+    }
+  ]
+}

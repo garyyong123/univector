@@ -58,6 +58,11 @@ Stack (do not change): React + Vite (JS), Tailwind, Lucide React, Three.js + @re
      "description": {"zh": "...", "en": "Red fountain outside the D6 dining hall", "ms": "..."},
      "model": null,           // e.g. "landmarks/L01.glb"; when null the frontend draws a placeholder shape
      "color": "#d94a3a", "shape": "fountain"}
+  ],
+  "areas": [                    // OPTIONAL, drawing only (never routed on): ground patches for plots / 3D
+    {"id": "lake", "kind": "water",   // water | lawn | court | plaza
+     "polygon": [[x, y], ...],        // counter-clockwise
+     "name": {"zh": "...", "en": "...", "ms": "..."}}   // optional
   ]
 }
 Rules:
@@ -102,5 +107,7 @@ GET  /api/dev/test_images (DEV_MODE only) → [{"url": "...", "landmark_id": "..
 - Campus access: endpoints call `api.get_request_campus()` (reads ?campus=, falls back to config.CAMPUS_ID) and pass the Campus object to services; nothing uses a global campus.
 - backend/data/ holds only shared, campus-independent files.
 - demo-mini is a small test-fixture pack: tests target it explicitly via ?campus=demo-mini. Keep it small and valid; real schools get their own packs.
+- Packs are generated, not hand-written: `python tools/generate_campus.py <campus_id>` builds campus.json, branding.json, logo.png and campus_summary.md from `tools/specs/<campus_id>.yaml` (deterministic; leaves landmark_refs/ test/ etc. alone). Edit the spec, never the generated JSON. `python tools/plot_campus.py <campus_id>` draws plots/. demo-mini is the only hand-written pack.
+- A pack offering fewer languages (branding.languages, e.g. sample-uni = en + ms) still stores {zh, en, ms}; the generator fills missing languages with the English text.
 - Validate a pack after editing it: `python tools/validate_campus.py <campus_id>` (no id = all packs); tests: `python -m unittest discover tests` (from backend/).
 - 3D mapping helper: frontend/src/components/scene/constants.js (toWorld, FLOOR_HEIGHT).

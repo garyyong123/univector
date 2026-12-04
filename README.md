@@ -28,8 +28,8 @@ Optional: `cp backend/.env.example backend/.env` to change PORT, DEV_MODE (defau
 
 ## Checks (from `backend/`)
 ```bash
-python tools/validate_campus.py demo-mini   # one pack: campus.json rules + branding.json (no id = all packs)
-python -m unittest discover tests          # API smoke tests
+python tools/validate_campus.py demo-mini   # one pack: graph/contract checks + statistics (no id = all packs)
+python -m unittest discover tests          # API smoke tests + campus tool tests
 ```
 
 ## API examples
@@ -81,7 +81,22 @@ curl "http://localhost:5000/api/campus?campus=nope"
 
 Errors always look like `{"error": "message", "code": "error_code"}`.
 
+## Generated packs
+
+`xmum-demo` (fictional XMUM layout) and `sample-uni` (small generic school, en + ms) are generated from YAML specs:
+
+```bash
+cd backend
+python tools/generate_campus.py xmum-demo   # spec: tools/specs/xmum-demo.yaml -> campuses/xmum-demo/
+python tools/validate_campus.py xmum-demo
+python tools/plot_campus.py xmum-demo       # PNGs in campuses/xmum-demo/plots/
+```
+
+Each pack's `campus_summary.md` lists every landmark and room with its node_id.
+
 ## Adding a school
+
+The easiest way: copy `backend/tools/specs/sample-uni.yaml` to `<id>.yaml`, edit it, and run the three commands above. Or by hand:
 
 1. Create `backend/campuses/<id>/` with `campus.json` (format in [CLAUDE.md](CLAUDE.md)) and `branding.json`, for example:
    ```json

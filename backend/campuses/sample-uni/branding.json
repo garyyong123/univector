@@ -1,0 +1,16 @@
+{
+  "name": {
+    "zh": "Sample University",
+    "en": "Sample University",
+    "ms": "Universiti Contoh"
+  },
+  "short_name": "SU",
+  "primary_color": "#2a9d8f",
+  "logo": "logo.png",
+  "languages": [
+    "en",
+    "ms"
+  ],
+  "default_language": "en",
+  "walking_speed_mps": 1.2
+}
