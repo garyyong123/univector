@@ -1,0 +1,722 @@
+{
+  "meta": {
+    "name": "Demo Mini Campus (fictional)",
+    "version": 1
+  },
+  "buildings": [
+    {
+      "id": "B1",
+      "name": {
+        "zh": "B1 栋",
+        "en": "Block B1",
+        "ms": "Blok B1"
+      },
+      "footprint": [
+        [
+          100,
+          60
+        ],
+        [
+          160,
+          60
+        ],
+        [
+          160,
+          100
+        ],
+        [
+          100,
+          100
+        ]
+      ],
+      "floors": [
+        0,
+        1
+      ],
+      "floor_labels": {
+        "0": "G",
+        "1": "1"
+      },
+      "entrances": [
+        "B1_0_entrance_main"
+      ],
+      "has_indoor": true,
+      "height_m": 9
+    },
+    {
+      "id": "D6",
+      "name": {
+        "zh": "D6 栋",
+        "en": "Block D6",
+        "ms": "Blok D6"
+      },
+      "footprint": [
+        [
+          200,
+          120
+        ],
+        [
+          250,
+          120
+        ],
+        [
+          250,
+          160
+        ],
+        [
+          200,
+          160
+        ]
+      ],
+      "floors": [
+        0
+      ],
+      "floor_labels": {
+        "0": "G"
+      },
+      "entrances": [
+        "D6_0_entrance_main"
+      ],
+      "has_indoor": true,
+      "height_m": 6
+    }
+  ],
+  "nodes": [
+    {
+      "id": "OUT_gate",
+      "type": "outdoor",
+      "name": {
+        "zh": "正门",
+        "en": "Main Gate",
+        "ms": "Pintu Utama"
+      },
+      "aliases": [
+        "gate",
+        "大门",
+        "pintu"
+      ],
+      "building": null,
+      "floor": 0,
+      "x": 20.0,
+      "y": 20.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_j01",
+      "type": "outdoor",
+      "name": {
+        "zh": "A区路口",
+        "en": "Junction near clock tower",
+        "ms": "Simpang menara jam"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 90.0,
+      "y": 50.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_j02",
+      "type": "outdoor",
+      "name": {
+        "zh": "中央路口",
+        "en": "Central junction",
+        "ms": "Simpang tengah"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 180.0,
+      "y": 110.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_B1_front",
+      "type": "outdoor",
+      "name": {
+        "zh": "B1 前广场",
+        "en": "B1 forecourt",
+        "ms": "Dataran depan B1"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 130.0,
+      "y": 55.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_D6_front",
+      "type": "outdoor",
+      "name": {
+        "zh": "D6 门口",
+        "en": "Outside D6",
+        "ms": "Luar D6"
+      },
+      "aliases": [],
+      "building": null,
+      "floor": 0,
+      "x": 225.0,
+      "y": 115.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "OUT_L01",
+      "type": "landmark",
+      "name": {
+        "zh": "红色喷泉",
+        "en": "Red Fountain",
+        "ms": "Air Pancut Merah"
+      },
+      "aliases": [
+        "喷泉",
+        "fountain",
+        "air pancut"
+      ],
+      "building": null,
+      "floor": 0,
+      "x": 195.0,
+      "y": 140.0,
+      "category": null,
+      "landmark_id": "L01"
+    },
+    {
+      "id": "OUT_L02",
+      "type": "landmark",
+      "name": {
+        "zh": "钟楼",
+        "en": "Clock Tower",
+        "ms": "Menara Jam"
+      },
+      "aliases": [
+        "钟楼",
+        "clock",
+        "menara jam"
+      ],
+      "building": null,
+      "floor": 0,
+      "x": 60.0,
+      "y": 40.0,
+      "category": null,
+      "landmark_id": "L02"
+    },
+    {
+      "id": "OUT_L03",
+      "type": "landmark",
+      "name": {
+        "zh": "蓝色雕塑",
+        "en": "Blue Sculpture",
+        "ms": "Arca Biru"
+      },
+      "aliases": [
+        "雕塑",
+        "sculpture",
+        "arca"
+      ],
+      "building": null,
+      "floor": 0,
+      "x": 170.0,
+      "y": 50.0,
+      "category": null,
+      "landmark_id": "L03"
+    },
+    {
+      "id": "B1_0_entrance_main",
+      "type": "entrance",
+      "name": {
+        "zh": "B1 正门",
+        "en": "B1 Main Entrance",
+        "ms": "Pintu Utama B1"
+      },
+      "aliases": [],
+      "building": "B1",
+      "floor": 0,
+      "x": 130.0,
+      "y": 60.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "B1_0_c01",
+      "type": "junction",
+      "name": {
+        "zh": "B1 大堂",
+        "en": "B1 Lobby",
+        "ms": "Lobi B1"
+      },
+      "aliases": [],
+      "building": "B1",
+      "floor": 0,
+      "x": 130.0,
+      "y": 70.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "B1_0_G01",
+      "type": "room",
+      "name": {
+        "zh": "学生服务中心",
+        "en": "Student Service Centre",
+        "ms": "Pusat Perkhidmatan Pelajar"
+      },
+      "aliases": [
+        "学生服务",
+        "student service",
+        "G01"
+      ],
+      "building": "B1",
+      "floor": 0,
+      "x": 145.0,
+      "y": 70.0,
+      "room_number": "G01",
+      "category": "office",
+      "landmark_id": null
+    },
+    {
+      "id": "B1_0_stairs",
+      "type": "stairs",
+      "name": {
+        "zh": "B1 楼梯",
+        "en": "B1 Stairs",
+        "ms": "Tangga B1"
+      },
+      "aliases": [],
+      "building": "B1",
+      "floor": 0,
+      "x": 110.0,
+      "y": 90.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "B1_0_lift",
+      "type": "lift",
+      "name": {
+        "zh": "B1 电梯",
+        "en": "B1 Lift",
+        "ms": "Lif B1"
+      },
+      "aliases": [],
+      "building": "B1",
+      "floor": 0,
+      "x": 116.0,
+      "y": 90.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "B1_0_toilet",
+      "type": "toilet",
+      "name": {
+        "zh": "B1 底层厕所",
+        "en": "B1 Ground Floor Toilet",
+        "ms": "Tandas Aras Bawah B1"
+      },
+      "aliases": [
+        "厕所",
+        "toilet",
+        "tandas"
+      ],
+      "building": "B1",
+      "floor": 0,
+      "x": 150.0,
+      "y": 90.0,
+      "category": "toilet",
+      "landmark_id": null
+    },
+    {
+      "id": "B1_1_stairs",
+      "type": "stairs",
+      "name": {
+        "zh": "B1 楼梯",
+        "en": "B1 Stairs",
+        "ms": "Tangga B1"
+      },
+      "aliases": [],
+      "building": "B1",
+      "floor": 1,
+      "x": 110.0,
+      "y": 90.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "B1_1_lift",
+      "type": "lift",
+      "name": {
+        "zh": "B1 电梯",
+        "en": "B1 Lift",
+        "ms": "Lif B1"
+      },
+      "aliases": [],
+      "building": "B1",
+      "floor": 1,
+      "x": 116.0,
+      "y": 90.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "B1_1_c01",
+      "type": "junction",
+      "name": {
+        "zh": "B1 一楼走廊",
+        "en": "B1 Level 1 Corridor",
+        "ms": "Koridor Aras 1 B1"
+      },
+      "aliases": [],
+      "building": "B1",
+      "floor": 1,
+      "x": 130.0,
+      "y": 80.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "B1_1_109",
+      "type": "room",
+      "name": {
+        "zh": "包裹房",
+        "en": "Parcel Room",
+        "ms": "Bilik Bungkusan"
+      },
+      "aliases": [
+        "拿包裹",
+        "parcel",
+        "109"
+      ],
+      "building": "B1",
+      "floor": 1,
+      "x": 140.0,
+      "y": 85.0,
+      "room_number": "109",
+      "category": "parcel",
+      "landmark_id": null
+    },
+    {
+      "id": "B1_1_toilet",
+      "type": "toilet",
+      "name": {
+        "zh": "B1 一楼厕所",
+        "en": "B1 Level 1 Toilet",
+        "ms": "Tandas Aras 1 B1"
+      },
+      "aliases": [
+        "厕所",
+        "toilet",
+        "tandas"
+      ],
+      "building": "B1",
+      "floor": 1,
+      "x": 150.0,
+      "y": 90.0,
+      "category": "toilet",
+      "landmark_id": null
+    },
+    {
+      "id": "D6_0_entrance_main",
+      "type": "entrance",
+      "name": {
+        "zh": "D6 正门",
+        "en": "D6 Main Entrance",
+        "ms": "Pintu Utama D6"
+      },
+      "aliases": [],
+      "building": "D6",
+      "floor": 0,
+      "x": 225.0,
+      "y": 120.0,
+      "category": null,
+      "landmark_id": null
+    },
+    {
+      "id": "D6_0_canteen",
+      "type": "facility",
+      "name": {
+        "zh": "D6 食堂",
+        "en": "D6 Dining Hall",
+        "ms": "Dewan Makan D6"
+      },
+      "aliases": [
+        "食堂",
+        "canteen",
+        "kantin",
+        "吃饭"
+      ],
+      "building": "D6",
+      "floor": 0,
+      "x": 225.0,
+      "y": 140.0,
+      "category": "canteen",
+      "landmark_id": null
+    },
+    {
+      "id": "D6_0_toilet",
+      "type": "toilet",
+      "name": {
+        "zh": "D6 厕所",
+        "en": "D6 Toilet",
+        "ms": "Tandas D6"
+      },
+      "aliases": [
+        "厕所",
+        "toilet",
+        "tandas"
+      ],
+      "building": "D6",
+      "floor": 0,
+      "x": 240.0,
+      "y": 150.0,
+      "category": "toilet",
+      "landmark_id": null
+    }
+  ],
+  "edges": [
+    {
+      "from": "OUT_gate",
+      "to": "OUT_L02",
+      "length_m": 44.7,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_L02",
+      "to": "OUT_j01",
+      "length_m": 31.6,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_j01",
+      "to": "OUT_B1_front",
+      "length_m": 40.3,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_B1_front",
+      "to": "OUT_L03",
+      "length_m": 40.3,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_L03",
+      "to": "OUT_j02",
+      "length_m": 60.8,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_j02",
+      "to": "OUT_D6_front",
+      "length_m": 45.3,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_j02",
+      "to": "OUT_L01",
+      "length_m": 33.5,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_L01",
+      "to": "OUT_D6_front",
+      "length_m": 39.1,
+      "kind": "walk",
+      "accessible": true,
+      "hint": {
+        "zh": "经过红色喷泉",
+        "en": "past the red fountain",
+        "ms": "melepasi air pancut merah"
+      }
+    },
+    {
+      "from": "OUT_B1_front",
+      "to": "B1_0_entrance_main",
+      "length_m": 5.0,
+      "kind": "door",
+      "accessible": true
+    },
+    {
+      "from": "B1_0_entrance_main",
+      "to": "B1_0_c01",
+      "length_m": 10.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "B1_0_c01",
+      "to": "B1_0_G01",
+      "length_m": 15.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "B1_0_c01",
+      "to": "B1_0_stairs",
+      "length_m": 28.3,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "B1_0_c01",
+      "to": "B1_0_lift",
+      "length_m": 24.4,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "B1_0_c01",
+      "to": "B1_0_toilet",
+      "length_m": 28.3,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "B1_0_stairs",
+      "to": "B1_1_stairs",
+      "length_m": 8.0,
+      "kind": "stairs",
+      "accessible": false
+    },
+    {
+      "from": "B1_0_lift",
+      "to": "B1_1_lift",
+      "length_m": 4.0,
+      "kind": "lift",
+      "accessible": true
+    },
+    {
+      "from": "B1_1_stairs",
+      "to": "B1_1_c01",
+      "length_m": 22.4,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "B1_1_lift",
+      "to": "B1_1_c01",
+      "length_m": 17.2,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "B1_1_c01",
+      "to": "B1_1_109",
+      "length_m": 11.2,
+      "kind": "walk",
+      "accessible": true,
+      "hint": {
+        "zh": "经过布告栏",
+        "en": "past the notice board",
+        "ms": "melepasi papan kenyataan"
+      }
+    },
+    {
+      "from": "B1_1_c01",
+      "to": "B1_1_toilet",
+      "length_m": 22.4,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "OUT_D6_front",
+      "to": "D6_0_entrance_main",
+      "length_m": 5.0,
+      "kind": "door",
+      "accessible": true
+    },
+    {
+      "from": "D6_0_entrance_main",
+      "to": "D6_0_canteen",
+      "length_m": 20.0,
+      "kind": "walk",
+      "accessible": true
+    },
+    {
+      "from": "D6_0_canteen",
+      "to": "D6_0_toilet",
+      "length_m": 18.0,
+      "kind": "walk",
+      "accessible": true
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "L01",
+      "node_id": "OUT_L01",
+      "name": {
+        "zh": "红色喷泉",
+        "en": "Red Fountain",
+        "ms": "Air Pancut Merah"
+      },
+      "aliases": [
+        "喷泉",
+        "fountain",
+        "air pancut"
+      ],
+      "description": {
+        "zh": "D6 食堂外的红色喷泉",
+        "en": "Red fountain outside the D6 dining hall",
+        "ms": "Air pancut merah di luar dewan makan D6"
+      },
+      "model": null,
+      "color": "#d94a3a",
+      "shape": "fountain"
+    },
+    {
+      "id": "L02",
+      "node_id": "OUT_L02",
+      "name": {
+        "zh": "钟楼",
+        "en": "Clock Tower",
+        "ms": "Menara Jam"
+      },
+      "aliases": [
+        "钟楼",
+        "clock",
+        "menara jam"
+      ],
+      "description": {
+        "zh": "正门附近的白色钟楼",
+        "en": "White clock tower near the main gate",
+        "ms": "Menara jam putih berhampiran pintu utama"
+      },
+      "model": null,
+      "color": "#f2efe6",
+      "shape": "tower"
+    },
+    {
+      "id": "L03",
+      "name": {
+        "zh": "蓝色雕塑",
+        "en": "Blue Sculpture",
+        "ms": "Arca Biru"
+      },
+      "node_id": "OUT_L03",
+      "aliases": [
+        "雕塑",
+        "sculpture",
+        "arca"
+      ],
+      "description": {
+        "zh": "B1 东边的蓝色抽象雕塑",
+        "en": "Blue abstract sculpture east of B1",
+        "ms": "Arca abstrak biru di timur B1"
+      },
+      "model": null,
+      "color": "#3a6fd9",
+      "shape": "sculpture"
+    }
+  ]
+}

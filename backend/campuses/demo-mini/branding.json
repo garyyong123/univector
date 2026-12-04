@@ -1,0 +1,17 @@
+{
+  "name": {
+    "zh": "演示迷你校园",
+    "en": "Demo Mini Campus",
+    "ms": "Kampus Mini Demo"
+  },
+  "short_name": "Demo Mini",
+  "primary_color": "#1e6fd9",
+  "logo": "logo.png",
+  "languages": [
+    "zh",
+    "en",
+    "ms"
+  ],
+  "default_language": "en",
+  "walking_speed_mps": 1.2
+}

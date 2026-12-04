@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.pyc
+backend/.env
+.env
+*.npz
+
+# Node
+node_modules/
+frontend/dist/
+
+# Collected screenshots in campus packs (keep folders)
+backend/campuses/*/landmark_refs/*
+!backend/campuses/*/landmark_refs/.gitkeep
+backend/campuses/*/test/*
+!backend/campuses/*/test/.gitkeep
+backend/campuses/*/test_signs/*
+!backend/campuses/*/test_signs/.gitkeep
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
