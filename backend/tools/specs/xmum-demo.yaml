@@ -1,0 +1,478 @@
+# School description for generate_campus.py: fictional demo campus.
+# Building names and services follow Xiamen University Malaysia; the layout is invented.
+# Coordinates: metres, x east, y north, origin at the south-west corner (see CLAUDE.md).
+# Every multilingual text needs all of branding.languages; a plain string is used for every language.
+
+seed: 20261205
+size: [300, 220]
+
+branding:
+  name: {zh: "厦门大学马来西亚分校", en: "Xiamen University Malaysia", ms: "Universiti Xiamen Malaysia"}
+  short_name: "XMUM"
+  primary_color: "#1e4fa3"
+  accent_color: "#f2c14e"
+  languages: [zh, en, ms]
+  default_language: en
+  walking_speed_mps: 1.2
+  location: "Sepang, Selangor"
+  country: "Malaysia"
+  description:
+    zh: "虚构的演示校园：建筑名称和服务参照厦门大学马来西亚分校，布局为虚构。"
+    en: "A fictional demo campus: building names and services follow Xiamen University Malaysia, the layout is invented."
+    ms: "Kampus demo rekaan: nama bangunan dan perkhidmatan mengikut Universiti Xiamen Malaysia, susun aturnya rekaan."
+  highlights: [A3_1_library, B1_0_canteen, B1_0_G11, B1_1_109, B1_1_114, B1_1_107]
+  university:
+    name: "Xiamen University Malaysia"
+    country: "Malaysia"
+    description: "Fictional demo campus for UniVector (layout invented)"
+  logo_style: {text: "XMUM", background: "#1e4fa3", foreground: "#ffffff", ring: "#f2c14e"}
+
+layout:
+  min_building_gap: 15          # metres between any two buildings (room for a road)
+  min_road_clearance: 4         # road centreline to building wall
+  stairs_length_per_floor: 8
+  lift_length: 10
+
+# ---------------------------------------------------------------- user-visible text templates
+templates:
+  building: {zh: "{id} 教学楼", en: "Academic Block {id}", ms: "Blok Akademik {id}"}
+  entrance: {zh: "{building}入口", en: "{building} Entrance", ms: "Pintu Masuk {building}"}
+  stairs: {zh: "楼梯{suffix}", en: "Stairs{suffix}", ms: "Tangga{suffix}"}
+  lift: {zh: "电梯{suffix}", en: "Lift{suffix}", ms: "Lif{suffix}"}
+  stairs_aliases: ["楼梯", "stairs", "staircase", "tangga"]
+  lift_aliases: ["电梯", "lift", "elevator", "lif"]
+  toilet_m: {zh: "男厕所", en: "Men's Toilet", ms: "Tandas Lelaki"}
+  toilet_f: {zh: "女厕所", en: "Women's Toilet", ms: "Tandas Perempuan"}
+  toilet_m_aliases: ["厕所", "洗手间", "男厕", "toilet", "restroom", "washroom", "tandas", "tandas lelaki"]
+  toilet_f_aliases: ["厕所", "洗手间", "女厕", "toilet", "restroom", "washroom", "tandas", "tandas perempuan"]
+  qualifier: {zh: "（{building} · {floor} 层）", en: " ({building} · Level {floor})", ms: " ({building} · Aras {floor})"}
+
+room_templates:
+  classroom:
+    name: {zh: "教室 {num}", en: "Classroom {num}", ms: "Bilik Kuliah {num}"}
+    aliases: ["教室{num}", "classroom {num}", "bilik kuliah {num}"]
+    category: classroom
+  discussion_room:
+    name: {zh: "讨论室 {num}", en: "Discussion Room {num}", ms: "Bilik Perbincangan {num}"}
+    aliases: ["讨论室{num}", "discussion room {num}", "bilik perbincangan {num}"]
+    category: study_room
+
+# ---------------------------------------------------------------- outdoor network
+roads:
+  max_spacing: 20               # extra road nodes so no outdoor walk edge is longer than this
+  paths:
+    - [[8, 12], [292, 12]]      # south road
+    - [[8, 90], [292, 90]]      # central avenue
+    - [[8, 150], [292, 150]]    # hostel road
+    - [[8, 210], [292, 210]]    # north road
+    - [[8, 12], [8, 210]]       # west road
+    - [[110, 12], [110, 210]]
+    - [[200, 12], [200, 210]]
+    - [[292, 12], [292, 210]]   # east road
+    - [[150, 0], [150, 28]]     # main gate drive up to the A3 forecourt
+    - [[58, 12], [58, 90]]      # walkways between the four teaching blocks
+    - [[8, 52], [110, 52]]
+    - [[68, 120], [110, 120]]   # D6 canteen walkway
+    # diagonal garden paths (Bezier curves: their edges get intermediate points)
+    - {curve: [[110, 90], [140, 140], [200, 150]]}   # across the central lawn
+    - {curve: [[200, 150], [262, 142], [292, 90]]}   # east garden
+    - {curve: [[58, 90], [100, 95], [110, 120]]}     # shortcut to the D6 canteen
+
+# Named outdoor places. On a road -> that road node; off the road -> a spur node + short walk edge.
+outdoor_points:
+  - key: gate
+    at: [150, 0]
+    start_point: true
+    category: gate
+    name: {zh: "正门", en: "Main Gate", ms: "Pintu Utama"}
+    aliases: ["main gate", "pintu utama", "正门", "大门", "校门", "gate", "front gate", "pintu masuk utama"]
+  - key: bus_stop
+    at: [272, 216]
+    start_point: true
+    category: bus_stop
+    name: {zh: "巴士站", en: "Bus Stop", ms: "Perhentian Bas"}
+    aliases: ["巴士站", "公交站", "车站", "校车", "bus stop", "bus", "shuttle", "perhentian bas", "bas"]
+  - key: car_park
+    at: [178, 4]
+    start_point: true
+    category: car_park
+    name: {zh: "停车场", en: "Car Park", ms: "Tempat Letak Kereta"}
+    aliases: ["停车场", "停车", "car park", "parking", "carpark", "tempat letak kereta", "parkir"]
+  - key: hostel_gate
+    at: [110, 150]
+    start_point: true
+    name: {zh: "D 区宿舍入口", en: "D-Block Hostel Entrance", ms: "Pintu Masuk Asrama Blok D"}
+    aliases: ["宿舍", "宿舍区", "宿舍门口", "D区", "hostel", "hostel entrance", "D block", "asrama", "pintu asrama"]
+  - key: d6_canteen
+    at: [68, 120]
+    start_point: true
+    name: {zh: "D6 食堂门口", en: "D6 Canteen Entrance", ms: "Pintu Masuk Kantin D6"}
+    aliases: ["D6 门口", "食堂门口", "D6 canteen entrance", "outside D6", "depan kantin D6"]
+
+# ---------------------------------------------------------------- buildings
+buildings:
+  - id: A1
+    rect: [18, 22, 50, 44]
+    floors: 4
+    category: academic
+    appearance: "A 4-storey teaching block with white walls, a terracotta tiled hip roof and a glass entrance lobby on the east side."
+    description:
+      zh: "四层教学楼，以普通教室和小组讨论室为主。"
+      en: "Four-storey teaching block with general classrooms and tutorial rooms."
+      ms: "Blok pengajaran empat tingkat dengan bilik kuliah umum dan bilik tutorial."
+    entrances: [{at: [50, 33]}]
+  - id: A2
+    rect: [66, 22, 100, 44]
+    floors: 4
+    category: academic
+    appearance: "A 4-storey teaching block clad in red brick with a flat roof, white window frames and a covered walkway along the west side."
+    description:
+      zh: "四层教学楼，设有电脑实验室，主要用于工程与信息技术课程。"
+      en: "Four-storey teaching block with computer labs for engineering and IT courses."
+      ms: "Blok pengajaran empat tingkat dengan makmal komputer untuk kursus kejuruteraan dan IT."
+    entrances: [{at: [66, 33]}]
+  - id: A4
+    rect: [18, 60, 50, 82]
+    floors: 4
+    category: academic
+    appearance: "A 4-storey teaching block painted pale yellow with blue horizontal sun-shade fins and a dark grey metal roof."
+    description:
+      zh: "四层教学楼，商科与人文课程的讲课教室。"
+      en: "Four-storey teaching block with lecture rooms for business and humanities courses."
+      ms: "Blok pengajaran empat tingkat dengan bilik kuliah untuk kursus perniagaan dan kemanusiaan."
+    entrances: [{at: [50, 71]}]
+  - id: A5
+    rect: [66, 60, 100, 82]
+    floors: 4
+    category: academic
+    appearance: "A 4-storey teaching block with a grey concrete frame, full-height green-tinted glass curtain walls and solar panels on the roof."
+    description:
+      zh: "四层教学楼，设有理科与中医实验室。"
+      en: "Four-storey teaching block with science and traditional Chinese medicine laboratories."
+      ms: "Blok pengajaran empat tingkat dengan makmal sains dan perubatan tradisional Cina."
+    entrances: [{at: [66, 71]}]
+
+  - id: A3
+    rect: [125, 35, 185, 65]
+    floors: [0, 1, 2, 3, 7]     # floors 4-6 are not modelled: stairs / lift link 3 -> 7 directly
+    floor_labels: {"0": "G"}
+    height_m: 34
+    category: library
+    name: {zh: "A3 图书馆大楼", en: "A3 Library Building", ms: "Bangunan Perpustakaan A3"}
+    appearance: "An 8-storey library tower with a cream stone facade, vertical bronze louvres, a curved glass atrium over the south entrance and a red upturned Fujian-style eave on the roof."
+    description:
+      zh: "图书馆大楼：底层有招生办和 ZUS 咖啡，1–3 层是图书馆，7 层是教务、研究生、国际交流和财务办公室。"
+      en: "Library building: Admissions and ZUS Coffee on G, the library on levels 1–3, and the academic, postgraduate, international and finance offices on level 7."
+      ms: "Bangunan perpustakaan: Kemasukan dan ZUS Coffee di aras G, perpustakaan di aras 1–3, serta pejabat akademik, pascasiswazah, antarabangsa dan kewangan di aras 7."
+    entrances:
+      - key: south
+        at: [150, 35]
+        name: {zh: "A3 南门（主入口）", en: "A3 South Entrance (main)", ms: "Pintu Masuk Selatan A3 (utama)"}
+        aliases: ["A3 正门", "A3 南门", "图书馆门口", "A3 main entrance", "library entrance", "pintu perpustakaan"]
+      - key: east
+        at: [185, 50]
+        name: {zh: "A3 东门", en: "A3 East Entrance", ms: "Pintu Masuk Timur A3"}
+        aliases: ["A3 东门", "A3 east entrance", "pintu timur A3"]
+    indoor:
+      corridor: [[129, 50], [181, 50]]
+      room_depth: 6
+      core: {stairs: [[0, L]], lift: [[1, L]], toilet_m: [0, R], toilet_f: [1, R]}
+      rooms:
+        - floor: 0
+          num: G01
+          name: {zh: "招生办公室", en: "Admissions Office", ms: "Pejabat Kemasukan"}
+          aliases: ["招生办", "招生", "报名", "admissions", "admission office", "kemasukan", "daftar"]
+          category: admissions
+        - floor: 0
+          key: zus_coffee
+          name: "ZUS Coffee"
+          aliases: ["ZUS", "咖啡", "买咖啡", "咖啡店", "coffee", "cafe", "kopi", "kedai kopi"]
+          category: cafe
+          operating_hours: "Daily 08:00-22:00"
+          description:
+            zh: "A3 底层的咖啡店，供应咖啡、茶和轻食。"
+            en: "Coffee shop on the ground floor of A3 serving coffee, tea and light snacks."
+            ms: "Kedai kopi di aras bawah A3 yang menjual kopi, teh dan makanan ringan."
+        - floors: [1, 2, 3]
+          key: library
+          name: {zh: "图书馆", en: "Library", ms: "Perpustakaan"}
+          aliases: ["图书馆", "借书", "还书", "自习", "library", "lib", "perpustakaan", "pinjam buku"]
+          category: library
+          operating_hours: "Mon-Fri 08:00-22:00, Sat-Sun 09:00-17:00"
+          description:
+            zh: "三层的校园图书馆：借还书、自习座位和电子资源。"
+            en: "The three-level campus library with book loans, quiet study seats and e-resources."
+            ms: "Perpustakaan kampus tiga aras dengan pinjaman buku, tempat belajar senyap dan sumber elektronik."
+        - floor: 1
+          num: "103"
+          name: {zh: "IT 办公室", en: "IT Office", ms: "Pejabat IT"}
+          aliases: ["IT", "IT 办公室", "修电脑", "连不上网", "wifi", "IT office", "IT support", "pejabat IT"]
+          category: office
+          contact: {phone: "03-0000 1103", email: "it.office@example.com"}
+        - floor: 7
+          num: "702"
+          name: {zh: "教务处", en: "Academic Affairs Office", ms: "Pejabat Hal Ehwal Akademik"}
+          aliases: ["教务处", "教务", "选课", "成绩单", "academic affairs", "academic office", "transcript", "hal ehwal akademik"]
+          category: registrar
+        - floor: 7
+          num: "706"
+          name: {zh: "研究生中心", en: "Postgraduate Centre", ms: "Pusat Pascasiswazah"}
+          aliases: ["研究生院", "研究生", "postgraduate", "postgrad", "research centre", "pascasiswazah"]
+          category: office
+        - floor: 7
+          num: "709"
+          name: {zh: "招生与国际交流办公室", en: "Admissions & International Office", ms: "Pejabat Kemasukan & Antarabangsa"}
+          aliases: ["国际交流", "国际处", "留学生", "签证", "international office", "visa", "antarabangsa"]
+          category: admissions
+        - floor: 7
+          num: "711"
+          name: {zh: "财务处", en: "Finance Office", ms: "Pejabat Kewangan"}
+          aliases: ["财务处", "交学费", "缴费", "finance", "pay fees", "bursary", "kewangan", "bayar yuran"]
+          category: finance
+          contact: {phone: "03-0000 1711", email: "finance@example.com"}
+      fill:
+        - {floor: 1, template: discussion_room, count: 2}
+        - {floor: 2, template: discussion_room, count: 3}
+        - {floor: 3, template: discussion_room, count: 3}
+
+  - id: B1
+    polygon: [[215, 22], [280, 22], [280, 80], [258, 80], [258, 44], [215, 44]]   # L-shaped
+    floors: [-1, 0, 1, 2, 3]
+    height_m: 18
+    category: student_service
+    name: {zh: "B1 学生中心", en: "B1 Student Centre", ms: "Pusat Pelajar B1"}
+    appearance: "A wide L-shaped 4-storey student centre with orange terracotta panels, a sawtooth glass roof over the sports hall and broad front steps on the west side."
+    description:
+      zh: "学生中心：地下层有迷你超市，底层有食堂、诊所、ATM 和多个办公室，1 层是学生事务、包裹房和讲堂，3 层是体育中心、健身房、游泳池和祈祷室。"
+      en: "Student centre: minimart in the basement; canteen, clinic, ATMs and offices on G; student affairs, parcel room and a lecture hall on level 1; sports centre, gym, pool and prayer room on level 3."
+      ms: "Pusat pelajar: kedai mini di aras bawah tanah; kantin, klinik, ATM dan pejabat di aras G; hal ehwal pelajar, bilik bungkusan dan dewan kuliah di aras 1; pusat sukan, gimnasium, kolam renang dan surau di aras 3."
+    entrances:
+      - key: main
+        at: [215, 33]
+        accessible: false       # front steps: skipped in accessible mode
+        name: {zh: "B1 正门（台阶）", en: "B1 Main Entrance (steps)", ms: "Pintu Masuk Utama B1 (tangga)"}
+        aliases: ["B1 正门", "B1 大门", "B1 main entrance", "pintu utama B1"]
+        hint: {zh: "走上正门台阶", en: "up the front steps", ms: "naik tangga hadapan"}
+      - key: side_ramp
+        at: [250, 22]
+        accessible: true        # step-free ramp, a little further from the main gate
+        name: {zh: "B1 侧门（无障碍坡道）", en: "B1 Side Entrance (ramp)", ms: "Pintu Masuk Sisi B1 (tanjakan)"}
+        aliases: ["B1 侧门", "坡道", "无障碍入口", "轮椅入口", "ramp", "side entrance", "wheelchair entrance", "tanjakan", "pintu sisi B1"]
+        hint: {zh: "沿无障碍坡道进入", en: "via the step-free ramp", ms: "melalui tanjakan tanpa tangga"}
+    indoor:
+      corridor: [[219, 33], [269, 33], [269, 76]]    # two corridors meeting at the corner
+      room_depth: 6
+      core: {stairs: [[0, L], [-1, L]], lift: [[1, L]], toilet_m: [0, R], toilet_f: [1, R]}
+      rooms:
+        - floor: -1
+          num: B03
+          name: {zh: "迷你超市", en: "Minimart", ms: "Kedai Mini"}
+          aliases: ["超市", "小卖部", "便利店", "买东西", "minimart", "mini market", "shop", "kedai", "kedai runcit"]
+          category: minimart
+          operating_hours: "Daily 08:00-23:00"
+        - floor: 0
+          num: G01
+          name: {zh: "中医临床技能中心", en: "TCM Clinical Skills Centre", ms: "Pusat Kemahiran Klinikal TCM"}
+          aliases: ["中医", "中医临床", "针灸", "TCM", "TCM centre", "perubatan cina"]
+          category: lab
+        - floor: 0
+          num: G03
+          name: {zh: "英语角", en: "English Lounge", ms: "Lounge Bahasa Inggeris"}
+          aliases: ["英语角", "练英语", "English lounge", "English corner", "lounge"]
+          category: lounge
+        - floor: 0
+          num: G09
+          name: {zh: "IT 办公室", en: "IT Office", ms: "Pejabat IT"}
+          aliases: ["IT", "IT 办公室", "修电脑", "连不上网", "wifi", "IT office", "IT support", "pejabat IT"]
+          category: office
+          contact: {phone: "03-0000 1209", email: "it.helpdesk@example.com"}
+        - floor: 0
+          num: G10
+          name: {zh: "招生办公室", en: "Admissions Office", ms: "Pejabat Kemasukan"}
+          aliases: ["招生办", "招生", "报名", "admissions", "admission office", "kemasukan", "daftar"]
+          category: admissions
+        - floor: 0
+          num: G11
+          name: {zh: "校医室", en: "Campus Clinic", ms: "Klinik Kampus"}
+          aliases: ["看医生", "医务室", "校医", "诊所", "生病", "clinic", "doctor", "sick", "klinik", "jumpa doktor"]
+          category: clinic
+          operating_hours: "Mon-Fri 08:30-17:30, Sat 09:00-12:00"
+          contact: {phone: "03-0000 1211", email: "clinic@example.com"}
+          description:
+            zh: "校园诊所：普通门诊、急救和病假证明。"
+            en: "Campus clinic for general consultations, first aid and medical certificates."
+            ms: "Klinik kampus untuk rawatan am, pertolongan cemas dan sijil cuti sakit."
+        - floor: 0
+          num: G13
+          name: {zh: "运维办公室", en: "Maintenance Office", ms: "Pejabat Penyelenggaraan"}
+          aliases: ["运维", "报修", "维修", "宿舍报修", "maintenance", "repair", "penyelenggaraan", "baiki"]
+          category: office
+        - floor: 0
+          key: atm_maybank
+          name: {zh: "马来亚银行 ATM", en: "Maybank ATM", ms: "ATM Maybank"}
+          aliases: ["取钱", "提款机", "ATM", "Maybank", "cash", "mesin ATM", "keluarkan duit"]
+          category: atm
+        - floor: 0
+          key: atm_public_bank
+          name: {zh: "大众银行 ATM", en: "Public Bank ATM", ms: "ATM Public Bank"}
+          aliases: ["取钱", "提款机", "ATM", "Public Bank", "cash", "mesin ATM", "keluarkan duit"]
+          category: atm
+        - floor: 0
+          key: canteen
+          name: {zh: "B1 食堂", en: "B1 Canteen", ms: "Kantin B1"}
+          aliases: ["食堂", "饭堂", "吃饭", "午饭", "canteen", "food", "lunch", "kantin", "makan"]
+          category: canteen
+          operating_hours: "Daily 07:00-21:00"
+          description:
+            zh: "学生中心底层的食堂，有中餐、马来餐和饮料档口。"
+            en: "Canteen on the ground floor of the student centre with Chinese, Malay and drinks stalls."
+            ms: "Kantin di aras bawah pusat pelajar dengan gerai makanan Cina, Melayu dan minuman."
+        - floor: 1
+          num: "103"
+          name: {zh: "课外活动办公室", en: "Co-curricular Office", ms: "Pejabat Kokurikulum"}
+          aliases: ["课外活动", "社团", "社团活动", "co-curricular", "clubs", "kokurikulum", "kelab"]
+          category: student_service
+        - floor: 1
+          num: "107"
+          name: {zh: "学生事务处", en: "Student Affairs Office", ms: "Pejabat Hal Ehwal Pelajar"}
+          aliases: ["学生事务", "学工处", "学生处", "student affairs", "HEP", "hal ehwal pelajar"]
+          category: student_service
+          contact: {phone: "03-0000 1107", email: "student.affairs@example.com"}
+          description:
+            zh: "学生事务：学生证、宿舍申请、奖助学金和学生活动。"
+            en: "Student affairs: student cards, hostel applications, scholarships and student activities."
+            ms: "Hal ehwal pelajar: kad pelajar, permohonan asrama, biasiswa dan aktiviti pelajar."
+        - floor: 1
+          num: "109"
+          name: {zh: "包裹房", en: "Parcel Room", ms: "Bilik Bungkusan"}
+          aliases: ["拿包裹", "取快递", "包裹", "快递", "parcel", "parcel room", "109", "bungkusan", "ambil parcel"]
+          category: parcel
+          operating_hours: "Mon-Fri 10:00-18:00, Sat 10:00-13:00"
+          description:
+            zh: "领取快递和包裹，请带上学生证。"
+            en: "Collect your parcels and deliveries here; bring your student card."
+            ms: "Ambil bungkusan dan penghantaran di sini; bawa kad pelajar anda."
+        - floor: 1
+          num: "110"
+          name: {zh: "心理咨询室 110", en: "Counselling Room 110", ms: "Bilik Kaunseling 110"}
+          aliases: ["心理咨询", "辅导", "counselling", "counseling", "kaunseling"]
+          category: student_service
+        - floor: 1
+          num: "111"
+          name: {zh: "心理咨询室 111", en: "Counselling Room 111", ms: "Bilik Kaunseling 111"}
+          aliases: ["心理咨询", "辅导", "counselling", "counseling", "kaunseling"]
+          category: student_service
+        - floor: 1
+          num: "114"
+          name: {zh: "114 讲堂", en: "Lecture Hall 114", ms: "Dewan Kuliah 114"}
+          aliases: ["大教室", "阶梯教室", "讲堂", "LT114", "lecture hall", "lecture theatre", "dewan kuliah"]
+          category: lecture_hall
+        - floor: 2
+          num: 217B
+          name: {zh: "预科办公室", en: "Foundation Office", ms: "Pejabat Asasi"}
+          aliases: ["预科", "预科办", "foundation", "foundation office", "asasi"]
+          category: office
+        - floor: 3
+          key: sports_centre
+          name: {zh: "室内体育中心", en: "Indoor Sports Centre", ms: "Pusat Sukan Dalaman"}
+          aliases: ["体育馆", "室内体育", "羽毛球", "篮球", "sports centre", "badminton", "pusat sukan"]
+          category: sports
+          operating_hours: "Daily 08:00-22:00"
+        - floor: 3
+          key: gym
+          name: {zh: "健身房", en: "Gym", ms: "Gimnasium"}
+          aliases: ["健身房", "健身", "撸铁", "gym", "fitness", "gimnasium"]
+          category: gym
+          operating_hours: "Mon-Sat 07:00-22:00"
+        - floor: 3
+          key: swimming_pool
+          name: {zh: "游泳池", en: "Swimming Pool", ms: "Kolam Renang"}
+          aliases: ["游泳池", "游泳", "swimming", "pool", "kolam renang", "berenang"]
+          category: swimming_pool
+          operating_hours: "Daily 07:00-21:00 (closed Mon 12:00-14:00 for cleaning)"
+        - floor: 3
+          key: prayer_room
+          name: {zh: "祈祷室", en: "Prayer Room", ms: "Surau"}
+          aliases: ["祈祷室", "礼拜", "surau", "prayer room", "solat", "musolla"]
+          category: prayer_room
+      fill:
+        - {floor: -1, template: classroom, count: 5}
+        - {floor: 2, template: classroom, count: 6}
+
+  - id: D6
+    rect: [20, 104, 62, 136]
+    floors: 2
+    category: canteen
+    name: {zh: "D6 食堂", en: "D6 Canteen", ms: "Kantin D6"}
+    appearance: "A 2-storey canteen hall with a large overhanging green-tiled roof, open timber-framed sides and outdoor seating under the eaves."
+    description:
+      zh: "宿舍区旁的大食堂，两层都有餐档，每天 07:00–22:00 营业。"
+      en: "The big canteen next to the hostels, with food stalls on both floors, open daily 07:00–22:00."
+      ms: "Kantin besar di sebelah asrama, dengan gerai makanan di kedua-dua tingkat, dibuka setiap hari 07:00–22:00."
+    entrances:
+      - at: [62, 120]
+        name: {zh: "D6 食堂", en: "D6 Canteen", ms: "Kantin D6"}
+        category: canteen
+        aliases: ["D6", "D6 食堂", "食堂", "饭堂", "吃饭", "canteen", "dining hall", "food", "kantin", "makan"]
+
+  - id: D1
+    rect: [18, 160, 50, 200]
+    floors: 6
+    category: hostel
+    name: {zh: "D1 宿舍", en: "Hostel D1", ms: "Asrama D1"}
+    appearance: "A 6-storey hostel block with white walls, sky-blue balcony railings and a pitched grey roof."
+    description:
+      zh: "学生宿舍 D1，离 D6 食堂最近。"
+      en: "Student hostel D1, the closest to the D6 canteen."
+      ms: "Asrama pelajar D1, paling dekat dengan Kantin D6."
+    entrances: [{at: [34, 160]}]
+  - id: D2
+    rect: [66, 160, 100, 200]
+    floors: 6
+    category: hostel
+    name: {zh: "D2 宿舍", en: "Hostel D2", ms: "Asrama D2"}
+    appearance: "A 6-storey hostel block in sand-beige render with dark wooden balcony screens and a flat roof garden."
+    description:
+      zh: "学生宿舍 D2，一楼有自习室和洗衣房。"
+      en: "Student hostel D2, with a study room and laundry on the ground floor."
+      ms: "Asrama pelajar D2, dengan bilik belajar dan dobi di tingkat bawah."
+    entrances: [{at: [83, 160]}]
+  - id: D3
+    rect: [120, 160, 150, 200]
+    floors: 6
+    category: hostel
+    name: {zh: "D3 宿舍", en: "Hostel D3", ms: "Asrama D3"}
+    appearance: "A 6-storey hostel block with salmon-pink walls, white horizontal bands and a red tiled roof."
+    description:
+      zh: "学生宿舍 D3，在宿舍区入口旁边。"
+      en: "Student hostel D3, next to the hostel area entrance."
+      ms: "Asrama pelajar D3, di sebelah pintu masuk kawasan asrama."
+    entrances: [{at: [135, 160]}]
+  - id: D4
+    rect: [166, 160, 192, 200]
+    floors: 6
+    category: hostel
+    name: {zh: "D4 宿舍", en: "Hostel D4", ms: "Asrama D4"}
+    appearance: "A slim 6-storey hostel block with mint-green walls, white louvred windows and a water tank on the roof."
+    description:
+      zh: "学生宿舍 D4，面向中央草坪。"
+      en: "Student hostel D4, facing the central lawn."
+      ms: "Asrama pelajar D4, menghadap padang tengah."
+    entrances: [{at: [179, 160]}]
+  - id: D5
+    rect: [212, 160, 256, 200]
+    floors: 6
+    category: hostel
+    name: {zh: "D5 宿舍", en: "Hostel D5", ms: "Asrama D5"}
+    appearance: "A wide 6-storey hostel block with light grey walls, bright yellow stair towers at both ends and a curved metal roof."
+    description:
+      zh: "学生宿舍 D5，北门离巴士站最近。"
+      en: "Student hostel D5; its north door is the closest to the bus stop."
+      ms: "Asrama pelajar D5; pintu utaranya paling dekat dengan perhentian bas."
+    entrances:
+      - key: south
+        at: [234, 160]
+        name: {zh: "D5 宿舍南门", en: "Hostel D5 South Entrance", ms: "Pintu Masuk Selatan Asrama D5"}
+      - key: north
+        at: [234, 200]
+        name: {zh: "D5 宿舍北门", en: "Hostel D5 North Entrance", ms: "Pintu Masuk Utara Asrama D5"}

@@ -1,0 +1,2260 @@
+{
+  "model": null,
+  "buildings": [
+    {
+      "id": "MB",
+      "name": {
+        "en": "Main Building",
+        "ms": "Bangunan Utama"
+      },
+      "category": "academic",
+      "footprint": [
+        [
+          20.0,
+          18.0
+        ],
+        [
+          85.0,
+          18.0
+        ],
+        [
+          85.0,
+          55.0
+        ],
+        [
+          20.0,
+          55.0
+        ]
+      ],
+      "floors": [
+        0,
+        1,
+        2
+      ],
+      "floor_labels": {
+        "0": "G",
+        "1": "1",
+        "2": "2"
+      },
+      "height_m": 14,
+      "has_indoor": true,
+      "model": null,
+      "rotation_deg": 0,
+      "appearance": "A 3-storey red-brick main building with a white clock gable over the south door and a long ramp on the east side.",
+      "description": {
+        "en": "Registry, cafe and health centre on G, lecture hall and tutorial rooms on level 1, computer lab and offices on level 2.",
+        "ms": "Pendaftar, kafe dan pusat kesihatan di aras G, dewan kuliah dan bilik tutorial di aras 1, makmal komputer dan pejabat di aras 2."
+      }
+    },
+    {
+      "id": "LIB",
+      "name": {
+        "en": "Library",
+        "ms": "Perpustakaan"
+      },
+      "category": "library",
+      "footprint": [
+        [
+          115.0,
+          25.0
+        ],
+        [
+          180.0,
+          25.0
+        ],
+        [
+          180.0,
+          58.0
+        ],
+        [
+          115.0,
+          58.0
+        ]
+      ],
+      "floors": [
+        0,
+        1,
+        2
+      ],
+      "floor_labels": {
+        "0": "G",
+        "1": "1",
+        "2": "2"
+      },
+      "height_m": 14,
+      "has_indoor": false,
+      "model": null,
+      "rotation_deg": 0,
+      "appearance": "A 3-storey library with a white concrete grid facade, deep-set windows and a flat green roof.",
+      "description": {
+        "en": "The university library, open Monday to Saturday.",
+        "ms": "Perpustakaan universiti, dibuka Isnin hingga Sabtu."
+      }
+    },
+    {
+      "id": "HALL",
+      "name": {
+        "en": "Great Hall",
+        "ms": "Dewan Besar"
+      },
+      "category": "hall",
+      "footprint": [
+        [
+          20.0,
+          90.0
+        ],
+        [
+          85.0,
+          90.0
+        ],
+        [
+          85.0,
+          125.0
+        ],
+        [
+          20.0,
+          125.0
+        ]
+      ],
+      "floors": [
+        0
+      ],
+      "floor_labels": {
+        "0": "G"
+      },
+      "height_m": 10,
+      "has_indoor": false,
+      "model": null,
+      "rotation_deg": 0,
+      "appearance": "A single tall hall with a barrel-vaulted copper-green roof and tall arched windows.",
+      "description": {
+        "en": "The great hall for convocations, exams and concerts.",
+        "ms": "Dewan besar untuk konvokesyen, peperiksaan dan konsert."
+      }
+    },
+    {
+      "id": "HOS",
+      "name": {
+        "en": "Residence Hall",
+        "ms": "Kolej Kediaman"
+      },
+      "category": "residence",
+      "footprint": [
+        [
+          160.0,
+          90.0
+        ],
+        [
+          182.0,
+          90.0
+        ],
+        [
+          182.0,
+          128.0
+        ],
+        [
+          160.0,
+          128.0
+        ]
+      ],
+      "floors": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "floor_labels": {
+        "0": "G",
+        "1": "1",
+        "2": "2",
+        "3": "3",
+        "4": "4"
+      },
+      "height_m": 22,
+      "has_indoor": false,
+      "model": null,
+      "rotation_deg": 0,
+      "appearance": "A narrow 5-storey residence with orange walls, white balconies on every floor and a flat roof.",
+      "description": {
+        "en": "Student residence hall with 200 rooms.",
+        "ms": "Kolej kediaman pelajar dengan 200 bilik."
+      }
+    },
+    {
+      "id": "SC",
+      "name": {
+        "en": "Sports Pavilion",
+        "ms": "Pavilion Sukan"
+      },
+      "category": "sports",
+      "footprint": [
+        [
+          112.0,
+          92.0
+        ],
+        [
+          140.0,
+          92.0
+        ],
+        [
+          140.0,
+          125.0
+        ],
+        [
+          112.0,
+          125.0
+        ]
+      ],
+      "floors": [
+        0
+      ],
+      "floor_labels": {
+        "0": "G"
+      },
+      "height_m": 9,
+      "has_indoor": false,
+      "model": null,
+      "rotation_deg": 0,
+      "appearance": "A low sports pavilion with a white tensile fabric roof and glass sides.",
+      "description": {
+        "en": "Indoor courts for badminton and futsal.",
+        "ms": "Gelanggang dalaman untuk badminton dan futsal."
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": "OUT_gate",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 100.0,
+      "y": 0.0,
+      "name": {
+        "en": "Main Gate",
+        "ms": "Pintu Utama"
+      },
+      "aliases": [
+        "gate",
+        "main gate",
+        "pintu utama",
+        "pintu pagar"
+      ],
+      "category": "gate",
+      "is_start_point": true
+    },
+    {
+      "id": "OUT_r002",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 5.0,
+      "y": 10.0
+    },
+    {
+      "id": "OUT_r003",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 28.5,
+      "y": 10.0
+    },
+    {
+      "id": "OUT_r004",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 52.0,
+      "y": 10.0
+    },
+    {
+      "id": "OUT_r005",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 60.0,
+      "y": 10.0
+    },
+    {
+      "id": "OUT_r006",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 80.0,
+      "y": 10.0
+    },
+    {
+      "id": "OUT_r007",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 100.0,
+      "y": 10.0
+    },
+    {
+      "id": "OUT_r008",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 123.8,
+      "y": 10.0
+    },
+    {
+      "id": "OUT_r009",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 147.5,
+      "y": 10.0
+    },
+    {
+      "id": "OUT_r010",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 171.2,
+      "y": 10.0
+    },
+    {
+      "id": "OUT_r011",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 195.0,
+      "y": 10.0
+    },
+    {
+      "id": "OUT_r012",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 5.0,
+      "y": 75.0
+    },
+    {
+      "id": "OUT_r013",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 28.5,
+      "y": 75.0
+    },
+    {
+      "id": "OUT_r014",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 52.0,
+      "y": 75.0
+    },
+    {
+      "id": "OUT_r015",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 76.0,
+      "y": 75.0
+    },
+    {
+      "id": "OUT_r016",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 100.0,
+      "y": 75.0
+    },
+    {
+      "id": "OUT_r017",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 113.0,
+      "y": 75.0
+    },
+    {
+      "id": "OUT_r018",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 126.0,
+      "y": 75.0
+    },
+    {
+      "id": "OUT_r019",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 150.0,
+      "y": 75.0
+    },
+    {
+      "id": "OUT_r020",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 172.5,
+      "y": 75.0
+    },
+    {
+      "id": "OUT_r021",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 195.0,
+      "y": 75.0
+    },
+    {
+      "id": "OUT_r022",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 5.0,
+      "y": 140.0
+    },
+    {
+      "id": "OUT_r023",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 28.8,
+      "y": 140.0
+    },
+    {
+      "id": "OUT_r024",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 52.5,
+      "y": 140.0
+    },
+    {
+      "id": "OUT_r025",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 76.2,
+      "y": 140.0
+    },
+    {
+      "id": "OUT_r026",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 100.0,
+      "y": 140.0
+    },
+    {
+      "id": "OUT_r027",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 125.0,
+      "y": 140.0
+    },
+    {
+      "id": "OUT_r028",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 150.0,
+      "y": 140.0
+    },
+    {
+      "id": "OUT_r029",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 169.0,
+      "y": 140.0
+    },
+    {
+      "id": "OUT_r030",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 188.0,
+      "y": 140.0
+    },
+    {
+      "id": "OUT_r031",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 195.0,
+      "y": 140.0
+    },
+    {
+      "id": "OUT_r032",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 5.0,
+      "y": 31.7
+    },
+    {
+      "id": "OUT_r033",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 5.0,
+      "y": 53.3
+    },
+    {
+      "id": "OUT_r034",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 5.0,
+      "y": 96.7
+    },
+    {
+      "id": "OUT_r035",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 5.0,
+      "y": 118.3
+    },
+    {
+      "id": "OUT_r036",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 100.0,
+      "y": 23.0
+    },
+    {
+      "id": "OUT_r037",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 100.0,
+      "y": 36.0
+    },
+    {
+      "id": "OUT_r038",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 100.0,
+      "y": 42.0
+    },
+    {
+      "id": "OUT_r039",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 100.0,
+      "y": 62.0
+    },
+    {
+      "id": "OUT_r040",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 100.0,
+      "y": 96.7
+    },
+    {
+      "id": "OUT_r041",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 100.0,
+      "y": 118.3
+    },
+    {
+      "id": "OUT_r042",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 195.0,
+      "y": 31.7
+    },
+    {
+      "id": "OUT_r043",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 195.0,
+      "y": 53.3
+    },
+    {
+      "id": "OUT_r044",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 195.0,
+      "y": 96.7
+    },
+    {
+      "id": "OUT_r045",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 195.0,
+      "y": 118.3
+    },
+    {
+      "id": "OUT_r046",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 150.0,
+      "y": 92.0
+    },
+    {
+      "id": "OUT_r047",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 150.0,
+      "y": 109.0
+    },
+    {
+      "id": "OUT_r048",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 150.0,
+      "y": 124.5
+    },
+    {
+      "id": "OUT_r049",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 28.3,
+      "y": 68.9
+    },
+    {
+      "id": "OUT_r050",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 52.0,
+      "y": 64.5
+    },
+    {
+      "id": "OUT_r051",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 75.9,
+      "y": 62.1
+    },
+    {
+      "id": "OUT_bus_stop",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 188.0,
+      "y": 146.0,
+      "name": {
+        "en": "Bus Stop",
+        "ms": "Perhentian Bas"
+      },
+      "aliases": [
+        "bus",
+        "bus stop",
+        "perhentian bas",
+        "bas"
+      ],
+      "category": "bus_stop",
+      "is_start_point": true
+    },
+    {
+      "id": "OUT_car_park",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 60.0,
+      "y": 3.0,
+      "name": {
+        "en": "Car Park",
+        "ms": "Tempat Letak Kereta"
+      },
+      "aliases": [
+        "car park",
+        "parking",
+        "tempat letak kereta",
+        "parkir"
+      ],
+      "category": "car_park",
+      "is_start_point": true
+    },
+    {
+      "id": "MB_0_entrance_south",
+      "type": "entrance",
+      "building": "MB",
+      "floor": 0,
+      "x": 52.0,
+      "y": 18.5,
+      "name": {
+        "en": "Main Building South Door (steps)",
+        "ms": "Pintu Selatan Bangunan Utama (tangga)"
+      }
+    },
+    {
+      "id": "MB_0_entrance_east",
+      "type": "entrance",
+      "building": "MB",
+      "floor": 0,
+      "x": 84.5,
+      "y": 36.0,
+      "name": {
+        "en": "Main Building East Door (ramp)",
+        "ms": "Pintu Timur Bangunan Utama (tanjakan)"
+      }
+    },
+    {
+      "id": "LIB_0_entrance_main",
+      "type": "entrance",
+      "building": "LIB",
+      "floor": 0,
+      "x": 115.5,
+      "y": 42.0,
+      "name": {
+        "en": "Library",
+        "ms": "Perpustakaan"
+      },
+      "aliases": [
+        "library",
+        "perpustakaan",
+        "books",
+        "buku"
+      ],
+      "category": "library"
+    },
+    {
+      "id": "HALL_0_entrance_main",
+      "type": "entrance",
+      "building": "HALL",
+      "floor": 0,
+      "x": 52.0,
+      "y": 90.5,
+      "name": {
+        "en": "Great Hall Entrance",
+        "ms": "Pintu Masuk Dewan Besar"
+      }
+    },
+    {
+      "id": "HOS_0_entrance_main",
+      "type": "entrance",
+      "building": "HOS",
+      "floor": 0,
+      "x": 160.5,
+      "y": 109.0,
+      "name": {
+        "en": "Residence Hall Entrance",
+        "ms": "Pintu Masuk Kolej Kediaman"
+      }
+    },
+    {
+      "id": "SC_0_entrance_main",
+      "type": "entrance",
+      "building": "SC",
+      "floor": 0,
+      "x": 126.0,
+      "y": 92.5,
+      "name": {
+        "en": "Sports Pavilion Entrance",
+        "ms": "Pintu Masuk Pavilion Sukan"
+      }
+    },
+    {
+      "id": "MB_0_c01",
+      "type": "junction",
+      "building": "MB",
+      "floor": 0,
+      "x": 24.0,
+      "y": 36.5
+    },
+    {
+      "id": "MB_0_c02",
+      "type": "junction",
+      "building": "MB",
+      "floor": 0,
+      "x": 35.4,
+      "y": 36.5
+    },
+    {
+      "id": "MB_0_c03",
+      "type": "junction",
+      "building": "MB",
+      "floor": 0,
+      "x": 46.8,
+      "y": 36.5
+    },
+    {
+      "id": "MB_0_c04",
+      "type": "junction",
+      "building": "MB",
+      "floor": 0,
+      "x": 58.2,
+      "y": 36.5
+    },
+    {
+      "id": "MB_0_c05",
+      "type": "junction",
+      "building": "MB",
+      "floor": 0,
+      "x": 69.6,
+      "y": 36.5
+    },
+    {
+      "id": "MB_0_c06",
+      "type": "junction",
+      "building": "MB",
+      "floor": 0,
+      "x": 81.0,
+      "y": 36.5
+    },
+    {
+      "id": "MB_0_stairs",
+      "type": "stairs",
+      "building": "MB",
+      "floor": 0,
+      "x": 24.0,
+      "y": 42.5,
+      "name": {
+        "en": "Stairs (MB · Level G)",
+        "ms": "Tangga (MB · Aras G)"
+      },
+      "aliases": [
+        "stairs",
+        "tangga"
+      ]
+    },
+    {
+      "id": "MB_0_lift",
+      "type": "lift",
+      "building": "MB",
+      "floor": 0,
+      "x": 35.4,
+      "y": 42.5,
+      "name": {
+        "en": "Lift (MB · Level G)",
+        "ms": "Lif (MB · Aras G)"
+      },
+      "aliases": [
+        "lift",
+        "elevator",
+        "lif"
+      ]
+    },
+    {
+      "id": "MB_0_toilet_m",
+      "type": "toilet",
+      "building": "MB",
+      "floor": 0,
+      "x": 24.0,
+      "y": 30.5,
+      "name": {
+        "en": "Men's Toilet (MB · Level G)",
+        "ms": "Tandas Lelaki (MB · Aras G)"
+      },
+      "aliases": [
+        "toilet",
+        "restroom",
+        "washroom",
+        "tandas"
+      ],
+      "category": "toilet"
+    },
+    {
+      "id": "MB_0_toilet_f",
+      "type": "toilet",
+      "building": "MB",
+      "floor": 0,
+      "x": 35.4,
+      "y": 30.5,
+      "name": {
+        "en": "Women's Toilet (MB · Level G)",
+        "ms": "Tandas Wanita (MB · Aras G)"
+      },
+      "aliases": [
+        "toilet",
+        "restroom",
+        "washroom",
+        "tandas"
+      ],
+      "category": "toilet"
+    },
+    {
+      "id": "MB_0_G01",
+      "type": "room",
+      "building": "MB",
+      "floor": 0,
+      "x": 46.8,
+      "y": 42.3,
+      "name": {
+        "en": "Registry",
+        "ms": "Pendaftar"
+      },
+      "aliases": [
+        "registry",
+        "registration",
+        "pendaftaran",
+        "G01"
+      ],
+      "category": "registrar",
+      "room_number": "G01",
+      "operating_hours": "Mon-Fri 09:00-17:00"
+    },
+    {
+      "id": "MB_0_cafe",
+      "type": "facility",
+      "building": "MB",
+      "floor": 0,
+      "x": 58.2,
+      "y": 42.2,
+      "name": {
+        "en": "Corner Cafe",
+        "ms": "Kafe Sudut"
+      },
+      "aliases": [
+        "cafe",
+        "coffee",
+        "kopi"
+      ],
+      "category": "cafe",
+      "operating_hours": "Mon-Sat 08:00-20:00"
+    },
+    {
+      "id": "MB_0_G05",
+      "type": "room",
+      "building": "MB",
+      "floor": 0,
+      "x": 69.6,
+      "y": 42.7,
+      "name": {
+        "en": "Health Centre",
+        "ms": "Pusat Kesihatan"
+      },
+      "aliases": [
+        "clinic",
+        "doctor",
+        "klinik",
+        "G05"
+      ],
+      "category": "clinic",
+      "room_number": "G05",
+      "operating_hours": "Mon-Fri 08:30-17:00",
+      "contact": {
+        "phone": "03-0000 2005",
+        "email": "health@example.com"
+      }
+    },
+    {
+      "id": "MB_0_atm",
+      "type": "facility",
+      "building": "MB",
+      "floor": 0,
+      "x": 81.0,
+      "y": 42.1,
+      "name": {
+        "en": "ATM",
+        "ms": "ATM"
+      },
+      "aliases": [
+        "atm",
+        "cash",
+        "mesin ATM"
+      ],
+      "category": "atm"
+    },
+    {
+      "id": "MB_1_c01",
+      "type": "junction",
+      "building": "MB",
+      "floor": 1,
+      "x": 24.0,
+      "y": 36.5
+    },
+    {
+      "id": "MB_1_c02",
+      "type": "junction",
+      "building": "MB",
+      "floor": 1,
+      "x": 35.4,
+      "y": 36.5
+    },
+    {
+      "id": "MB_1_c03",
+      "type": "junction",
+      "building": "MB",
+      "floor": 1,
+      "x": 46.8,
+      "y": 36.5
+    },
+    {
+      "id": "MB_1_c04",
+      "type": "junction",
+      "building": "MB",
+      "floor": 1,
+      "x": 58.2,
+      "y": 36.5
+    },
+    {
+      "id": "MB_1_c05",
+      "type": "junction",
+      "building": "MB",
+      "floor": 1,
+      "x": 69.6,
+      "y": 36.5
+    },
+    {
+      "id": "MB_1_c06",
+      "type": "junction",
+      "building": "MB",
+      "floor": 1,
+      "x": 81.0,
+      "y": 36.5
+    },
+    {
+      "id": "MB_1_stairs",
+      "type": "stairs",
+      "building": "MB",
+      "floor": 1,
+      "x": 24.0,
+      "y": 42.5,
+      "name": {
+        "en": "Stairs (MB · Level 1)",
+        "ms": "Tangga (MB · Aras 1)"
+      },
+      "aliases": [
+        "stairs",
+        "tangga"
+      ]
+    },
+    {
+      "id": "MB_1_lift",
+      "type": "lift",
+      "building": "MB",
+      "floor": 1,
+      "x": 35.4,
+      "y": 42.5,
+      "name": {
+        "en": "Lift (MB · Level 1)",
+        "ms": "Lif (MB · Aras 1)"
+      },
+      "aliases": [
+        "lift",
+        "elevator",
+        "lif"
+      ]
+    },
+    {
+      "id": "MB_1_toilet_m",
+      "type": "toilet",
+      "building": "MB",
+      "floor": 1,
+      "x": 24.0,
+      "y": 30.5,
+      "name": {
+        "en": "Men's Toilet (MB · Level 1)",
+        "ms": "Tandas Lelaki (MB · Aras 1)"
+      },
+      "aliases": [
+        "toilet",
+        "restroom",
+        "washroom",
+        "tandas"
+      ],
+      "category": "toilet"
+    },
+    {
+      "id": "MB_1_toilet_f",
+      "type": "toilet",
+      "building": "MB",
+      "floor": 1,
+      "x": 35.4,
+      "y": 30.5,
+      "name": {
+        "en": "Women's Toilet (MB · Level 1)",
+        "ms": "Tandas Wanita (MB · Aras 1)"
+      },
+      "aliases": [
+        "toilet",
+        "restroom",
+        "washroom",
+        "tandas"
+      ],
+      "category": "toilet"
+    },
+    {
+      "id": "MB_1_101",
+      "type": "room",
+      "building": "MB",
+      "floor": 1,
+      "x": 46.8,
+      "y": 42.5,
+      "name": {
+        "en": "Lecture Hall 101",
+        "ms": "Dewan Kuliah 101"
+      },
+      "aliases": [
+        "lecture hall",
+        "dewan kuliah",
+        "101"
+      ],
+      "category": "lecture_hall",
+      "room_number": "101"
+    },
+    {
+      "id": "MB_1_102",
+      "type": "room",
+      "building": "MB",
+      "floor": 1,
+      "x": 46.8,
+      "y": 30.6,
+      "name": {
+        "en": "Tutorial Room 102",
+        "ms": "Bilik Tutorial 102"
+      },
+      "aliases": [
+        "tutorial 102",
+        "bilik tutorial 102",
+        "102"
+      ],
+      "category": "tutorial_room",
+      "room_number": "102"
+    },
+    {
+      "id": "MB_1_103",
+      "type": "room",
+      "building": "MB",
+      "floor": 1,
+      "x": 58.2,
+      "y": 42.1,
+      "name": {
+        "en": "Tutorial Room 103",
+        "ms": "Bilik Tutorial 103"
+      },
+      "aliases": [
+        "tutorial 103",
+        "bilik tutorial 103",
+        "103"
+      ],
+      "category": "tutorial_room",
+      "room_number": "103"
+    },
+    {
+      "id": "MB_1_104",
+      "type": "room",
+      "building": "MB",
+      "floor": 1,
+      "x": 69.6,
+      "y": 42.5,
+      "name": {
+        "en": "Tutorial Room 104",
+        "ms": "Bilik Tutorial 104"
+      },
+      "aliases": [
+        "tutorial 104",
+        "bilik tutorial 104",
+        "104"
+      ],
+      "category": "tutorial_room",
+      "room_number": "104"
+    },
+    {
+      "id": "MB_1_105",
+      "type": "room",
+      "building": "MB",
+      "floor": 1,
+      "x": 69.6,
+      "y": 31.0,
+      "name": {
+        "en": "Tutorial Room 105",
+        "ms": "Bilik Tutorial 105"
+      },
+      "aliases": [
+        "tutorial 105",
+        "bilik tutorial 105",
+        "105"
+      ],
+      "category": "tutorial_room",
+      "room_number": "105"
+    },
+    {
+      "id": "MB_1_106",
+      "type": "room",
+      "building": "MB",
+      "floor": 1,
+      "x": 81.0,
+      "y": 42.4,
+      "name": {
+        "en": "Tutorial Room 106",
+        "ms": "Bilik Tutorial 106"
+      },
+      "aliases": [
+        "tutorial 106",
+        "bilik tutorial 106",
+        "106"
+      ],
+      "category": "tutorial_room",
+      "room_number": "106"
+    },
+    {
+      "id": "MB_2_c01",
+      "type": "junction",
+      "building": "MB",
+      "floor": 2,
+      "x": 24.0,
+      "y": 36.5
+    },
+    {
+      "id": "MB_2_c02",
+      "type": "junction",
+      "building": "MB",
+      "floor": 2,
+      "x": 35.4,
+      "y": 36.5
+    },
+    {
+      "id": "MB_2_c03",
+      "type": "junction",
+      "building": "MB",
+      "floor": 2,
+      "x": 46.8,
+      "y": 36.5
+    },
+    {
+      "id": "MB_2_c04",
+      "type": "junction",
+      "building": "MB",
+      "floor": 2,
+      "x": 58.2,
+      "y": 36.5
+    },
+    {
+      "id": "MB_2_c05",
+      "type": "junction",
+      "building": "MB",
+      "floor": 2,
+      "x": 69.6,
+      "y": 36.5
+    },
+    {
+      "id": "MB_2_c06",
+      "type": "junction",
+      "building": "MB",
+      "floor": 2,
+      "x": 81.0,
+      "y": 36.5
+    },
+    {
+      "id": "MB_2_stairs",
+      "type": "stairs",
+      "building": "MB",
+      "floor": 2,
+      "x": 24.0,
+      "y": 42.5,
+      "name": {
+        "en": "Stairs (MB · Level 2)",
+        "ms": "Tangga (MB · Aras 2)"
+      },
+      "aliases": [
+        "stairs",
+        "tangga"
+      ]
+    },
+    {
+      "id": "MB_2_lift",
+      "type": "lift",
+      "building": "MB",
+      "floor": 2,
+      "x": 35.4,
+      "y": 42.5,
+      "name": {
+        "en": "Lift (MB · Level 2)",
+        "ms": "Lif (MB · Aras 2)"
+      },
+      "aliases": [
+        "lift",
+        "elevator",
+        "lif"
+      ]
+    },
+    {
+      "id": "MB_2_toilet_m",
+      "type": "toilet",
+      "building": "MB",
+      "floor": 2,
+      "x": 24.0,
+      "y": 30.5,
+      "name": {
+        "en": "Men's Toilet (MB · Level 2)",
+        "ms": "Tandas Lelaki (MB · Aras 2)"
+      },
+      "aliases": [
+        "toilet",
+        "restroom",
+        "washroom",
+        "tandas"
+      ],
+      "category": "toilet"
+    },
+    {
+      "id": "MB_2_toilet_f",
+      "type": "toilet",
+      "building": "MB",
+      "floor": 2,
+      "x": 35.4,
+      "y": 30.5,
+      "name": {
+        "en": "Women's Toilet (MB · Level 2)",
+        "ms": "Tandas Wanita (MB · Aras 2)"
+      },
+      "aliases": [
+        "toilet",
+        "restroom",
+        "washroom",
+        "tandas"
+      ],
+      "category": "toilet"
+    },
+    {
+      "id": "MB_2_201",
+      "type": "room",
+      "building": "MB",
+      "floor": 2,
+      "x": 46.8,
+      "y": 42.1,
+      "name": {
+        "en": "Computer Lab",
+        "ms": "Makmal Komputer"
+      },
+      "aliases": [
+        "lab",
+        "computer lab",
+        "makmal",
+        "201"
+      ],
+      "category": "lab",
+      "room_number": "201"
+    },
+    {
+      "id": "MB_2_prayer_room",
+      "type": "facility",
+      "building": "MB",
+      "floor": 2,
+      "x": 46.8,
+      "y": 30.9,
+      "name": {
+        "en": "Prayer Room",
+        "ms": "Surau"
+      },
+      "aliases": [
+        "surau",
+        "prayer room",
+        "solat"
+      ],
+      "category": "prayer_room"
+    },
+    {
+      "id": "MB_2_202",
+      "type": "room",
+      "building": "MB",
+      "floor": 2,
+      "x": 58.2,
+      "y": 30.6,
+      "name": {
+        "en": "Staff Office 202",
+        "ms": "Pejabat Staf 202"
+      },
+      "aliases": [
+        "202"
+      ],
+      "category": "office",
+      "room_number": "202"
+    },
+    {
+      "id": "MB_2_203",
+      "type": "room",
+      "building": "MB",
+      "floor": 2,
+      "x": 69.6,
+      "y": 42.8,
+      "name": {
+        "en": "Staff Office 203",
+        "ms": "Pejabat Staf 203"
+      },
+      "aliases": [
+        "203"
+      ],
+      "category": "office",
+      "room_number": "203"
+    },
+    {
+      "id": "MB_2_204",
+      "type": "room",
+      "building": "MB",
+      "floor": 2,
+      "x": 81.0,
+      "y": 42.1,
+      "name": {
+        "en": "Staff Office 204",
+        "ms": "Pejabat Staf 204"
+      },
+      "aliases": [
+        "204"
+      ],
+      "category": "office",
+      "room_number": "204"
+    }
+  ],
+  "edges": [
+    {
+      "from": "OUT_r002",
+      "to": "OUT_r003",
+      "kind": "walk",
+      "length_m": 23.5,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r003",
+      "to": "OUT_r004",
+      "kind": "walk",
+      "length_m": 23.5,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r004",
+      "to": "OUT_r005",
+      "kind": "walk",
+      "length_m": 8.0,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r005",
+      "to": "OUT_r006",
+      "kind": "walk",
+      "length_m": 20.0,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r006",
+      "to": "OUT_r007",
+      "kind": "walk",
+      "length_m": 20.0,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r007",
+      "to": "OUT_r008",
+      "kind": "walk",
+      "length_m": 23.8,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r008",
+      "to": "OUT_r009",
+      "kind": "walk",
+      "length_m": 23.7,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r009",
+      "to": "OUT_r010",
+      "kind": "walk",
+      "length_m": 23.7,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r010",
+      "to": "OUT_r011",
+      "kind": "walk",
+      "length_m": 23.8,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r012",
+      "to": "OUT_r013",
+      "kind": "walk",
+      "length_m": 23.5,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r013",
+      "to": "OUT_r014",
+      "kind": "walk",
+      "length_m": 23.5,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r014",
+      "to": "OUT_r015",
+      "kind": "walk",
+      "length_m": 24.0,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r015",
+      "to": "OUT_r016",
+      "kind": "walk",
+      "length_m": 24.0,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r016",
+      "to": "OUT_r017",
+      "kind": "walk",
+      "length_m": 13.0,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r017",
+      "to": "OUT_r018",
+      "kind": "walk",
+      "length_m": 13.0,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r018",
+      "to": "OUT_r019",
+      "kind": "walk",
+      "length_m": 24.0,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r019",
+      "to": "OUT_r020",
+      "kind": "walk",
+      "length_m": 22.5,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r020",
+      "to": "OUT_r021",
+      "kind": "walk",
+      "length_m": 22.5,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r022",
+      "to": "OUT_r023",
+      "kind": "walk",
+      "length_m": 23.8,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r023",
+      "to": "OUT_r024",
+      "kind": "walk",
+      "length_m": 23.7,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r024",
+      "to": "OUT_r025",
+      "kind": "walk",
+      "length_m": 23.7,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r025",
+      "to": "OUT_r026",
+      "kind": "walk",
+      "length_m": 23.8,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r026",
+      "to": "OUT_r027",
+      "kind": "walk",
+      "length_m": 25.0,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r027",
+      "to": "OUT_r028",
+      "kind": "walk",
+      "length_m": 25.0,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r028",
+      "to": "OUT_r029",
+      "kind": "walk",
+      "length_m": 19.0,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r029",
+      "to": "OUT_r030",
+      "kind": "walk",
+      "length_m": 19.0,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r030",
+      "to": "OUT_r031",
+      "kind": "walk",
+      "length_m": 7.0,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r002",
+      "to": "OUT_r032",
+      "kind": "walk",
+      "length_m": 21.7,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r032",
+      "to": "OUT_r033",
+      "kind": "walk",
+      "length_m": 21.6,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r033",
+      "to": "OUT_r012",
+      "kind": "walk",
+      "length_m": 21.7,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r012",
+      "to": "OUT_r034",
+      "kind": "walk",
+      "length_m": 21.7,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r034",
+      "to": "OUT_r035",
+      "kind": "walk",
+      "length_m": 21.6,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r035",
+      "to": "OUT_r022",
+      "kind": "walk",
+      "length_m": 21.7,
+      "accessible": true
+    },
+    {
+      "from": "OUT_gate",
+      "to": "OUT_r007",
+      "kind": "walk",
+      "length_m": 10.0,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r007",
+      "to": "OUT_r036",
+      "kind": "walk",
+      "length_m": 13.0,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r036",
+      "to": "OUT_r037",
+      "kind": "walk",
+      "length_m": 13.0,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r037",
+      "to": "OUT_r038",
+      "kind": "walk",
+      "length_m": 6.0,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r038",
+      "to": "OUT_r039",
+      "kind": "walk",
+      "length_m": 20.0,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r039",
+      "to": "OUT_r016",
+      "kind": "walk",
+      "length_m": 13.0,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r016",
+      "to": "OUT_r040",
+      "kind": "walk",
+      "length_m": 21.7,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r040",
+      "to": "OUT_r041",
+      "kind": "walk",
+      "length_m": 21.6,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r041",
+      "to": "OUT_r026",
+      "kind": "walk",
+      "length_m": 21.7,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r011",
+      "to": "OUT_r042",
+      "kind": "walk",
+      "length_m": 21.7,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r042",
+      "to": "OUT_r043",
+      "kind": "walk",
+      "length_m": 21.6,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r043",
+      "to": "OUT_r021",
+      "kind": "walk",
+      "length_m": 21.7,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r021",
+      "to": "OUT_r044",
+      "kind": "walk",
+      "length_m": 21.7,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r044",
+      "to": "OUT_r045",
+      "kind": "walk",
+      "length_m": 21.6,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r045",
+      "to": "OUT_r031",
+      "kind": "walk",
+      "length_m": 21.7,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r019",
+      "to": "OUT_r046",
+      "kind": "walk",
+      "length_m": 17.0,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r046",
+      "to": "OUT_r047",
+      "kind": "walk",
+      "length_m": 17.0,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r047",
+      "to": "OUT_r048",
+      "kind": "walk",
+      "length_m": 15.5,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r048",
+      "to": "OUT_r028",
+      "kind": "walk",
+      "length_m": 15.5,
+      "accessible": true
+    },
+    {
+      "from": "OUT_r012",
+      "to": "OUT_r049",
+      "kind": "walk",
+      "length_m": 24.1,
+      "accessible": true,
+      "points": [
+        [
+          10.8,
+          73.3
+        ],
+        [
+          16.6,
+          71.7
+        ],
+        [
+          22.4,
+          70.3
+        ]
+      ]
+    },
+    {
+      "from": "OUT_r049",
+      "to": "OUT_r050",
+      "kind": "walk",
+      "length_m": 24.1,
+      "accessible": true,
+      "points": [
+        [
+          34.2,
+          67.6
+        ],
+        [
+          40.1,
+          66.5
+        ],
+        [
+          46.0,
+          65.4
+        ]
+      ]
+    },
+    {
+      "from": "OUT_r050",
+      "to": "OUT_r051",
+      "kind": "walk",
+      "length_m": 24.0,
+      "accessible": true,
+      "points": [
+        [
+          57.9,
+          63.7
+        ],
+        [
+          63.9,
+          63.0
+        ],
+        [
+          69.9,
+          62.5
+        ]
+      ]
+    },
+    {
+      "from": "OUT_r051",
+      "to": "OUT_r039",
+      "kind": "walk",
+      "length_m": 24.1,
+      "accessible": true,
+      "points": [
+        [
+          81.9,
+          61.9
+        ],
+        [
+          88.0,
+          61.8
+        ],
+        [
+          94.0,
+          61.8
+        ]
+      ]
+    },
+    {
+      "from": "OUT_bus_stop",
+      "to": "OUT_r030",
+      "kind": "walk",
+      "length_m": 6.0,
+      "accessible": true
+    },
+    {
+      "from": "OUT_car_park",
+      "to": "OUT_r005",
+      "kind": "walk",
+      "length_m": 7.0,
+      "accessible": true
+    },
+    {
+      "from": "MB_0_entrance_south",
+      "to": "OUT_r004",
+      "kind": "door",
+      "length_m": 8.5,
+      "accessible": false,
+      "hint": {
+        "en": "up the front steps",
+        "ms": "naik tangga hadapan"
+      }
+    },
+    {
+      "from": "MB_0_entrance_east",
+      "to": "OUT_r037",
+      "kind": "door",
+      "length_m": 15.5,
+      "accessible": true,
+      "hint": {
+        "en": "up the ramp",
+        "ms": "naik tanjakan"
+      }
+    },
+    {
+      "from": "LIB_0_entrance_main",
+      "to": "OUT_r038",
+      "kind": "door",
+      "length_m": 15.5,
+      "accessible": true
+    },
+    {
+      "from": "HALL_0_entrance_main",
+      "to": "OUT_r014",
+      "kind": "door",
+      "length_m": 15.5,
+      "accessible": true
+    },
+    {
+      "from": "HOS_0_entrance_main",
+      "to": "OUT_r047",
+      "kind": "door",
+      "length_m": 10.5,
+      "accessible": true
+    },
+    {
+      "from": "SC_0_entrance_main",
+      "to": "OUT_r018",
+      "kind": "door",
+      "length_m": 17.5,
+      "accessible": true
+    },
+    {
+      "from": "MB_0_c01",
+      "to": "MB_0_c02",
+      "kind": "walk",
+      "length_m": 11.4,
+      "accessible": true
+    },
+    {
+      "from": "MB_0_c02",
+      "to": "MB_0_c03",
+      "kind": "walk",
+      "length_m": 11.4,
+      "accessible": true
+    },
+    {
+      "from": "MB_0_c03",
+      "to": "MB_0_c04",
+      "kind": "walk",
+      "length_m": 11.4,
+      "accessible": true
+    },
+    {
+      "from": "MB_0_c04",
+      "to": "MB_0_c05",
+      "kind": "walk",
+      "length_m": 11.4,
+      "accessible": true
+    },
+    {
+      "from": "MB_0_c05",
+      "to": "MB_0_c06",
+      "kind": "walk",
+      "length_m": 11.4,
+      "accessible": true
+    },
+    {
+      "from": "MB_0_stairs",
+      "to": "MB_0_c01",
+      "kind": "walk",
+      "length_m": 6.0,
+      "accessible": true
+    },
+    {
+      "from": "MB_0_lift",
+      "to": "MB_0_c02",
+      "kind": "walk",
+      "length_m": 6.0,
+      "accessible": true
+    },
+    {
+      "from": "MB_0_toilet_m",
+      "to": "MB_0_c01",
+      "kind": "walk",
+      "length_m": 6.0,
+      "accessible": true
+    },
+    {
+      "from": "MB_0_toilet_f",
+      "to": "MB_0_c02",
+      "kind": "walk",
+      "length_m": 6.0,
+      "accessible": true
+    },
+    {
+      "from": "MB_0_G01",
+      "to": "MB_0_c03",
+      "kind": "walk",
+      "length_m": 5.8,
+      "accessible": true
+    },
+    {
+      "from": "MB_0_cafe",
+      "to": "MB_0_c04",
+      "kind": "walk",
+      "length_m": 5.7,
+      "accessible": true
+    },
+    {
+      "from": "MB_0_G05",
+      "to": "MB_0_c05",
+      "kind": "walk",
+      "length_m": 6.2,
+      "accessible": true
+    },
+    {
+      "from": "MB_0_atm",
+      "to": "MB_0_c06",
+      "kind": "walk",
+      "length_m": 5.6,
+      "accessible": true
+    },
+    {
+      "from": "MB_1_c01",
+      "to": "MB_1_c02",
+      "kind": "walk",
+      "length_m": 11.4,
+      "accessible": true
+    },
+    {
+      "from": "MB_1_c02",
+      "to": "MB_1_c03",
+      "kind": "walk",
+      "length_m": 11.4,
+      "accessible": true
+    },
+    {
+      "from": "MB_1_c03",
+      "to": "MB_1_c04",
+      "kind": "walk",
+      "length_m": 11.4,
+      "accessible": true
+    },
+    {
+      "from": "MB_1_c04",
+      "to": "MB_1_c05",
+      "kind": "walk",
+      "length_m": 11.4,
+      "accessible": true
+    },
+    {
+      "from": "MB_1_c05",
+      "to": "MB_1_c06",
+      "kind": "walk",
+      "length_m": 11.4,
+      "accessible": true
+    },
+    {
+      "from": "MB_1_stairs",
+      "to": "MB_1_c01",
+      "kind": "walk",
+      "length_m": 6.0,
+      "accessible": true
+    },
+    {
+      "from": "MB_1_lift",
+      "to": "MB_1_c02",
+      "kind": "walk",
+      "length_m": 6.0,
+      "accessible": true
+    },
+    {
+      "from": "MB_1_toilet_m",
+      "to": "MB_1_c01",
+      "kind": "walk",
+      "length_m": 6.0,
+      "accessible": true
+    },
+    {
+      "from": "MB_1_toilet_f",
+      "to": "MB_1_c02",
+      "kind": "walk",
+      "length_m": 6.0,
+      "accessible": true
+    },
+    {
+      "from": "MB_1_101",
+      "to": "MB_1_c03",
+      "kind": "walk",
+      "length_m": 6.0,
+      "accessible": true
+    },
+    {
+      "from": "MB_1_102",
+      "to": "MB_1_c03",
+      "kind": "walk",
+      "length_m": 5.9,
+      "accessible": true
+    },
+    {
+      "from": "MB_1_103",
+      "to": "MB_1_c04",
+      "kind": "walk",
+      "length_m": 5.6,
+      "accessible": true
+    },
+    {
+      "from": "MB_1_104",
+      "to": "MB_1_c05",
+      "kind": "walk",
+      "length_m": 6.0,
+      "accessible": true
+    },
+    {
+      "from": "MB_1_105",
+      "to": "MB_1_c05",
+      "kind": "walk",
+      "length_m": 5.5,
+      "accessible": true
+    },
+    {
+      "from": "MB_1_106",
+      "to": "MB_1_c06",
+      "kind": "walk",
+      "length_m": 5.9,
+      "accessible": true
+    },
+    {
+      "from": "MB_2_c01",
+      "to": "MB_2_c02",
+      "kind": "walk",
+      "length_m": 11.4,
+      "accessible": true
+    },
+    {
+      "from": "MB_2_c02",
+      "to": "MB_2_c03",
+      "kind": "walk",
+      "length_m": 11.4,
+      "accessible": true
+    },
+    {
+      "from": "MB_2_c03",
+      "to": "MB_2_c04",
+      "kind": "walk",
+      "length_m": 11.4,
+      "accessible": true
+    },
+    {
+      "from": "MB_2_c04",
+      "to": "MB_2_c05",
+      "kind": "walk",
+      "length_m": 11.4,
+      "accessible": true
+    },
+    {
+      "from": "MB_2_c05",
+      "to": "MB_2_c06",
+      "kind": "walk",
+      "length_m": 11.4,
+      "accessible": true
+    },
+    {
+      "from": "MB_2_stairs",
+      "to": "MB_2_c01",
+      "kind": "walk",
+      "length_m": 6.0,
+      "accessible": true
+    },
+    {
+      "from": "MB_2_lift",
+      "to": "MB_2_c02",
+      "kind": "walk",
+      "length_m": 6.0,
+      "accessible": true
+    },
+    {
+      "from": "MB_2_toilet_m",
+      "to": "MB_2_c01",
+      "kind": "walk",
+      "length_m": 6.0,
+      "accessible": true
+    },
+    {
+      "from": "MB_2_toilet_f",
+      "to": "MB_2_c02",
+      "kind": "walk",
+      "length_m": 6.0,
+      "accessible": true
+    },
+    {
+      "from": "MB_2_201",
+      "to": "MB_2_c03",
+      "kind": "walk",
+      "length_m": 5.6,
+      "accessible": true
+    },
+    {
+      "from": "MB_2_prayer_room",
+      "to": "MB_2_c03",
+      "kind": "walk",
+      "length_m": 5.6,
+      "accessible": true
+    },
+    {
+      "from": "MB_2_202",
+      "to": "MB_2_c04",
+      "kind": "walk",
+      "length_m": 5.9,
+      "accessible": true
+    },
+    {
+      "from": "MB_2_203",
+      "to": "MB_2_c05",
+      "kind": "walk",
+      "length_m": 6.3,
+      "accessible": true
+    },
+    {
+      "from": "MB_2_204",
+      "to": "MB_2_c06",
+      "kind": "walk",
+      "length_m": 5.6,
+      "accessible": true
+    },
+    {
+      "from": "MB_0_entrance_south",
+      "to": "MB_0_c03",
+      "kind": "walk",
+      "length_m": 18.7,
+      "accessible": true
+    },
+    {
+      "from": "MB_0_entrance_east",
+      "to": "MB_0_c06",
+      "kind": "walk",
+      "length_m": 3.5,
+      "accessible": true
+    },
+    {
+      "from": "MB_0_stairs",
+      "to": "MB_1_stairs",
+      "kind": "stairs",
+      "length_m": 8.0,
+      "accessible": false
+    },
+    {
+      "from": "MB_0_lift",
+      "to": "MB_1_lift",
+      "kind": "lift",
+      "length_m": 10.0,
+      "accessible": true
+    },
+    {
+      "from": "MB_1_stairs",
+      "to": "MB_2_stairs",
+      "kind": "stairs",
+      "length_m": 8.0,
+      "accessible": false
+    },
+    {
+      "from": "MB_1_lift",
+      "to": "MB_2_lift",
+      "kind": "lift",
+      "length_m": 10.0,
+      "accessible": true
+    }
+  ]
+}

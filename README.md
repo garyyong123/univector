@@ -99,6 +99,9 @@ Production build of the frontend: `cd frontend; npm run build` (output in `front
 the pages too (http://127.0.0.1:5000/, `/campus.html`, `/map.html`, `/admin.html`), no Vite needed.
 
 ## Adding a school
+Easiest: write `backend/tools/specs/<slug>.yaml` (copy `sample-uni.yaml`), then run
+`python backend/tools/generate_campus.py <slug>`, `python backend/tools/validate_campus.py <slug>` and
+`python backend/tools/plot_campus.py <slug>`. Or by hand:
 1. Create `backend/campuses/<slug>/` with `campus.json` and `branding.json` (format in [CLAUDE.md](CLAUDE.md#campus-pack-format-import--export)), plus optional `logo.png`, `cover.png` and `models/*.glb`.
 2. `python backend/tools/import_campus.py <slug> --publish` (add `--default` to make it the default campus).
 3. Restart `python backend/app.py`. Export back to a pack any time with `python backend/tools/export_campus.py <slug>`.

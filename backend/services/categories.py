@@ -31,10 +31,11 @@ CATEGORY_GROUPS: dict[str, str] = {
     # food & beverage
     "food_beverage": "food_beverage", "dining": "food_beverage", "canteen": "food_beverage", "cafe": "food_beverage",
     "restaurant": "food_beverage", "food_court": "food_beverage", "convenience_store": "food_beverage",
+    "minimart": "food_beverage",
     # facilities
     "facilities": "facilities", "sports": "facilities", "gym": "facilities", "auditorium": "facilities",
     "hall": "facilities", "clinic": "facilities", "atm": "facilities", "bank": "facilities", "parcel": "facilities",
-    "printing": "facilities", "shop": "facilities", "laundry": "facilities",
+    "printing": "facilities", "shop": "facilities", "laundry": "facilities", "swimming_pool": "facilities",
     # transport
     "transport": "transport", "parking": "transport", "car_park": "transport", "bus_stop": "transport",
     "drop_off": "transport", "gate": "transport",

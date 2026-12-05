@@ -1,0 +1,38 @@
+{
+  "name": {
+    "zh": "厦门大学马来西亚分校",
+    "en": "Xiamen University Malaysia",
+    "ms": "Universiti Xiamen Malaysia"
+  },
+  "short_name": "XMUM",
+  "logo": "logo.png",
+  "primary_color": "#1e4fa3",
+  "accent_color": "#f2c14e",
+  "languages": [
+    "zh",
+    "en",
+    "ms"
+  ],
+  "default_language": "en",
+  "walking_speed_mps": 1.2,
+  "location": "Sepang, Selangor",
+  "country": "Malaysia",
+  "description": {
+    "zh": "虚构的演示校园：建筑名称和服务参照厦门大学马来西亚分校，布局为虚构。",
+    "en": "A fictional demo campus: building names and services follow Xiamen University Malaysia, the layout is invented.",
+    "ms": "Kampus demo rekaan: nama bangunan dan perkhidmatan mengikut Universiti Xiamen Malaysia, susun aturnya rekaan."
+  },
+  "highlights": [
+    "A3_1_library",
+    "B1_0_canteen",
+    "B1_0_G11",
+    "B1_1_109",
+    "B1_1_114",
+    "B1_1_107"
+  ],
+  "university": {
+    "name": "Xiamen University Malaysia",
+    "country": "Malaysia",
+    "description": "Fictional demo campus for UniVector (layout invented)"
+  }
+}

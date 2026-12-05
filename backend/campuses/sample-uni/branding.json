@@ -1,0 +1,34 @@
+{
+  "name": {
+    "en": "Sample University",
+    "ms": "Universiti Contoh"
+  },
+  "short_name": "SU",
+  "logo": "logo.png",
+  "primary_color": "#2a9d8f",
+  "accent_color": "#e9c46a",
+  "languages": [
+    "en",
+    "ms"
+  ],
+  "default_language": "en",
+  "walking_speed_mps": 1.3,
+  "location": "Fictional town",
+  "country": "Malaysia",
+  "description": {
+    "en": "A small fictional university used to show that any school works with a new campus pack.",
+    "ms": "Universiti rekaan kecil untuk menunjukkan bahawa mana-mana sekolah boleh digunakan dengan pek kampus baharu."
+  },
+  "highlights": [
+    "MB_0_G01",
+    "MB_0_cafe",
+    "MB_0_G05",
+    "MB_1_101",
+    "LIB_0_entrance_main"
+  ],
+  "university": {
+    "name": "Sample University",
+    "country": "Malaysia",
+    "description": "Fictional second school for the UniVector template demo"
+  }
+}

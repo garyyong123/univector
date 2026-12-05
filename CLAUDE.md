@@ -28,8 +28,12 @@ backend/
                         categories.py (category -> group), auth.py (users, lockout, decorators),
                         understand.py / routing.py (MOCKS), matching.py (string matching = non-AI fallback),
                         history.py, text.py
-  tools/                init_db.py (create + upgrade tables), import_campus.py, export_campus.py, create_admin.py
+  tools/                init_db.py (create + upgrade tables), import_campus.py, export_campus.py, create_admin.py,
+                        generate_campus.py (pack from specs/<id>.yaml; school-agnostic, deterministic),
+                        validate_campus.py (routing checks + stats), plot_campus.py (plots/*.png), geometry.py
+  tools/specs/          school descriptions: xmum-demo.yaml, sample-uni.yaml (a new school = a new spec)
   campuses/demo-mini/   tiny hand-written test campus — test data, do not change
+  campuses/xmum-demo/, sample-uni/   GENERATED packs — edit the spec and re-run generate_campus.py, never the JSON
   tests/                pytest
 frontend/
   index.html campus.html map.html admin.html vite.config.js tailwind.config.js postcss.config.js
@@ -116,8 +120,8 @@ The mapping lives in `backend/services/categories.py` and reaches the frontend a
 | administration | administration, office, registrar, finance, admissions, student_service |
 | library | library, study_room, reading_room |
 | accommodation | accommodation, residence, hostel, dormitory |
-| food_beverage | food_beverage, dining, canteen, cafe, restaurant, food_court, convenience_store |
-| facilities | facilities, sports, gym, auditorium, hall, clinic, atm, bank, parcel, printing, shop, laundry |
+| food_beverage | food_beverage, dining, canteen, cafe, restaurant, food_court, convenience_store, minimart |
+| facilities | facilities, sports, gym, auditorium, hall, clinic, atm, bank, parcel, printing, shop, laundry, swimming_pool |
 | transport | transport, parking, car_park, bus_stop, drop_off, gate |
 | other | other, toilet, prayer_room, lounge (and anything unknown) |
 
@@ -225,4 +229,7 @@ python backend/app.py                                         # Flask on http://
 cd frontend; npm run dev                                      # Vite on http://localhost:5173
 cd frontend; npm run build                                    # then Flask also serves the pages from frontend/dist
 python -m pytest                                              # SQLite unless TEST_DATABASE_URL is set
+python backend/tools/generate_campus.py xmum-demo             # spec -> campus.json, branding.json, logo, campus_summary.md
+python backend/tools/validate_campus.py xmum-demo             # exit 1 on any error; no id = every pack
+python backend/tools/plot_campus.py xmum-demo                 # plots/overview.png + one PNG per indoor floor
 ```

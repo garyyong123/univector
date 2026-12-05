@@ -3,5 +3,9 @@ SQLAlchemy>=2.0,<3
 PyMySQL>=1.1
 python-dotenv>=1.0
 pytest>=8
+# campus pack tools (generate / plot)
+PyYAML>=6
+matplotlib>=3.8
+Pillow>=10
 # XAMPP's MariaDB needs nothing else. With a standalone MySQL 8 server
 # (caching_sha2_password logins) also run: pip install cryptography

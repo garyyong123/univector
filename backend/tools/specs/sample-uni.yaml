@@ -1,0 +1,161 @@
+# School description for generate_campus.py: a small generic university (English + Malay only).
+# It exists to prove the template works for a school other than XMUM: same generator, new file.
+# Only the languages in branding.languages are written; texts need exactly those.
+
+seed: 7
+size: [200, 150]
+
+branding:
+  name: {en: "Sample University", ms: "Universiti Contoh"}
+  short_name: "SU"
+  primary_color: "#2a9d8f"
+  accent_color: "#e9c46a"
+  languages: [en, ms]
+  default_language: en
+  walking_speed_mps: 1.3
+  location: "Fictional town"
+  country: "Malaysia"
+  description:
+    en: "A small fictional university used to show that any school works with a new campus pack."
+    ms: "Universiti rekaan kecil untuk menunjukkan bahawa mana-mana sekolah boleh digunakan dengan pek kampus baharu."
+  highlights: [MB_0_G01, MB_0_cafe, MB_0_G05, MB_1_101, LIB_0_entrance_main]
+  university:
+    name: "Sample University"
+    country: "Malaysia"
+    description: "Fictional second school for the UniVector template demo"
+  logo_style: {text: "SU", background: "#2a9d8f", foreground: "#ffffff", ring: "#e9c46a"}
+
+layout: {min_building_gap: 15, min_road_clearance: 4, stairs_length_per_floor: 8, lift_length: 10}
+
+templates:
+  building: {en: "Block {id}", ms: "Blok {id}"}
+  entrance: {en: "{building} Entrance", ms: "Pintu Masuk {building}"}
+  stairs: {en: "Stairs{suffix}", ms: "Tangga{suffix}"}
+  lift: {en: "Lift{suffix}", ms: "Lif{suffix}"}
+  stairs_aliases: ["stairs", "tangga"]
+  lift_aliases: ["lift", "elevator", "lif"]
+  toilet_m: {en: "Men's Toilet", ms: "Tandas Lelaki"}
+  toilet_f: {en: "Women's Toilet", ms: "Tandas Wanita"}
+  toilet_m_aliases: ["toilet", "restroom", "washroom", "tandas"]
+  toilet_f_aliases: ["toilet", "restroom", "washroom", "tandas"]
+  qualifier: {en: " ({building} · Level {floor})", ms: " ({building} · Aras {floor})"}
+
+room_templates:
+  tutorial_room:
+    name: {en: "Tutorial Room {num}", ms: "Bilik Tutorial {num}"}
+    aliases: ["tutorial {num}", "bilik tutorial {num}"]
+    category: tutorial_room
+  office:
+    name: {en: "Staff Office {num}", ms: "Pejabat Staf {num}"}
+    category: office
+
+roads:
+  max_spacing: 25
+  paths:
+    - [[5, 10], [195, 10]]
+    - [[5, 75], [195, 75]]
+    - [[5, 140], [195, 140]]
+    - [[5, 10], [5, 140]]
+    - [[100, 0], [100, 140]]    # main drive from the gate
+    - [[195, 10], [195, 140]]
+    - [[150, 75], [150, 140]]   # path between the Sports Pavilion and the Residence Hall
+    - {curve: [[5, 75], [55, 60], [100, 62]]}   # garden path from the west road to the main drive
+
+outdoor_points:
+  - key: gate
+    at: [100, 0]
+    start_point: true
+    category: gate
+    name: {en: "Main Gate", ms: "Pintu Utama"}
+    aliases: ["gate", "main gate", "pintu utama", "pintu pagar"]
+  - key: bus_stop
+    at: [188, 146]
+    start_point: true
+    category: bus_stop
+    name: {en: "Bus Stop", ms: "Perhentian Bas"}
+    aliases: ["bus", "bus stop", "perhentian bas", "bas"]
+  - key: car_park
+    at: [60, 3]
+    start_point: true
+    category: car_park
+    name: {en: "Car Park", ms: "Tempat Letak Kereta"}
+    aliases: ["car park", "parking", "tempat letak kereta", "parkir"]
+
+buildings:
+  - id: MB
+    rect: [20, 18, 85, 55]
+    floors: [0, 1, 2]
+    category: academic
+    name: {en: "Main Building", ms: "Bangunan Utama"}
+    appearance: "A 3-storey red-brick main building with a white clock gable over the south door and a long ramp on the east side."
+    description:
+      en: "Registry, cafe and health centre on G, lecture hall and tutorial rooms on level 1, computer lab and offices on level 2."
+      ms: "Pendaftar, kafe dan pusat kesihatan di aras G, dewan kuliah dan bilik tutorial di aras 1, makmal komputer dan pejabat di aras 2."
+    entrances:
+      - {key: south, at: [52, 18], accessible: false,
+         name: {en: "Main Building South Door (steps)", ms: "Pintu Selatan Bangunan Utama (tangga)"},
+         hint: {en: "up the front steps", ms: "naik tangga hadapan"}}
+      - {key: east, at: [85, 36],
+         name: {en: "Main Building East Door (ramp)", ms: "Pintu Timur Bangunan Utama (tanjakan)"},
+         hint: {en: "up the ramp", ms: "naik tanjakan"}}
+    indoor:
+      rooms:
+        - {floor: 0, num: G01, name: {en: "Registry", ms: "Pendaftar"}, aliases: ["registry", "registration", "pendaftaran"],
+           category: registrar, operating_hours: "Mon-Fri 09:00-17:00"}
+        - {floor: 0, key: cafe, name: {en: "Corner Cafe", ms: "Kafe Sudut"}, aliases: ["cafe", "coffee", "kopi"],
+           category: cafe, operating_hours: "Mon-Sat 08:00-20:00"}
+        - {floor: 0, num: G05, name: {en: "Health Centre", ms: "Pusat Kesihatan"}, aliases: ["clinic", "doctor", "klinik"],
+           category: clinic, operating_hours: "Mon-Fri 08:30-17:00", contact: {phone: "03-0000 2005", email: "health@example.com"}}
+        - {floor: 0, key: atm, name: "ATM", aliases: ["atm", "cash", "mesin ATM"], category: atm}
+        - {floor: 1, num: "101", name: {en: "Lecture Hall 101", ms: "Dewan Kuliah 101"}, aliases: ["lecture hall", "dewan kuliah"],
+           category: lecture_hall}
+        - {floor: 2, num: "201", name: {en: "Computer Lab", ms: "Makmal Komputer"}, aliases: ["lab", "computer lab", "makmal"],
+           category: lab}
+        - {floor: 2, key: prayer_room, name: {en: "Prayer Room", ms: "Surau"}, aliases: ["surau", "prayer room", "solat"],
+           category: prayer_room}
+      fill:
+        - {floor: 1, template: tutorial_room, count: 5}
+        - {floor: 2, template: office, count: 3}
+  - id: LIB
+    rect: [115, 25, 180, 58]
+    floors: 3
+    category: library
+    name: {en: "Library", ms: "Perpustakaan"}
+    appearance: "A 3-storey library with a white concrete grid facade, deep-set windows and a flat green roof."
+    description:
+      en: "The university library, open Monday to Saturday."
+      ms: "Perpustakaan universiti, dibuka Isnin hingga Sabtu."
+    entrances: [{at: [115, 42], category: library, name: {en: "Library", ms: "Perpustakaan"},
+                 aliases: ["library", "perpustakaan", "books", "buku"]}]
+  - id: HALL
+    rect: [20, 90, 85, 125]
+    floors: 1
+    height_m: 10
+    category: hall
+    name: {en: "Great Hall", ms: "Dewan Besar"}
+    appearance: "A single tall hall with a barrel-vaulted copper-green roof and tall arched windows."
+    description:
+      en: "The great hall for convocations, exams and concerts."
+      ms: "Dewan besar untuk konvokesyen, peperiksaan dan konsert."
+    entrances: [{at: [52, 90]}]
+  - id: HOS
+    rect: [160, 90, 182, 128]
+    floors: 5
+    category: residence
+    name: {en: "Residence Hall", ms: "Kolej Kediaman"}
+    appearance: "A narrow 5-storey residence with orange walls, white balconies on every floor and a flat roof."
+    description:
+      en: "Student residence hall with 200 rooms."
+      ms: "Kolej kediaman pelajar dengan 200 bilik."
+    entrances: [{at: [160, 109]}]
+  - id: SC
+    rect: [112, 92, 140, 125]
+    floors: 1
+    height_m: 9
+    category: sports
+    name: {en: "Sports Pavilion", ms: "Pavilion Sukan"}
+    appearance: "A low sports pavilion with a white tensile fabric roof and glass sides."
+    description:
+      en: "Indoor courts for badminton and futsal."
+      ms: "Gelanggang dalaman untuk badminton dan futsal."
+    entrances: [{at: [126, 92]}]
