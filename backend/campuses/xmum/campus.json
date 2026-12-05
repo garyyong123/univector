@@ -260,49 +260,6 @@
       "description": null
     },
     {
-      "id": "B1",
-      "name": {
-        "zh": "LY3 考场 / 食堂",
-        "en": "LY3",
-        "ms": "LY3 Bilik Peperiksaan / Kantin"
-      },
-      "category": "facilities",
-      "footprint": [
-        [
-          25,
-          175
-        ],
-        [
-          85,
-          175
-        ],
-        [
-          85,
-          255
-        ],
-        [
-          25,
-          255
-        ]
-      ],
-      "floors": [
-        0,
-        1,
-        2
-      ],
-      "floor_labels": {
-        "0": "G",
-        "1": "L1",
-        "2": "L2"
-      },
-      "height_m": 20,
-      "has_indoor": true,
-      "model": null,
-      "rotation_deg": 0,
-      "appearance": "Student activity hub, clinic, clubs, innovation spaces and north campus laboratories overlooking Furong Lake.",
-      "description": null
-    },
-    {
       "id": "D6",
       "name": {
         "zh": "D6 学生餐厅",
@@ -650,6 +607,45 @@
         [
           -217.4,
           69.4
+        ]
+      ],
+      "floors": [
+        0
+      ],
+      "floor_labels": {
+        "0": "G"
+      },
+      "height_m": 20,
+      "has_indoor": false,
+      "model": null,
+      "rotation_deg": 0,
+      "appearance": null,
+      "description": null
+    },
+    {
+      "id": "LY3",
+      "name": {
+        "zh": "LY3",
+        "en": "Exam Room / Canteen",
+        "ms": "LY3"
+      },
+      "category": "dining",
+      "footprint": [
+        [
+          29.3,
+          182.3
+        ],
+        [
+          79.3,
+          182.3
+        ],
+        [
+          79.3,
+          252.3
+        ],
+        [
+          29.3,
+          252.3
         ]
       ],
       "floors": [
@@ -1421,50 +1417,6 @@
       }
     },
     {
-      "id": "B1_0_ent",
-      "type": "entrance",
-      "building": "B1",
-      "floor": 0,
-      "x": 55,
-      "y": 177,
-      "name": {
-        "zh": "B1 学生活动中心南门",
-        "en": "B1 Student Center Entrance",
-        "ms": "Pintu Masuk Pusat Pelajar B1"
-      }
-    },
-    {
-      "id": "B1_0_hub",
-      "type": "facility",
-      "building": "B1",
-      "floor": 0,
-      "x": 55,
-      "y": 205,
-      "name": {
-        "zh": "学生活动大厅与校医室",
-        "en": "Student Center & Campus Clinic",
-        "ms": "Pusat Pelajar & Klinik Kampus"
-      },
-      "aliases": [
-        "student center",
-        "clinic",
-        "B1",
-        "club",
-        "学生活动中心",
-        "医务室",
-        "诊所",
-        "pusat pelajar",
-        "klinik"
-      ],
-      "category": "office",
-      "room_number": "B1-G02",
-      "description": {
-        "zh": "社团空间、校医室、心理咨询与多用途活动厅",
-        "en": "Student clubs, health clinic, counselling suites and event spaces.",
-        "ms": "Ruang kelab pelajar, klinik kesihatan dan dewan acara."
-      }
-    },
-    {
       "id": "D6_0_ent",
       "type": "entrance",
       "building": "D6",
@@ -1656,6 +1608,51 @@
       "floor": 0,
       "x": -200.4,
       "y": 38.4
+    },
+    {
+      "id": "OUT_LY3_1",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 55.1,
+      "y": 198.2
+    },
+    {
+      "id": "LY3_ent_1",
+      "type": "entrance",
+      "building": "LY3",
+      "floor": 0,
+      "x": 54.3,
+      "y": 182.3,
+      "name": {
+        "zh": "LY3 入口",
+        "en": "LY3 Entrance",
+        "ms": "Pintu Masuk LY3"
+      }
+    },
+    {
+      "id": "OUT_LY3_2",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 54.3,
+      "y": 177.3
+    },
+    {
+      "id": "OUT_pt_1",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 386.7,
+      "y": 153.9
+    },
+    {
+      "id": "OUT_pt_2",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 238.4,
+      "y": -49.7
     }
   ],
   "edges": [
@@ -1843,13 +1840,6 @@
       "to": "OUT_D6_front",
       "kind": "walk",
       "length_m": 60,
-      "accessible": true
-    },
-    {
-      "from": "OUT_A5_south",
-      "to": "OUT_lake_east",
-      "kind": "walk",
-      "length_m": 108,
       "accessible": true
     },
     {
@@ -2099,20 +2089,6 @@
       "accessible": true
     },
     {
-      "from": "OUT_north_plaza",
-      "to": "B1_0_ent",
-      "kind": "door",
-      "length_m": 23,
-      "accessible": true
-    },
-    {
-      "from": "B1_0_ent",
-      "to": "B1_0_hub",
-      "kind": "walk",
-      "length_m": 28,
-      "accessible": true
-    },
-    {
       "from": "OUT_D6_front",
       "to": "D6_0_ent",
       "kind": "door",
@@ -2153,13 +2129,6 @@
       "accessible": true
     },
     {
-      "from": "OUT_D2_1",
-      "to": "OUT_lake_east",
-      "kind": "walk",
-      "length_m": 180,
-      "accessible": true
-    },
-    {
       "from": "D1_ent_1",
       "to": "OUT_D1_1",
       "kind": "door",
@@ -2177,8 +2146,18 @@
       "from": "OUT_D3_1",
       "to": "OUT_D2_1",
       "kind": "walk",
-      "length_m": 73.4,
-      "accessible": true
+      "length_m": 91.5,
+      "accessible": true,
+      "points": [
+        [
+          355.5,
+          90.1
+        ],
+        [
+          373,
+          131
+        ]
+      ]
     },
     {
       "from": "D4_ent_1",
@@ -2220,6 +2199,60 @@
       "to": "OUT_L04",
       "kind": "walk",
       "length_m": 10.1,
+      "accessible": true
+    },
+    {
+      "from": "OUT_LY3_1",
+      "to": "OUT_north_plaza",
+      "kind": "walk",
+      "length_m": 43.7,
+      "accessible": true
+    },
+    {
+      "from": "LY3_ent_1",
+      "to": "OUT_LY3_2",
+      "kind": "door",
+      "length_m": 5,
+      "accessible": true
+    },
+    {
+      "from": "OUT_pt_1",
+      "to": "OUT_pt_2",
+      "kind": "walk",
+      "length_m": 402.8,
+      "accessible": true,
+      "points": [
+        [
+          359.5,
+          166.3
+        ],
+        [
+          309.7,
+          155.3
+        ],
+        [
+          276.4,
+          112.1
+        ],
+        [
+          307.5,
+          67.5
+        ],
+        [
+          315.3,
+          9.1
+        ],
+        [
+          313.8,
+          -67.5
+        ]
+      ]
+    },
+    {
+      "from": "OUT_pt_2",
+      "to": "OUT_A5_south",
+      "kind": "walk",
+      "length_m": 41.3,
       "accessible": true
     }
   ]
