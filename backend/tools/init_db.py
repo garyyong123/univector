@@ -1,13 +1,17 @@
-"""Create the database (utf8mb4) and all tables; existing tables are left alone.
+"""Create the database (utf8mb4) and all tables, then upgrade existing tables in place.
 
     python backend/tools/init_db.py            # create database + tables from DATABASE_URL
     python backend/tools/init_db.py --schema   # also rewrite backend/db/schema.sql
+
+Upgrading (idempotent, safe to run again): columns that db/models.py has but an existing table lacks
+are added, and tables / columns / enum values that were removed from the models are dropped.
+Re-import every campus pack afterwards so the new columns get their values.
 """
 import argparse
 import sys
 
 import _bootstrap  # noqa: F401  (sets sys.path)
-from sqlalchemy import create_engine, text
+from sqlalchemy import Engine, create_engine, inspect, text
 from sqlalchemy.dialects import mysql
 from sqlalchemy.engine import make_url
 from sqlalchemy.schema import CreateTable
@@ -33,6 +37,57 @@ def create_database_if_missing(url_str: str) -> None:
         conn.commit()
     engine.dispose()
     print(f"database `{name}` ready (utf8mb4)")
+
+
+# Removed from the models: drop them from existing databases.
+OBSOLETE_TABLES = ("landmarks",)
+OBSOLETE_COLUMNS = {"route_nodes": ("landmark_key",)}
+
+
+def upgrade_schema(engine: Engine) -> list[str]:
+    """Bring existing tables in line with db/models.py. Returns the statements that were run."""
+    dialect = engine.dialect
+    done: list[str] = []
+    with engine.begin() as conn:
+        insp = inspect(conn)
+        existing = set(insp.get_table_names())
+        for name in OBSOLETE_TABLES:
+            if name in existing:
+                done.append(f"DROP TABLE {name}")
+        for sql in done:
+            conn.execute(text(sql))
+
+        for table in Base.metadata.sorted_tables:
+            if table.name not in existing:
+                continue
+            have = {c["name"] for c in insp.get_columns(table.name)}
+            for column in table.columns:
+                if column.name in have:
+                    continue
+                col_type = column.type.compile(dialect=dialect)
+                null = "NULL" if column.nullable else "NOT NULL"
+                default = ""
+                if not column.nullable:  # new NOT NULL columns need a value for existing rows (booleans here)
+                    default = " DEFAULT 0"
+                sql = f"ALTER TABLE {table.name} ADD COLUMN {column.name} {col_type} {null}{default}"
+                conn.execute(text(sql))
+                done.append(sql)
+            for name in OBSOLETE_COLUMNS.get(table.name, ()):
+                if name in have:
+                    sql = f"ALTER TABLE {table.name} DROP COLUMN {name}"
+                    conn.execute(text(sql))
+                    done.append(sql)
+
+        # MySQL ENUM: shrink route_nodes.type to the current node types (rows of a removed type become outdoor).
+        current = {c["name"]: c for c in insp.get_columns("route_nodes")} if "route_nodes" in existing else {}
+        types = Base.metadata.tables["route_nodes"].c.type.type.enums
+        if dialect.name == "mysql" and "type" in current and list(getattr(current["type"]["type"], "enums", [])) != list(types):
+            quoted = ", ".join(f"'{t}'" for t in types)
+            conn.execute(text(f"UPDATE route_nodes SET type = 'outdoor' WHERE type NOT IN ({quoted})"))
+            sql = f"ALTER TABLE route_nodes MODIFY COLUMN type ENUM({quoted}) NOT NULL"
+            conn.execute(text(sql))
+            done.append(sql)
+    return done
 
 
 def write_schema_sql() -> None:
@@ -61,6 +116,8 @@ def main() -> None:
     create_database_if_missing(Config.DATABASE_URL)
     engine = open_database()
     Base.metadata.create_all(engine)  # CREATE TABLE only for tables that don't exist yet
+    for sql in upgrade_schema(engine):
+        print(f"upgraded: {sql}")
     print("tables: " + ", ".join(t.name for t in Base.metadata.sorted_tables))
 
 

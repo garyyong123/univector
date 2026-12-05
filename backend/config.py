@@ -29,6 +29,8 @@ class Config:
     DEV_MODE = env_flag("DEV_MODE")
     PRODUCTION = env_flag("PRODUCTION")
     CAMPUSES_DIR = Path(os.environ.get("CAMPUSES_DIR") or BACKEND_DIR / "campuses")
+    # Built frontend (`npm run build`); Flask serves its pages when it exists (production, no Vite).
+    FRONTEND_DIST = Path(os.environ.get("FRONTEND_DIST") or REPO_ROOT / "frontend" / "dist")
 
     SECRET_KEY = os.environ.get("SECRET_KEY", "").strip()
     if not SECRET_KEY:
@@ -44,7 +46,7 @@ class Config:
     SESSION_COOKIE_SECURE = PRODUCTION
     SESSION_COOKIE_NAME = "univector_session"
 
-    # Upload limit for photos / audio (bytes).
+    # Upload limit for images / audio (bytes).
     MAX_CONTENT_LENGTH = 10 * 1024 * 1024
 
     JSON_SORT_KEYS = False

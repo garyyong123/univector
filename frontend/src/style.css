@@ -69,6 +69,23 @@
   .map-ctrl-btn:hover:not(:disabled) { background: rgb(var(--brand-rgb) / 0.15); color: rgb(var(--brand-rgb)); border-color: rgb(var(--brand-rgb) / 0.4); }
   .map-ctrl-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
+  /* Explore / navigate switch on the map page */
+  .mode-btn { color: #94a3b8; transition: all 0.2s ease; }
+  .mode-btn[aria-pressed='true'] { background: rgb(var(--brand-rgb) / 0.2); color: rgb(var(--brand-rgb)); }
+
+  /* Chips: category buttons and common starting points */
+  .chip {
+    display: flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.6rem; border-radius: 0.5rem;
+    background: rgba(30, 41, 59, 0.7); border: 1px solid rgba(148, 163, 184, 0.15);
+    font-size: 0.72rem; color: #cbd5e1; transition: all 0.2s ease; text-align: left;
+  }
+  .chip:hover:not(:disabled) { border-color: rgb(var(--brand-rgb) / 0.4); color: #fff; }
+  .chip[aria-pressed='true'] { background: rgb(var(--brand-rgb) / 0.15); border-color: rgb(var(--brand-rgb) / 0.6); color: rgb(var(--brand-rgb)); }
+  .chip:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* Native radios / checkboxes in the campus brand colour */
+  .brand-accent { accent-color: rgb(var(--brand-rgb)); }
+
   /* Ground grid (placeholder for the 3D scene) */
   .ground-grid {
     background-image:

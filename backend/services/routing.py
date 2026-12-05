@@ -3,6 +3,8 @@
 find_path(): breadth-first search (fewest edges). The routing module replaces it with
 weighted A*/Dijkstra; build_route() (path -> segments / steps) can be kept or improved.
 With accessible=True every edge with accessible=false (steps, stairs) is skipped.
+Steps refer to places by building names, room names and edge hints (the scene has only buildings);
+an unnamed outdoor point is described by the next named place or building further along the route.
 """
 from collections import deque
 from typing import Optional
@@ -50,14 +52,35 @@ def _floor_label(campus: Campus, building: Optional[str], floor: int) -> str:
     return str(floor)
 
 
-def _place_name(campus: Campus, node_id: str, lang: str) -> str:
+def _known_name(campus: Campus, node_id: str, lang: str) -> str:
+    """The node's own name, else its building's name, else ''."""
     node = campus.nodes[node_id]
     name = text_in(node.get("name"), lang)
     if name:
         return name
     if node.get("building"):
         return text_in(campus.buildings_by_id[node["building"]]["name"], lang, node["building"])
-    return {"zh": "下一个路口", "en": "the next junction", "ms": "simpang seterusnya"}[lang]
+    return ""
+
+
+def _place_name(campus: Campus, node_id: str, lang: str) -> str:
+    return _known_name(campus, node_id, lang) or {"zh": "下一个路口", "en": "the next junction", "ms": "simpang seterusnya"}[lang]
+
+
+def _walk_target(campus: Campus, end: str, ahead: list[str], lang: str, is_last: bool) -> str:
+    """'to X' / 'and arrive at X'; an unnamed outdoor point becomes 'towards <next named place>'."""
+    name = _known_name(campus, end, lang)
+    if name:
+        return {
+            "zh": f"到达{name}" if is_last else f"到{name}",
+            "en": f"and arrive at {name}" if is_last else f"to {name}",
+            "ms": f"dan tiba di {name}" if is_last else f"ke {name}",
+        }[lang]
+    upcoming = next((n for n in (_known_name(campus, a, lang) for a in ahead) if n), "")
+    if upcoming:
+        return {"zh": f"朝{upcoming}方向", "en": f"towards {upcoming}", "ms": f"menuju {upcoming}"}[lang]
+    target = _place_name(campus, end, lang)
+    return {"zh": f"到{target}", "en": f"to {target}", "ms": f"ke {target}"}[lang]
 
 
 def build_segments(campus: Campus, path: list[str], accessible: bool) -> list[dict]:
@@ -99,7 +122,7 @@ def build_segments(campus: Campus, path: list[str], accessible: bool) -> list[di
     return segments
 
 
-def _step_text(campus: Campus, seg: dict, lang: str, is_last: bool) -> str:
+def _step_text(campus: Campus, seg: dict, lang: str, is_last: bool, ahead: list[str]) -> str:
     end = seg["node_ids"][-1]
     target = _place_name(campus, end, lang)
     bname = text_in(campus.buildings_by_id[seg["building"]]["name"], lang, seg["building"]) if seg["building"] else ""
@@ -119,12 +142,8 @@ def _step_text(campus: Campus, seg: dict, lang: str, is_last: bool) -> str:
         else:
             text = {"zh": f"离开{bname}", "en": f"Exit {bname}", "ms": f"Keluar dari {bname}"}[lang]
     else:
-        # Walking: "... to X", or "... and arrive at X" on the last step.
-        where = {
-            "zh": f"到达{target}" if is_last else f"到{target}",
-            "en": f"and arrive at {target}" if is_last else f"to {target}",
-            "ms": f"dan tiba di {target}" if is_last else f"ke {target}",
-        }[lang]
+        # Walking: "... to X", "... towards X", or "... and arrive at X" on the last step.
+        where = _walk_target(campus, end, ahead, lang, is_last)
         if seg["building"]:
             fl = _floor_label(campus, seg["building"], seg["floor"])
             text = {
@@ -147,10 +166,12 @@ def _step_text(campus: Campus, seg: dict, lang: str, is_last: bool) -> str:
 
 def build_route(campus: Campus, path: list[str], accessible: bool, lang: str) -> dict:
     segments = build_segments(campus, path, accessible)
+    position = {nid: i for i, nid in enumerate(path)}
     steps = []
     for i, seg in enumerate(segments):
         is_last = i == len(segments) - 1
-        text_all = all_langs(lambda l: _step_text(campus, seg, l, is_last))
+        ahead = path[position[seg["node_ids"][-1]] + 1:]
+        text_all = all_langs(lambda l: _step_text(campus, seg, l, is_last, ahead))
         steps.append({
             "text": text_all[lang],
             "text_all": text_all,

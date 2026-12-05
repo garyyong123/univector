@@ -1,50 +1,50 @@
-"""Development tools (DEV_MODE=1 or a logged-in admin): capture reference / test / door-sign images."""
-import time
+"""Development tools (DEV_MODE=1 or a logged-in admin).
+
+POST /api/dev/cover_upload?campus=  multipart `image` -> saves the pack's cover image and sets cover_image.
+"""
+import json
 
 from flask import Blueprint, jsonify, request
+from sqlalchemy import select
 
-from api import ApiError, campus_file_url, get_request_campus
-from api.campus import list_images
+from api import campus_file_url, get_request_campus
 from api.uploads import read_image
+from db.models import Campus as CampusRow
+from db.session import db_session
+from services import campus_store
 from services.auth import dev_or_admin_required
 
 bp = Blueprint("dev", __name__)
 
-SPLIT_FOLDERS = {"ref": "landmark_refs", "test": "test", "sign": "test_signs"}
+COVER_EXTS = ("png", "jpg", "webp")
 
 
-@bp.post("/dev/ref_upload")
+@bp.post("/dev/cover_upload")
 @dev_or_admin_required
-def ref_upload():
+def cover_upload():
     campus = get_request_campus()
-    split = request.form.get("split", "ref")
-    if split not in SPLIT_FOLDERS:
-        raise ApiError("bad_request", "'split' must be ref, test or sign.", 400)
-    if split == "sign":
-        # door signs are stored per node: test_signs/<node_id>/
-        target_id = request.form.get("node_id") or request.form.get("landmark_id") or ""
-        if target_id not in campus.nodes:
-            raise ApiError("unknown_node", f"Unknown node '{target_id}'.", 404)
-    else:
-        target_id = request.form.get("landmark_id") or ""
-        if target_id not in campus.landmarks_by_id:
-            raise ApiError("unknown_landmark", f"Unknown landmark '{target_id}'.", 404)
+    data, kind = read_image(request.files.get("image"))  # kind: png / jpg / webp (from the file header)
+    name = f"cover.{kind}"
 
-    data, kind = read_image(request.files.get("image"))
-    folder = campus.pack_dir / SPLIT_FOLDERS[split] / target_id
-    folder.mkdir(parents=True, exist_ok=True)
-    name = f"{int(time.time() * 1000)}.{kind}"
-    (folder / name).write_bytes(data)
-    rel = f"{SPLIT_FOLDERS[split]}/{target_id}/{name}"
-    return jsonify({"saved": rel, "url": campus_file_url(campus, "image", rel)}), 201
+    # One cover per pack: remove covers with another extension so the folder never holds two.
+    for ext in COVER_EXTS:
+        old = campus.pack_dir / f"cover.{ext}"
+        if ext != kind and old.is_file():
+            old.unlink()
+    campus.pack_dir.mkdir(parents=True, exist_ok=True)
+    (campus.pack_dir / name).write_bytes(data)
 
+    # Runtime value lives in MySQL ...
+    db = db_session()
+    row = db.scalar(select(CampusRow).where(CampusRow.slug == campus.slug))
+    row.cover_image = name
+    db.commit()
+    # ... and the pack's branding.json is kept in step, so a later re-import keeps the cover.
+    branding_path = campus.pack_dir / "branding.json"
+    if branding_path.is_file():
+        branding = json.loads(branding_path.read_text(encoding="utf-8"))
+        branding["cover_image"] = name
+        branding_path.write_text(json.dumps(branding, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-@bp.get("/dev/test_images")
-@dev_or_admin_required
-def test_images():
-    campus = get_request_campus()
-    result = []
-    for lm in campus.landmarks:
-        for name in list_images(campus.pack_dir / "test" / lm["id"]):
-            result.append({"url": campus_file_url(campus, "image", f"test/{lm['id']}/{name}"), "landmark_id": lm["id"]})
-    return jsonify(result)
+    campus_store.reload_campus(campus.slug)
+    return jsonify({"saved": name, "url": campus_file_url(campus, "cover")}), 201

@@ -48,7 +48,7 @@ async function renderCampuses(box) {
       el('td', { class: 'py-2.5 pr-4 text-white', text: pickText(r.name) || r.campus_name }),
       el('td', { class: 'py-2.5 pr-4' }, [el('span', { class: `px-2 py-0.5 rounded text-[11px] ${STATUS_STYLE[r.status] || ''}`, text: t(`status.${r.status}`) })]),
       el('td', { class: 'py-2.5 pr-4 text-brand' }, r.default ? [icon('star')] : []),
-      el('td', { class: 'py-2.5 pr-4 text-slate-400 text-xs', text: `${r.counts.buildings} / ${r.counts.nodes} / ${r.counts.landmarks}` }),
+      el('td', { class: 'py-2.5 pr-4 text-slate-400 text-xs', text: `${r.counts.buildings} / ${r.counts.nodes} / ${r.counts.facilities}` }),
     ]));
     panel.replaceChildren(
       el('h1', { class: 'text-lg font-bold text-white mb-4', text: t('admin.campuses') }),

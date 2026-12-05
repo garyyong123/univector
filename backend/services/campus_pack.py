@@ -19,7 +19,6 @@ from db.models import (
     Campus,
     Facility,
     Favourite,
-    Landmark,
     RecentActivity,
     RecentSearch,
     RouteEdge,
@@ -33,6 +32,16 @@ HEX_COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
 # Model / logo file names: a plain file name, no folders (prevents path tricks).
 FILE_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*$")
+IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".webp")
+CAMPUS_KEYS = ("model", "buildings", "nodes", "edges")  # allowed top-level keys of campus.json
+# branding.json keys that are stored in their own campuses columns (not inside campuses.branding)
+CAMPUS_INFO_KEYS = ("location", "country", "description", "cover_image")
+CONTACT_KEYS = ("phone", "email", "url")
+
+
+def is_facility_node(node: dict) -> bool:
+    """Room / facility nodes with a category get a facilities row (opening hours, contact, description)."""
+    return node.get("type") in ("room", "facility") and bool(node.get("category"))
 
 
 class PackError(Exception):
@@ -102,7 +111,25 @@ def validate_branding(branding: dict) -> list[str]:
     logo = branding.get("logo")
     if logo is not None and not FILE_NAME_RE.match(str(logo)):
         errors.append("branding.logo: must be a plain file name such as logo.png")
+    cover = branding.get("cover_image")
+    if cover is not None and (not FILE_NAME_RE.match(str(cover)) or not str(cover).lower().endswith(IMAGE_EXTS)):
+        errors.append("branding.cover_image: must be an image file name such as cover.png")
+    for key in ("location", "country"):
+        if branding.get(key) is not None and not isinstance(branding[key], str):
+            errors.append(f"branding.{key}: must be a string")
+    _check_text(branding.get("description"), "branding.description", langs, errors, required=False)
+    highlights = branding.get("highlights")
+    if highlights is not None and (
+        not isinstance(highlights, list) or not all(isinstance(h, str) and h for h in highlights)
+    ):
+        errors.append("branding.highlights: must be a list of node ids")
     return errors
+
+
+def _check_points(points: Any) -> bool:
+    return isinstance(points, list) and all(
+        isinstance(p, list) and len(p) == 2 and all(isinstance(c, (int, float)) for c in p) for p in points
+    )
 
 
 def validate_pack(campus: dict, branding: dict) -> list[str]:
@@ -111,9 +138,12 @@ def validate_pack(campus: dict, branding: dict) -> list[str]:
     langs = branding.get("languages") if isinstance(branding.get("languages"), list) else ["en"]
     langs = [l for l in langs if l in SUPPORTED_LANGUAGES] or ["en"]
 
-    for key in ("buildings", "nodes", "edges", "landmarks"):
+    for key in ("buildings", "nodes", "edges"):
         if not isinstance(campus.get(key), list):
             errors.append(f"campus.{key}: must be a list")
+    for key in campus:
+        if key not in CAMPUS_KEYS:
+            errors.append(f"campus.{key}: unknown key (allowed: {', '.join(CAMPUS_KEYS)})")
     if errors and any(e.startswith("campus.") for e in errors):
         return errors
 
@@ -130,10 +160,9 @@ def validate_pack(campus: dict, branding: dict) -> list[str]:
             errors.append(f"{where}: duplicate id")
         buildings[bid] = b
         _check_text(b.get("name"), f"{where}.name", langs, errors)
+        _check_text(b.get("description"), f"{where}.description", langs, errors, required=False)
         fp = b.get("footprint")
-        if not isinstance(fp, list) or len(fp) < 3 or not all(
-            isinstance(p, list) and len(p) == 2 and all(isinstance(c, (int, float)) for c in p) for p in fp
-        ):
+        if not _check_points(fp) or len(fp) < 3:
             errors.append(f"{where}.footprint: needs at least 3 [x, y] points")
         floors = b.get("floors")
         if not isinstance(floors, list) or not floors or not all(isinstance(f, int) for f in floors):
@@ -176,8 +205,26 @@ def validate_pack(campus: dict, branding: dict) -> list[str]:
             _check_text(n["name"], f"{where}.name", langs, errors)
         if n.get("aliases") is not None and not isinstance(n["aliases"], list):
             errors.append(f"{where}.aliases: must be a list")
-        if n.get("type") == "landmark" and not n.get("landmark_id"):
-            errors.append(f"{where}: landmark nodes need landmark_id")
+        if n.get("is_start_point") is not None:
+            if not isinstance(n["is_start_point"], bool):
+                errors.append(f"{where}.is_start_point: must be true or false")
+            elif n["is_start_point"] and not n.get("name"):
+                errors.append(f"{where}: a common starting point needs a name")
+        # description / opening hours / contact are stored on the facilities row
+        for key in ("description", "operating_hours", "contact"):
+            if n.get(key) is not None and not is_facility_node(n):
+                errors.append(f"{where}.{key}: only room / facility nodes with a category can have it")
+        _check_text(n.get("description"), f"{where}.description", langs, errors, required=False)
+        if n.get("operating_hours") is not None and (
+            not isinstance(n["operating_hours"], str) or not n["operating_hours"].strip()
+        ):
+            errors.append(f"{where}.operating_hours: must be a non-empty string")
+        contact = n.get("contact")
+        if contact is not None and (
+            not isinstance(contact, dict) or not contact
+            or any(k not in CONTACT_KEYS or not isinstance(v, str) or not v.strip() for k, v in contact.items())
+        ):
+            errors.append(f"{where}.contact: must be an object with phone / email / url strings")
 
     # edges
     for i, e in enumerate(campus["edges"]):
@@ -196,37 +243,21 @@ def validate_pack(campus: dict, branding: dict) -> list[str]:
             errors.append(f"{where}.accessible: must be true or false")
         if e.get("hint") is not None:
             _check_text(e["hint"], f"{where}.hint", langs, errors)
+        if e.get("points") is not None and not _check_points(e["points"]):
+            errors.append(f"{where}.points: must be a list of [x, y] points")
         if a and b:
             if a.get("floor") != b.get("floor") and kind not in ("stairs", "lift"):
                 errors.append(f"{where}: different floors connect only through stairs or lift")
             if (a.get("building") is None) != (b.get("building") is None) and kind != "door":
                 errors.append(f"{where}: inside and outside connect only through a door edge")
 
-    # landmarks
-    seen_landmarks: set[str] = set()
-    for i, lm in enumerate(campus["landmarks"]):
-        lid = lm.get("id")
-        if not isinstance(lid, str) or not lid:
-            errors.append(f"landmarks[{i}].id: required string")
-            continue
-        where = f"landmark {lid}"
-        if lid in seen_landmarks:
-            errors.append(f"{where}: duplicate id")
-        seen_landmarks.add(lid)
-        node = nodes.get(lm.get("node_id"))
-        if node is None:
-            errors.append(f"{where}.node_id: unknown node '{lm.get('node_id')}'")
-        elif node.get("landmark_id") != lid:
-            errors.append(f"{where}: node {lm.get('node_id')} must have landmark_id '{lid}'")
-        _check_text(lm.get("name"), f"{where}.name", langs, errors)
-        _check_text(lm.get("description"), f"{where}.description", langs, errors, required=False)
-        if lm.get("model") is not None and not FILE_NAME_RE.match(str(lm["model"])):
-            errors.append(f"{where}.model: must be a file name in models/ or null")
-        if lm.get("color") is not None and not HEX_COLOR.match(str(lm["color"])):
-            errors.append(f"{where}.color: must look like #d94a3a")
-    for nid, n in nodes.items():
-        if n.get("landmark_id") and n["landmark_id"] not in seen_landmarks:
-            errors.append(f"node {nid}.landmark_id: unknown landmark '{n['landmark_id']}'")
+    # highlights ("popular destinations" on the campus overview) must be named nodes
+    highlights = branding.get("highlights") if isinstance(branding.get("highlights"), list) else []
+    for h in highlights:
+        if isinstance(h, str) and h not in nodes:
+            errors.append(f"branding.highlights: unknown node '{h}'")
+        elif isinstance(h, str) and not nodes[h].get("name"):
+            errors.append(f"branding.highlights: node '{h}' has no name")
     return errors
 
 
@@ -250,7 +281,7 @@ def _centroid(points: list[list[float]]) -> tuple[float, float]:
 
 def delete_campus_rows(session: Session, campus_id: int) -> None:
     """Delete one campus and everything that points at it (child tables first)."""
-    for model in (Favourite, RecentActivity, RecentSearch, Landmark, Facility, RouteEdge):
+    for model in (Favourite, RecentActivity, RecentSearch, Facility, RouteEdge):
         session.execute(delete(model).where(model.campus_id == campus_id))
     session.execute(delete(RouteNode).where(RouteNode.campus_id == campus_id))
     session.execute(delete(Building).where(Building.campus_id == campus_id))
@@ -306,10 +337,14 @@ def import_pack(
         slug=slug,
         campus_name=branding["name"].get(default_lang) or branding["short_name"],
         location=branding.get("location"),
+        country=branding.get("country"),
+        description=branding.get("description"),
+        cover_image=branding.get("cover_image"),
         model_path=_model_path(campus_data.get("model")),
         status=status,
         is_default=is_default,
-        branding=branding,
+        # campus info lives in its own columns; export merges it back into branding.json
+        branding={k: v for k, v in branding.items() if k not in CAMPUS_INFO_KEYS},
     )
     session.add(campus)
     session.flush()
@@ -333,6 +368,7 @@ def import_pack(
             model_path=_model_path(b.get("model")),
             rotation_deg=b.get("rotation_deg"),
             appearance=b.get("appearance"),
+            description=b.get("description"),
         )
         session.add(row)
         buildings[b["id"]] = row
@@ -354,7 +390,7 @@ def import_pack(
             aliases=n.get("aliases"),
             category=n.get("category"),
             room_number=n.get("room_number"),
-            landmark_key=n.get("landmark_id"),
+            is_start_point=bool(n.get("is_start_point")),
         )
         session.add(row)
         nodes[n["id"]] = row
@@ -369,43 +405,30 @@ def import_pack(
             kind=e["kind"],
             accessible=e["accessible"],
             hint=e.get("hint"),
+            points=e.get("points"),
         ))
 
     # Every room / facility node with a category also becomes a facilities row.
     for n in campus_data["nodes"]:
-        if n["type"] in ("room", "facility") and n.get("category"):
-            node = nodes[n["id"]]
-            session.add(Facility(
-                campus_id=campus.campus_id,
-                building_id=node.building_id,
-                node_id=node.node_id,
-                facility_name=n.get("name"),
-                category=n["category"],
-                room_number=n.get("room_number"),
-                floor=n["floor"],
-                description=n.get("description"),
-                aliases=n.get("aliases"),
-            ))
-
-    for lm in campus_data["landmarks"]:
-        session.add(_landmark_row(campus.campus_id, nodes[lm["node_id"]].node_id, lm))
+        if is_facility_node(n):
+            session.add(_facility_row(campus.campus_id, nodes[n["id"]], n))
     session.flush()
     return campus
 
 
-def _landmark_row(campus_id: int, node_id: int, lm: dict) -> Landmark:
-    return Landmark(
+def _facility_row(campus_id: int, node: RouteNode, n: dict) -> Facility:
+    return Facility(
         campus_id=campus_id,
-        node_id=node_id,
-        landmark_key=lm["id"],
-        name=lm["name"],
-        aliases=lm.get("aliases"),
-        description=lm.get("description"),
-        model_path=_model_path(lm.get("model")),
-        color=lm.get("color"),
-        shape=lm.get("shape"),
-        size_m=lm.get("size_m"),
-        rotation_deg=lm.get("rotation_deg"),
+        building_id=node.building_id,
+        node_id=node.node_id,
+        facility_name=n.get("name"),
+        category=n["category"],
+        room_number=n.get("room_number"),
+        floor=n["floor"],
+        description=n.get("description"),
+        aliases=n.get("aliases"),
+        operating_hours=n.get("operating_hours"),
+        contact=n.get("contact"),
     )
 
 
@@ -436,13 +459,8 @@ def campus_to_dict(session: Session, campus: Campus) -> tuple[dict, dict]:
     edge_rows = session.scalars(
         select(RouteEdge).where(RouteEdge.campus_id == cid).order_by(RouteEdge.edge_id)
     ).all()
-    landmark_rows = session.scalars(
-        select(Landmark).where(Landmark.campus_id == cid).order_by(Landmark.landmark_id)
-    ).all()
-    facility_desc = {
-        f.node_id: f.description
-        for f in session.scalars(select(Facility).where(Facility.campus_id == cid))
-        if f.description
+    facility_rows = {
+        f.node_id: f for f in session.scalars(select(Facility).where(Facility.campus_id == cid))
     }
 
     buildings = [
@@ -458,6 +476,7 @@ def campus_to_dict(session: Session, campus: Campus) -> tuple[dict, dict]:
             "model": _model_name(b.model_path),
             "rotation_deg": _num(b.rotation_deg),
             "appearance": b.appearance,
+            "description": b.description,
         }
         for b in building_rows
     ]
@@ -471,13 +490,16 @@ def campus_to_dict(session: Session, campus: Campus) -> tuple[dict, dict]:
             "x": _num(n.position_x),
             "y": _num(n.position_y),
         }
+        facility = facility_rows.get(n.node_id)
         node.update(_drop_none({
             "name": n.name,
             "aliases": n.aliases,
             "category": n.category,
             "room_number": n.room_number,
-            "landmark_id": n.landmark_key,
-            "description": facility_desc.get(n.node_id),
+            "is_start_point": True if n.is_start_point else None,  # written only when true
+            "description": facility.description if facility else None,
+            "operating_hours": facility.operating_hours if facility else None,
+            "contact": facility.contact if facility else None,
         }))
         nodes.append(node)
     edges = []
@@ -491,27 +513,19 @@ def campus_to_dict(session: Session, campus: Campus) -> tuple[dict, dict]:
         }
         if e.hint:
             edge["hint"] = e.hint
+        if e.points:
+            edge["points"] = e.points
         edges.append(edge)
-    landmarks = [
-        {
-            "id": lm.landmark_key,
-            "node_id": key_by_id[lm.node_id],
-            "name": lm.name,
-            "aliases": lm.aliases or [],
-            "description": lm.description,
-            "color": lm.color,
-            "shape": lm.shape,
-            "size_m": _num(lm.size_m),
-            "rotation_deg": _num(lm.rotation_deg),
-            "model": _model_name(lm.model_path),
-        }
-        for lm in landmark_rows
-    ]
     data: dict[str, Any] = {}
     if campus.model_path:
         data["model"] = _model_name(campus.model_path)
-    data.update({"buildings": buildings, "nodes": nodes, "edges": edges, "landmarks": landmarks})
-    return data, dict(campus.branding)
+    data.update({"buildings": buildings, "nodes": nodes, "edges": edges})
+    branding = dict(campus.branding)
+    for key in CAMPUS_INFO_KEYS:
+        value = getattr(campus, key)
+        if value is not None:
+            branding[key] = value
+    return data, branding
 
 
 def export_pack(session: Session, slug: str, out_dir: Path) -> Path:

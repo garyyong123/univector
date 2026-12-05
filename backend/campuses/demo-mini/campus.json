@@ -11,7 +11,8 @@
       "has_indoor": true,
       "model": null,
       "rotation_deg": 0,
-      "appearance": "A two-storey white academic block with blue window bands, front steps on the south side and a ramp on the east side."
+      "appearance": "A two-storey white academic block with blue window bands, front steps on the south side and a ramp on the east side.",
+      "description": {"zh": "两层教学楼：底层是学生服务中心，一楼有讲堂和电脑室。", "en": "Two-storey teaching block: Student Service Centre on the ground floor, lecture hall and computer lab on level 1.", "ms": "Blok pengajaran dua tingkat: Pusat Perkhidmatan Pelajar di tingkat bawah, dewan kuliah dan makmal komputer di aras 1."}
     },
     {
       "id": "D6",
@@ -24,12 +25,13 @@
       "has_indoor": true,
       "model": null,
       "rotation_deg": 0,
-      "appearance": "A single-storey dining hall with a red tiled roof and glass walls along the front."
+      "appearance": "A single-storey dining hall with a red tiled roof and glass walls along the front.",
+      "description": {"zh": "单层餐厅，设有食堂和自动取款机。", "en": "Single-storey dining hall with the canteen and an ATM.", "ms": "Dewan makan setingkat dengan kantin dan mesin ATM."}
     }
   ],
   "nodes": [
     {"id": "OUT_gate", "type": "outdoor", "building": null, "floor": 0, "x": 60, "y": 5,
-     "name": {"zh": "正门", "en": "Main Gate", "ms": "Pintu Utama"}, "aliases": ["gate", "大门", "pintu pagar"]},
+     "name": {"zh": "正门", "en": "Main Gate", "ms": "Pintu Utama"}, "aliases": ["gate", "大门", "pintu pagar"], "is_start_point": true},
     {"id": "OUT_j1", "type": "outdoor", "building": null, "floor": 0, "x": 60, "y": 20},
     {"id": "OUT_j2", "type": "outdoor", "building": null, "floor": 0, "x": 75, "y": 25},
     {"id": "OUT_A1_south", "type": "outdoor", "building": null, "floor": 0, "x": 40, "y": 25,
@@ -37,12 +39,9 @@
     {"id": "OUT_A1_east", "type": "outdoor", "building": null, "floor": 0, "x": 65, "y": 40,
      "name": {"zh": "A1 东侧坡道", "en": "A1 east ramp", "ms": "Tanjakan timur A1"}},
     {"id": "OUT_D6_front", "type": "outdoor", "building": null, "floor": 0, "x": 95, "y": 25},
-    {"id": "OUT_L01", "type": "landmark", "building": null, "floor": 0, "x": 60, "y": 12, "landmark_id": "L01",
-     "name": {"zh": "红色喷泉", "en": "Red Fountain", "ms": "Air Pancut Merah"}, "aliases": ["喷泉", "fountain", "air pancut"]},
-    {"id": "OUT_L02", "type": "landmark", "building": null, "floor": 0, "x": 80, "y": 45, "landmark_id": "L02",
-     "name": {"zh": "钟楼", "en": "Clock Tower", "ms": "Menara Jam"}, "aliases": ["钟", "clock", "jam"]},
-    {"id": "OUT_L03", "type": "landmark", "building": null, "floor": 0, "x": 15, "y": 15, "landmark_id": "L03",
-     "name": {"zh": "湖边凉亭", "en": "Lakeside Pavilion", "ms": "Wakaf Tepi Tasik"}, "aliases": ["凉亭", "湖", "pavilion", "lake", "tasik"]},
+    {"id": "OUT_j0", "type": "outdoor", "building": null, "floor": 0, "x": 60, "y": 12},
+    {"id": "OUT_j3", "type": "outdoor", "building": null, "floor": 0, "x": 80, "y": 45},
+    {"id": "OUT_j4", "type": "outdoor", "building": null, "floor": 0, "x": 15, "y": 15},
 
     {"id": "A1_0_entrance_main", "type": "entrance", "building": "A1", "floor": 0, "x": 40, "y": 31,
      "name": {"zh": "A1 正门（有台阶）", "en": "A1 Main Entrance (steps)", "ms": "Pintu Masuk Utama A1 (bertangga)"}},
@@ -57,7 +56,8 @@
     {"id": "A1_0_toilet", "type": "toilet", "building": "A1", "floor": 0, "x": 28, "y": 36, "category": "toilet",
      "name": {"zh": "A1 底层厕所", "en": "A1 Ground Floor Toilet", "ms": "Tandas Tingkat Bawah A1"}, "aliases": ["厕所", "洗手间", "toilet", "restroom", "tandas"]},
     {"id": "A1_0_G01", "type": "room", "building": "A1", "floor": 0, "x": 30, "y": 44, "category": "office", "room_number": "G01",
-     "name": {"zh": "学生服务中心", "en": "Student Service Centre", "ms": "Pusat Perkhidmatan Pelajar"}, "aliases": ["G01", "学生服务", "student service", "khidmat pelajar"]},
+     "name": {"zh": "学生服务中心", "en": "Student Service Centre", "ms": "Pusat Perkhidmatan Pelajar"}, "aliases": ["G01", "学生服务", "student service", "khidmat pelajar"],
+     "operating_hours": "Mon-Fri 09:00-17:00", "contact": {"phone": "+60 3-0000 0001", "email": "service@demo-mini.example"}},
 
     {"id": "A1_1_stairs", "type": "stairs", "building": "A1", "floor": 1, "x": 36, "y": 44,
      "name": {"zh": "A1 楼梯", "en": "A1 Stairs", "ms": "Tangga A1"}},
@@ -75,13 +75,14 @@
      "name": {"zh": "D6 餐厅入口", "en": "D6 Entrance", "ms": "Pintu Masuk D6"}},
     {"id": "D6_0_c01", "type": "junction", "building": "D6", "floor": 0, "x": 97, "y": 38},
     {"id": "D6_0_canteen", "type": "facility", "building": "D6", "floor": 0, "x": 95, "y": 45, "category": "canteen",
-     "name": {"zh": "食堂", "en": "Canteen", "ms": "Kantin"}, "aliases": ["吃饭", "饭堂", "food", "makan", "kantin"]},
+     "name": {"zh": "食堂", "en": "Canteen", "ms": "Kantin"}, "aliases": ["吃饭", "饭堂", "food", "makan", "kantin"],
+     "description": {"zh": "全天供应热食", "en": "Hot meals all day", "ms": "Hidangan panas sepanjang hari"}, "operating_hours": "Daily 07:00-21:00"},
     {"id": "D6_0_atm", "type": "facility", "building": "D6", "floor": 0, "x": 105, "y": 35, "category": "atm",
      "name": {"zh": "自动取款机", "en": "ATM", "ms": "Mesin ATM"}, "aliases": ["取钱", "atm", "cash", "wang"]}
   ],
   "edges": [
-    {"from": "OUT_gate", "to": "OUT_L01", "kind": "walk", "length_m": 7.0, "accessible": true},
-    {"from": "OUT_L01", "to": "OUT_j1", "kind": "walk", "length_m": 8.0, "accessible": true},
+    {"from": "OUT_gate", "to": "OUT_j0", "kind": "walk", "length_m": 7.0, "accessible": true},
+    {"from": "OUT_j0", "to": "OUT_j1", "kind": "walk", "length_m": 8.0, "accessible": true},
     {"from": "OUT_j1", "to": "OUT_A1_south", "kind": "walk", "length_m": 20.6, "accessible": true},
     {"from": "OUT_A1_south", "to": "A1_0_entrance_main", "kind": "door", "length_m": 6.0, "accessible": false,
      "hint": {"zh": "走上正门台阶", "en": "up the front steps", "ms": "naik tangga hadapan"}},
@@ -89,12 +90,12 @@
     {"from": "OUT_j2", "to": "OUT_A1_east", "kind": "walk", "length_m": 18.0, "accessible": true},
     {"from": "OUT_A1_east", "to": "A1_0_entrance_side", "kind": "door", "length_m": 6.0, "accessible": true,
      "hint": {"zh": "沿坡道进入侧门", "en": "up the ramp to the side entrance", "ms": "naik tanjakan ke pintu sisi"}},
-    {"from": "OUT_j2", "to": "OUT_D6_front", "kind": "walk", "length_m": 20.0, "accessible": true},
+    {"from": "OUT_j2", "to": "OUT_D6_front", "kind": "walk", "length_m": 20.4, "accessible": true, "points": [[85, 21]]},
     {"from": "OUT_D6_front", "to": "D6_0_entrance", "kind": "door", "length_m": 6.0, "accessible": true},
-    {"from": "OUT_j2", "to": "OUT_L02", "kind": "walk", "length_m": 20.6, "accessible": true},
-    {"from": "OUT_L02", "to": "OUT_A1_east", "kind": "walk", "length_m": 15.8, "accessible": true},
-    {"from": "OUT_gate", "to": "OUT_L03", "kind": "walk", "length_m": 46.1, "accessible": true},
-    {"from": "OUT_L03", "to": "OUT_A1_south", "kind": "walk", "length_m": 26.9, "accessible": true},
+    {"from": "OUT_j2", "to": "OUT_j3", "kind": "walk", "length_m": 20.6, "accessible": true},
+    {"from": "OUT_j3", "to": "OUT_A1_east", "kind": "walk", "length_m": 15.8, "accessible": true},
+    {"from": "OUT_gate", "to": "OUT_j4", "kind": "walk", "length_m": 46.1, "accessible": true},
+    {"from": "OUT_j4", "to": "OUT_A1_south", "kind": "walk", "length_m": 26.9, "accessible": true},
 
     {"from": "A1_0_entrance_main", "to": "A1_0_c01", "kind": "walk", "length_m": 5.0, "accessible": true},
     {"from": "A1_0_c01", "to": "A1_0_toilet", "kind": "walk", "length_m": 12.0, "accessible": true},
@@ -115,22 +116,5 @@
     {"from": "D6_0_entrance", "to": "D6_0_c01", "kind": "walk", "length_m": 7.3, "accessible": true},
     {"from": "D6_0_c01", "to": "D6_0_canteen", "kind": "walk", "length_m": 7.3, "accessible": true},
     {"from": "D6_0_c01", "to": "D6_0_atm", "kind": "walk", "length_m": 8.5, "accessible": true}
-  ],
-  "landmarks": [
-    {"id": "L01", "node_id": "OUT_L01",
-     "name": {"zh": "红色喷泉", "en": "Red Fountain", "ms": "Air Pancut Merah"},
-     "aliases": ["喷泉", "fountain", "air pancut"],
-     "description": {"zh": "正门内侧的红色圆形喷泉", "en": "A round red fountain just inside the main gate", "ms": "Air pancut bulat merah di dalam pintu utama"},
-     "color": "#d94a3a", "shape": "fountain", "size_m": 4, "rotation_deg": 0, "model": null},
-    {"id": "L02", "node_id": "OUT_L02",
-     "name": {"zh": "钟楼", "en": "Clock Tower", "ms": "Menara Jam"},
-     "aliases": ["钟", "clock", "jam"],
-     "description": {"zh": "A1 与 D6 之间的金色钟楼", "en": "A golden clock tower between A1 and D6", "ms": "Menara jam keemasan di antara A1 dan D6"},
-     "color": "#c9a227", "shape": "tower", "size_m": 3, "rotation_deg": 0, "model": null},
-    {"id": "L03", "node_id": "OUT_L03",
-     "name": {"zh": "湖边凉亭", "en": "Lakeside Pavilion", "ms": "Wakaf Tepi Tasik"},
-     "aliases": ["凉亭", "湖", "pavilion", "lake", "tasik"],
-     "description": {"zh": "校园西南角湖边的绿色凉亭", "en": "A green pavilion by the lake in the south-west corner", "ms": "Wakaf hijau di tepi tasik di sudut barat daya"},
-     "color": "#2f9e6e", "shape": "pavilion", "size_m": 5, "rotation_deg": 0, "model": null}
   ]
 }

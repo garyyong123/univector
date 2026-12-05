@@ -1,9 +1,22 @@
 """Every endpoint returns the format documented in CLAUDE.md; guests can navigate."""
 import io
+import json
 
 import pytest
+from sqlalchemy import select
 
-from tests.contract import assert_destination, assert_error, assert_locate, assert_multilingual, assert_route
+from db.models import NODE_TYPES, Campus
+from db.session import session_scope
+
+from tests.contract import (
+    assert_campus_summary,
+    assert_destination,
+    assert_error,
+    assert_multilingual,
+    assert_place,
+    assert_route,
+    assert_start,
+)
 
 PNG_1PX = (
     b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00\x00\x1f\x15\xc4\x89"
@@ -20,87 +33,77 @@ def test_campuses_list(client):
     body = client.get("/api/campuses").get_json()
     assert len(body) == 1
     item = body[0]
-    assert set(item) == {"slug", "name", "short_name", "logo_url", "primary_color", "languages", "default"}
+    assert_campus_summary(item)
     assert item["slug"] == "demo-mini" and item["default"] is True
-    assert_multilingual(item["name"])
     assert item["logo_url"] == "/api/campus/logo?campus=demo-mini"
+    assert item["university"] == "UniVector Demo University"
+    assert item["location"] == "Fictional test campus"
+    assert_multilingual(item["description"])
+    assert item["cover_url"] is None
+    assert item["building_count"] == 2 and item["facility_count"] == 5
+
+
+@pytest.mark.parametrize("q, found", [
+    ("demo university", True),   # university
+    ("演示校园", True),            # campus name in another language
+    ("fictional", True),          # location
+    ("DEMO MINI", True),          # short name, case-insensitive
+    ("xiamen", False),
+])
+def test_campuses_search(client, q, found):
+    body = client.get("/api/campuses", query_string={"q": q}).get_json()
+    assert [c["slug"] for c in body] == (["demo-mini"] if found else [])
+
+
+def test_campuses_admin_listing_has_status(admin_client):
+    body = admin_client.get("/api/campuses?all=1").get_json()
+    assert body[0]["status"] == "published"
+    assert set(body[0]) - {"status"} == set(admin_client.get("/api/campuses").get_json()[0])
 
 
 def test_campus_full(client):
     for url in ("/api/campus", "/api/campus?campus=demo-mini"):
         body = client.get(url).get_json()
-        assert {"buildings", "nodes", "edges", "landmarks", "branding"} <= set(body)
-        assert len(body["buildings"]) == 2 and len(body["landmarks"]) == 3
+        assert {"buildings", "nodes", "edges", "category_groups", "branding"} <= set(body)
+        assert len(body["buildings"]) == 2
+        assert {n["type"] for n in body["nodes"]} <= set(NODE_TYPES)
         node = body["nodes"][0]
         assert {"id", "type", "building", "floor", "x", "y"} <= set(node)
+        groups = body["category_groups"]
+        assert groups["canteen"] == "food_beverage" and groups["dining"] == "food_beverage"
+        assert groups["toilet"] == "other" and groups["lecture_hall"] == "academic" and groups["atm"] == "facilities"
+        # campus info is merged back into branding
+        assert body["branding"]["country"] == "Malaysia" and body["branding"]["highlights"]
+
+
+def test_campus_overview(client):
+    body = client.get("/api/campus/overview?campus=demo-mini").get_json()
+    assert {"university", "campus_name", "location", "description", "cover_url", "stats", "highlights",
+            "start_points"} <= set(body)
+    assert body["university"] == "UniVector Demo University"
+    assert body["campus_name"] == "UniVector Demo Campus"
+    assert_multilingual(body["description"])
+    assert body["stats"] == {"buildings": 2, "facilities": 5, "indoor_buildings": 2}
+    assert [p["node_id"] for p in body["highlights"]] == ["A1_1_101", "D6_0_canteen", "A1_0_G01"]
+    assert [p["node_id"] for p in body["start_points"]] == ["OUT_gate"]
+    for place in body["highlights"] + body["start_points"]:
+        assert_place(place)
+    lecture = body["highlights"][0]
+    assert (lecture["building"], lecture["floor_label"], lecture["group"]) == ("A1", "1", "academic")
+    assert body["start_points"][0]["building"] is None and body["start_points"][0]["floor_label"] is None
 
 
 @pytest.mark.parametrize("method, url, kwargs", [
     ("get", "/api/campus?campus=nope", {}),
     ("get", "/api/campus/logo?campus=nope", {}),
-    ("get", "/api/refs?campus=nope", {}),
-    ("post", "/api/locate?campus=nope", {"json": {"text": "fountain"}}),
+    ("get", "/api/campus/overview?campus=nope", {}),
+    ("get", "/api/campus/cover?campus=nope", {}),
+    ("post", "/api/understand?campus=nope", {"json": {"text": "toilet"}}),
     ("post", "/api/destination?campus=nope", {"json": {"text": "toilet"}}),
-    ("post", "/api/route?campus=nope", {"json": {"from": "OUT_gate", "to": "OUT_L01"}}),
+    ("post", "/api/route?campus=nope", {"json": {"from": "OUT_gate", "to": "D6_0_atm"}}),
 ])
 def test_unknown_campus(client, method, url, kwargs):
     assert_error(getattr(client, method)(url, **kwargs), 404, "unknown_campus")
-
-
-def test_refs(client, app):
-    folder = app.config["CAMPUSES_DIR"] / "demo-mini" / "landmark_refs" / "L01"
-    folder.mkdir(parents=True, exist_ok=True)
-    (folder / "0.png").write_bytes(PNG_1PX)
-    body = client.get("/api/refs").get_json()
-    assert body["campus"] == "demo-mini"
-    l01 = next(x for x in body["landmarks"] if x["landmark_id"] == "L01")
-    assert l01["images"] == ["/api/campus/images/landmark_refs/L01/0.png?campus=demo-mini"]
-    assert client.get(l01["images"][0]).data == PNG_1PX
-    # locate candidates now carry that ref image
-    cands = client.post("/api/locate", json={"text": "red fountain"}).get_json()["candidates"]
-    assert cands[0]["ref_image"].endswith("?campus=demo-mini")
-
-
-def test_locate_text_guest(client):
-    r = client.post("/api/locate", json={"text": "I am at the red fountain", "lang": "en"})
-    assert r.status_code == 200
-    body = r.get_json()
-    assert_locate(body, "text")
-    assert body["candidates"][0]["node_id"] == "OUT_L01"
-    assert body["candidates"][0]["landmark_id"] == "L01"
-    assert body["low_confidence"] is False
-
-
-def test_locate_text_chinese(client):
-    body = client.post("/api/locate", json={"text": "我在钟楼旁边", "lang": "zh"}).get_json()
-    assert_locate(body, "text")
-    assert body["candidates"][0]["node_id"] == "OUT_L02"
-
-
-def test_locate_text_no_match(client):
-    body = client.post("/api/locate", json={"text": "qwertyuiop", "lang": "en"}).get_json()
-    assert_locate(body, "text")
-    assert body["candidates"] == [] and body["low_confidence"] is True
-
-
-def test_locate_image_guest(client):
-    r = client.post("/api/locate", data={"image": (io.BytesIO(PNG_1PX), "photo.png")},
-                    content_type="multipart/form-data")
-    assert r.status_code == 200
-    body = r.get_json()
-    assert_locate(body, "image")
-    assert len(body["candidates"]) == 3
-    assert all(c["landmark_id"] for c in body["candidates"])
-
-
-def test_locate_rejects_non_image(client):
-    r = client.post("/api/locate", data={"image": (io.BytesIO(b"hello"), "x.png")}, content_type="multipart/form-data")
-    assert_error(r, 400, "bad_image")
-
-
-def test_locate_bad_body(client):
-    assert_error(client.post("/api/locate", json={"text": ""}), 400, "bad_request")
-    assert_error(client.post("/api/locate", data="nope", content_type="text/plain"), 400, "bad_request")
 
 
 @pytest.mark.parametrize("text, expected", [
@@ -112,8 +115,13 @@ def test_locate_bad_body(client):
     ("A1", ("clarify", None)),
     ("zzzz", ("clarify", None)),
 ])
-def test_destination_guest(client, text, expected):
-    r = client.post("/api/destination", json={"text": text, "lang": "en", "current_node": "OUT_gate"})
+@pytest.mark.parametrize("path, extra", [
+    ("/api/destination", {}),                         # old path, kept as an alias
+    ("/api/understand", {"role": "destination"}),
+    ("/api/understand", {}),                          # role defaults to destination
+])
+def test_destination_guest(client, text, expected, path, extra):
+    r = client.post(path, json={"text": text, "lang": "en", "current_node": "OUT_gate", **extra})
     assert r.status_code == 200
     body = r.get_json()
     assert_destination(body)
@@ -126,6 +134,51 @@ def test_destination_guest(client, text, expected):
         assert body["options"]
 
 
+def test_destination_no_match_offers_highlights(client):
+    body = client.post("/api/understand", json={"text": "zzzz", "role": "destination"}).get_json()
+    assert body["options"] == ["A1_1_101", "D6_0_canteen", "A1_0_G01"]
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("I'm at the main gate", ("node", "OUT_gate")),
+    ("我在正门", ("node", "OUT_gate")),
+    ("Saya di pintu utama", ("node", "OUT_gate")),
+    ("I am in Lecture Hall 101", ("node", "A1_1_101")),
+    ("I'm at the D6 entrance", ("node", "D6_0_entrance")),
+    ("I'm outside Block A1", ("clarify", {"A1_0_entrance_main", "A1_0_entrance_side"})),  # building -> its entrances
+    ("I'm near the toilet", ("clarify", {"A1_0_toilet", "A1_1_toilet"})),                # never a category
+    ("qwertyuiop", ("clarify", {"OUT_gate"})),                                           # -> common starting points
+])
+def test_understand_start(client, text, expected):
+    r = client.post("/api/understand", json={"text": text, "lang": "en", "role": "start"})
+    assert r.status_code == 200
+    body = r.get_json()
+    assert_start(body)
+    assert body["type"] == expected[0]
+    if expected[0] == "node":
+        assert body["node_id"] == expected[1]
+    else:
+        assert set(body["options"]) == expected[1]
+
+
+def test_understand_start_is_not_recorded_as_search(user_client):
+    user_client.post("/api/understand", json={"text": "I'm at the main gate", "role": "start"})
+    user_client.post("/api/understand", json={"text": "canteen", "role": "destination"})
+    searches = user_client.get("/api/me/recent").get_json()["searches"]
+    assert [s["query"] for s in searches] == ["canteen"]
+
+
+def test_understand_bad_role(client):
+    assert_error(client.post("/api/understand", json={"text": "gate", "role": "photo"}), 400, "bad_request")
+    assert_error(client.post("/api/understand", json={"role": "start"}), 400, "bad_request")
+
+
+def test_removed_endpoints_are_gone(client):
+    assert_error(client.get("/api/refs"), 404, "not_found")
+    assert_error(client.get("/api/dev/test_images"), 404, "not_found")
+    assert_error(client.post("/api/dev/ref_upload"), 404, "not_found")
+
+
 def test_destination_accessible_flag(client):
     body = client.post("/api/destination", json={"text": "I use a wheelchair, take me to the canteen"}).get_json()
     assert body["accessible"] is True
@@ -133,6 +186,17 @@ def test_destination_accessible_flag(client):
 
 def test_destination_unknown_current_node(client):
     assert_error(client.post("/api/destination", json={"text": "toilet", "current_node": "nope"}), 404, "unknown_node")
+
+
+def test_route_steps_name_buildings_and_places(client):
+    body = client.post("/api/route", json={"from": "OUT_gate", "to": "D6_0_canteen", "lang": "en"}).get_json()
+    first = body["steps"][0]["text_all"]
+    # the walk ends at an unnamed outdoor point: it is described by the next named place ahead
+    assert first["en"] == "Walk about 51 m outdoors towards D6 Entrance"
+    assert first["zh"] == "沿户外步行约 51 米朝D6 餐厅入口方向"
+    assert first["ms"] == "Jalan kira-kira 51 m di luar menuju Pintu Masuk D6"
+    # entering a building names the building
+    assert body["steps"][1]["text_all"]["en"] == "Enter Dining Hall D6"
 
 
 def test_route_guest(client):
@@ -151,11 +215,11 @@ def test_route_to_category(client):
 
 
 @pytest.mark.parametrize("payload, status, code", [
-    ({"from": "nope", "to": "OUT_L01"}, 404, "unknown_node"),
+    ({"from": "nope", "to": "D6_0_atm"}, 404, "unknown_node"),
     ({"from": "OUT_gate", "to": "nope"}, 404, "unknown_node"),
     ({"from": "OUT_gate", "to": "OUT_gate"}, 400, "same_node"),
     ({"from": "OUT_gate"}, 400, "bad_request"),
-    ({"from": "OUT_gate", "to": "OUT_L01", "accessible": "yes"}, 400, "bad_request"),
+    ({"from": "OUT_gate", "to": "D6_0_atm", "accessible": "yes"}, 400, "bad_request"),
 ])
 def test_route_errors(client, payload, status, code):
     assert_error(client.post("/api/route", json=payload), status, code)
@@ -171,31 +235,39 @@ def test_unknown_api_url_uses_error_format(client):
     assert_error(client.get("/api/route"), 405, "method_not_allowed")
 
 
-def test_dev_endpoints_closed_without_dev_mode(client, user_client):
-    assert_error(client.get("/api/dev/test_images"), 401, "login_required")
-    assert_error(user_client.get("/api/dev/test_images"), 403, "forbidden")
+def _cover(client, data=PNG_1PX, url="/api/dev/cover_upload?campus=demo-mini"):
+    return client.post(url, data={"image": (io.BytesIO(data), "cover.png")}, content_type="multipart/form-data")
 
 
-def test_dev_upload_in_dev_mode(app, client):
+def test_cover_upload_closed_without_dev_mode(client, user_client):
+    assert_error(_cover(client), 401, "login_required")
+    assert_error(_cover(user_client), 403, "forbidden")
+
+
+def test_cover_upload_in_dev_mode(app, client):
     app.config["DEV_MODE"] = True
-    r = client.post("/api/dev/ref_upload?campus=demo-mini",
-                    data={"landmark_id": "L02", "split": "test", "image": (io.BytesIO(PNG_1PX), "a.png")},
-                    content_type="multipart/form-data")
+    r = _cover(client)
     assert r.status_code == 201, r.get_data(as_text=True)
-    saved = r.get_json()
-    assert saved["saved"].startswith("test/L02/") and "?campus=demo-mini" in saved["url"]
-    assert (app.config["CAMPUSES_DIR"] / "demo-mini" / saved["saved"]).is_file()
-    listing = client.get("/api/dev/test_images").get_json()
-    assert listing == [{"url": saved["url"], "landmark_id": "L02"}]
-    bad = client.post("/api/dev/ref_upload", data={"landmark_id": "../../x", "split": "ref",
-                                                   "image": (io.BytesIO(PNG_1PX), "a.png")},
-                      content_type="multipart/form-data")
-    assert_error(bad, 404, "unknown_landmark")
+    assert r.get_json() == {"saved": "cover.png", "url": "/api/campus/cover?campus=demo-mini"}
+    pack = app.config["CAMPUSES_DIR"] / "demo-mini"
+    assert (pack / "cover.png").read_bytes() == PNG_1PX
+    # the pack's branding.json is kept in step for later re-imports
+    assert json.loads((pack / "branding.json").read_text(encoding="utf-8"))["cover_image"] == "cover.png"
+    # served, and listed everywhere
+    assert client.get("/api/campus/cover?campus=demo-mini").data == PNG_1PX
+    assert client.get("/api/campus/overview").get_json()["cover_url"] == "/api/campus/cover?campus=demo-mini"
+    assert client.get("/api/campuses").get_json()[0]["cover_url"] == "/api/campus/cover?campus=demo-mini"
+    # and stored in MySQL
+    with session_scope() as s:
+        assert s.scalar(select(Campus.cover_image).where(Campus.slug == "demo-mini")) == "cover.png"
 
 
-def test_dev_upload_sign_by_node(app, admin_client):
-    r = admin_client.post("/api/dev/ref_upload",
-                          data={"node_id": "A1_1_101", "split": "sign", "image": (io.BytesIO(PNG_1PX), "a.png")},
-                          content_type="multipart/form-data")
-    assert r.status_code == 201
-    assert r.get_json()["saved"].startswith("test_signs/A1_1_101/")
+def test_cover_upload_admin_and_bad_files(admin_client):
+    assert_error(_cover(admin_client, data=b"GIF89a....."), 400, "bad_image")
+    r = admin_client.post("/api/dev/cover_upload", data={}, content_type="multipart/form-data")
+    assert_error(r, 400, "missing_file")
+    assert _cover(admin_client).status_code == 201
+
+
+def test_no_cover_is_404(client):
+    assert_error(client.get("/api/campus/cover"), 404, "not_found")

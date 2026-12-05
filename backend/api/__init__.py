@@ -58,15 +58,17 @@ def campus_file_url(campus, kind: str, path: Optional[str] = None) -> str:
     q = f"?campus={quote(campus.slug)}"
     if kind == "logo":
         return f"/api/campus/logo{q}"
+    if kind == "cover":
+        return f"/api/campus/cover{q}"
     if kind == "model":
         return f"/api/campus/models/{quote(path or '')}{q}"
     return f"/api/campus/images/{quote(path or '')}{q}"
 
 
 def register_api(app: Flask) -> None:
-    from api import admin, auth, campus, destination, dev, locate, me, route, speech
+    from api import admin, auth, campus, dev, me, route, speech, understand
 
-    for module in (campus, locate, destination, route, speech, auth, me, dev, admin):
+    for module in (campus, understand, route, speech, auth, me, dev, admin):
         app.register_blueprint(module.bp, url_prefix="/api")
 
     @app.errorhandler(ApiError)

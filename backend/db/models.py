@@ -21,7 +21,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
-NODE_TYPES = ("room", "entrance", "junction", "stairs", "lift", "toilet", "facility", "landmark", "outdoor")
+NODE_TYPES = ("room", "entrance", "junction", "stairs", "lift", "toilet", "facility", "outdoor")
 EDGE_KINDS = ("walk", "stairs", "lift", "door")
 CAMPUS_STATUSES = ("draft", "published", "archived")
 ROLES = ("admin", "user")
@@ -61,6 +61,9 @@ class Campus(Base):
     slug: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
     campus_name: Mapped[str] = mapped_column(String(255), nullable=False)
     location: Mapped[Optional[str]] = mapped_column(String(255))
+    country: Mapped[Optional[str]] = mapped_column(String(100))
+    description: Mapped[Optional[dict[str, Any]]] = mapped_column(JSON)  # multilingual {zh, en, ms}
+    cover_image: Mapped[Optional[str]] = mapped_column(String(255))  # image file name in the pack, e.g. cover.png
     # optional campus-wide model (e.g. terrain), relative to the pack folder
     model_path: Mapped[Optional[str]] = mapped_column(String(255))
     status: Mapped[str] = mapped_column(
@@ -94,6 +97,7 @@ class Building(Base):
     model_path: Mapped[Optional[str]] = mapped_column(String(255))  # e.g. "models/A1.glb"
     rotation_deg: Mapped[Optional[float]] = mapped_column(Float)
     appearance: Mapped[Optional[str]] = mapped_column(Text)
+    description: Mapped[Optional[dict[str, Any]]] = mapped_column(JSON)  # multilingual
 
 
 class RouteNode(Base):
@@ -113,7 +117,8 @@ class RouteNode(Base):
     aliases: Mapped[Optional[list[Any]]] = mapped_column(JSON)
     category: Mapped[Optional[str]] = mapped_column(String(64))
     room_number: Mapped[Optional[str]] = mapped_column(String(64))
-    landmark_key: Mapped[Optional[str]] = mapped_column(String(64))
+    # a "common starting point" (main gate, bus stop, car park, ...) offered when picking where you are
+    is_start_point: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
 
     building: Mapped[Optional[Building]] = relationship()
 
@@ -130,6 +135,8 @@ class RouteEdge(Base):
     kind: Mapped[str] = mapped_column(Enum(*EDGE_KINDS, name="edge_kind"), nullable=False)
     accessible: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     hint: Mapped[Optional[dict[str, Any]]] = mapped_column(JSON)
+    # optional intermediate [[x, y], ...] points between the two nodes (curved paths); display only
+    points: Mapped[Optional[list[Any]]] = mapped_column(JSON)
 
 
 class Facility(Base):
@@ -146,29 +153,12 @@ class Facility(Base):
     floor: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     description: Mapped[Optional[dict[str, Any]]] = mapped_column(JSON)
     aliases: Mapped[Optional[list[Any]]] = mapped_column(JSON)
+    operating_hours: Mapped[Optional[str]] = mapped_column(String(255))  # free text, e.g. "Mon-Fri 08:00-22:00"
+    contact: Mapped[Optional[dict[str, Any]]] = mapped_column(JSON)  # {phone, email, url}, all optional
 
     node: Mapped[RouteNode] = relationship()
     building: Mapped[Optional[Building]] = relationship()
 
-
-class Landmark(Base):
-    __tablename__ = "landmarks"
-    __table_args__ = (UniqueConstraint("campus_id", "landmark_key"), MYSQL_TABLE_ARGS)
-
-    landmark_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    campus_id: Mapped[int] = mapped_column(ForeignKey("campuses.campus_id"), nullable=False, index=True)
-    node_id: Mapped[int] = mapped_column(ForeignKey("route_nodes.node_id"), nullable=False)
-    landmark_key: Mapped[str] = mapped_column(String(64), nullable=False)  # campus.json landmarks[].id
-    name: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False)
-    aliases: Mapped[Optional[list[Any]]] = mapped_column(JSON)
-    description: Mapped[Optional[dict[str, Any]]] = mapped_column(JSON)
-    model_path: Mapped[Optional[str]] = mapped_column(String(255))
-    color: Mapped[Optional[str]] = mapped_column(String(16))
-    shape: Mapped[Optional[str]] = mapped_column(String(32))
-    size_m: Mapped[Optional[float]] = mapped_column(Float)
-    rotation_deg: Mapped[Optional[float]] = mapped_column(Float)
-
-    node: Mapped[RouteNode] = relationship()
 
 
 class User(Base):

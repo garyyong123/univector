@@ -12,7 +12,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from db.models import Campus as CampusRow
-from services.campus_pack import campus_to_dict
+from services.campus_pack import campus_to_dict, is_facility_node
+from services.categories import category_group
 
 
 @dataclass
@@ -21,15 +22,15 @@ class Campus:
     campus_id: int
     status: str
     is_default: bool
-    branding: dict
+    branding: dict                    # branding.json incl. location / country / description / cover_image
     pack_dir: Path
     model: Optional[str]
     buildings: list[dict]
     nodes: dict[str, dict]            # node id -> node (pack format)
     edges: list[dict]
-    landmarks: list[dict]
+    university: str = ""
+    campus_name: str = ""
     buildings_by_id: dict[str, dict] = field(default_factory=dict)
-    landmarks_by_id: dict[str, dict] = field(default_factory=dict)
     # adjacency list: node id -> [(neighbour id, edge)]; edges are undirected
     adj: dict[str, list[tuple[str, dict]]] = field(default_factory=dict)
 
@@ -51,9 +52,9 @@ class Campus:
             buildings=data["buildings"],
             nodes=nodes,
             edges=data["edges"],
-            landmarks=data["landmarks"],
+            university=row.university.name if row.university else "",
+            campus_name=row.campus_name,
             buildings_by_id={b["id"]: b for b in data["buildings"]},
-            landmarks_by_id={lm["id"]: lm for lm in data["landmarks"]},
             adj=adj,
         )
 
@@ -65,15 +66,35 @@ class Campus:
     def walking_speed(self) -> float:
         return float(self.branding.get("walking_speed_mps") or 1.2)
 
+    @property
+    def facility_count(self) -> int:
+        """Number of facilities rows (room / facility nodes with a category)."""
+        return sum(1 for n in self.nodes.values() if is_facility_node(n))
+
+    @property
+    def start_point_ids(self) -> list[str]:
+        """Common starting points (main gate, bus stop, ...), in campus order."""
+        return [nid for nid, n in self.nodes.items() if n.get("is_start_point")]
+
+    @property
+    def highlight_ids(self) -> list[str]:
+        """Popular destinations from branding.highlights (validated to exist on import)."""
+        return [h for h in self.branding.get("highlights") or [] if h in self.nodes]
+
+    def category_groups(self) -> dict[str, str]:
+        """{category: group} for every building / node category used on this campus."""
+        cats = {b.get("category") for b in self.buildings} | {n.get("category") for n in self.nodes.values()}
+        return {c: category_group(c) for c in sorted(c for c in cats if c)}
+
     def to_json(self) -> dict[str, Any]:
-        """Full campus for the 3D scene (GET /api/campus)."""
+        """Full campus for the 3D scene (GET /api/campus). The scene contains only buildings."""
         return {
             "slug": self.slug,
             "model": self.model,
             "buildings": self.buildings,
             "nodes": list(self.nodes.values()),
             "edges": self.edges,
-            "landmarks": self.landmarks,
+            "category_groups": self.category_groups(),
             "branding": self.branding,
         }
 

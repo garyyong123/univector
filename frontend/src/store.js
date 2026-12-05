@@ -18,12 +18,18 @@ function initialCampus() {
   return slug && /^[a-z0-9][a-z0-9_-]{0,63}$/.test(slug) ? slug : null;
 }
 
+function initialMode() {
+  return new URLSearchParams(location.search).get('mode') === 'navigate' ? 'navigate' : 'explore';
+}
+
 const state = {
   campus: initialCampus(), // slug; null = let the backend pick its default campus
   campusData: null, // GET /api/campus response
   lang: initialLang(), // zh | en | ms
   user: null, // {user_id, username, role} or null for guests
-  flow: 'idle', // navigation flow state machine (idle -> locating -> ... later modules)
+  mode: initialMode(), // map.html: 'explore' (look around) | 'navigate' (start -> destination -> route)
+  start: null, // node id of the starting point -- always picked by the user (search / building / common start), never GPS
+  flow: 'idle', // navigation flow state machine (later modules)
   accessible: false, // accessible mode: lifts and ramps only
 };
 

@@ -60,19 +60,18 @@ async function request(path, { method = 'GET', json, form, query, campus = true 
 
 // ---- campus
 export const health = () => request('/health', { campus: false });
-export const listCampuses = (all = false) => request('/campuses', { campus: false, query: { all: all ? 1 : undefined } });
+// listCampuses({q}) searches by university, campus name and location; {all: true} = admins see drafts too.
+export const listCampuses = ({ q, all = false } = {}) =>
+  request('/campuses', { campus: false, query: { q: q || undefined, all: all ? 1 : undefined } });
 export const getCampus = () => request('/campus');
-export const getRefs = () => request('/refs');
+export const campusOverview = () => request('/campus/overview');
 
 // ---- navigation (AI endpoints; mocks for now)
-export const locateText = (text, lang) => request('/locate', { method: 'POST', json: { text, lang } });
-export function locateImage(file) {
-  const form = new FormData();
-  form.append('image', file);
-  return request('/locate', { method: 'POST', form });
-}
-export const destination = (text, lang, currentNode) =>
-  request('/destination', { method: 'POST', json: { text, lang, current_node: currentNode ?? undefined } });
+// role 'destination': where to go (node / category / clarify); role 'start': where the user is (node / clarify).
+// The starting point is always picked by the user -- there is no GPS.
+export const understand = (text, lang, role = 'destination', currentNode = null) =>
+  request('/understand', { method: 'POST', json: { text, lang, role, current_node: currentNode ?? undefined } });
+export const destination = (text, lang, currentNode) => understand(text, lang, 'destination', currentNode);
 export const route = (payload) => request('/route', { method: 'POST', json: payload });
 export function speech(blob, filename = 'speech.webm') {
   const form = new FormData();
@@ -106,5 +105,9 @@ export const getRecent = () => request('/me/recent');
 // ---- admin
 export const adminCampuses = () => request('/admin/campuses', { campus: false });
 
-// ---- dev tools
-export const devTestImages = () => request('/dev/test_images');
+// ---- dev tools (DEV_MODE or admin)
+export function uploadCover(file) {
+  const form = new FormData();
+  form.append('image', file);
+  return request('/dev/cover_upload', { method: 'POST', form });
+}

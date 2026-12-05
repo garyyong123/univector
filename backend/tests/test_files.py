@@ -11,9 +11,9 @@ def test_logo(client):
 
 @pytest.mark.parametrize("url", [
     "/api/campus/images/../branding.json",
-    "/api/campus/images/landmark_refs/../../branding.json",
-    "/api/campus/images/landmark_refs/..%2F..%2Fbranding.json",
-    "/api/campus/images/landmark_refs/%2e%2e/%2e%2e/campus.json",
+    "/api/campus/images/plots/../../branding.json",
+    "/api/campus/images/plots/..%2F..%2Fbranding.json",
+    "/api/campus/images/plots/%2e%2e/%2e%2e/campus.json",
     "/api/campus/images/..\\campus.json",
     "/api/campus/models/../campus.json",
     "/api/campus/models/..%2Fcampus.json",
@@ -33,7 +33,7 @@ def test_wrong_folder_or_type_rejected(client):
 
 
 def test_missing_file_404(client):
-    assert_error(client.get("/api/campus/images/landmark_refs/L01/none.png"), 404, "not_found")
+    assert_error(client.get("/api/campus/images/plots/none.png"), 404, "not_found")
     assert_error(client.get("/api/campus/models/A1.glb"), 404, "not_found")
 
 

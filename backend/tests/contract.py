@@ -17,21 +17,28 @@ def assert_multilingual(obj) -> None:
     assert all(isinstance(v, str) for v in obj.values())
 
 
-def assert_locate(body: dict, source: str) -> None:
-    assert set(body) == {"source", "candidates", "low_confidence"}
-    assert body["source"] == source
-    assert isinstance(body["low_confidence"], bool)
-    cands = body["candidates"]
-    assert isinstance(cands, list) and len(cands) <= 3
-    scores = [c["score"] for c in cands]
-    assert scores == sorted(scores, reverse=True)
-    for c in cands:
-        assert set(c) == {"node_id", "landmark_id", "name", "score", "ref_image"}
-        assert isinstance(c["node_id"], str)
-        assert c["landmark_id"] is None or isinstance(c["landmark_id"], str)
-        assert_multilingual(c["name"])
-        assert 0 <= c["score"] <= 1
-        assert c["ref_image"] is None or ("?campus=" in c["ref_image"])
+CAMPUS_SUMMARY_KEYS = {
+    "slug", "name", "short_name", "logo_url", "primary_color", "languages", "default",
+    "university", "location", "description", "cover_url", "building_count", "facility_count",
+}
+PLACE_KEYS = {"node_id", "name", "type", "category", "group", "building", "building_name", "floor", "floor_label"}
+GROUPS = {"academic", "administration", "library", "accommodation", "food_beverage", "facilities", "transport", "other"}
+
+
+def assert_campus_summary(item: dict) -> None:
+    assert set(item) == CAMPUS_SUMMARY_KEYS
+    assert_multilingual(item["name"])
+    assert item["description"] is None or isinstance(item["description"], dict)
+    assert item["cover_url"] is None or "?campus=" in item["cover_url"]
+    assert isinstance(item["building_count"], int) and isinstance(item["facility_count"], int)
+
+
+def assert_place(place: dict) -> None:
+    assert set(place) == PLACE_KEYS
+    assert isinstance(place["node_id"], str)
+    assert_multilingual(place["name"])
+    assert place["group"] is None or place["group"] in GROUPS
+    assert isinstance(place["floor"], int)
 
 
 def assert_destination(body: dict) -> None:
@@ -62,3 +69,9 @@ def assert_route(body: dict) -> None:
         assert isinstance(step["text"], str) and step["text"]
         assert set(step["text_all"]) == LANGS
     assert len(body["steps"]) == len(body["segments"])
+
+
+def assert_start(body: dict) -> None:
+    """role=start answers only node or clarify."""
+    assert body["type"] in {"node", "clarify"}
+    assert_destination(body)

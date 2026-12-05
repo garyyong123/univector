@@ -4,7 +4,8 @@ import { defineConfig } from 'vite';
 
 const root = dirname(fileURLToPath(import.meta.url));
 
-// Multi-page app: landing (index.html), navigation (map.html), admin console (admin.html).
+// Multi-page app: landing / school picker (index.html), campus overview (campus.html),
+// 3D map (map.html), admin console (admin.html). Flask serves the same pages from dist/ (backend/app.py).
 export default defineConfig({
   server: {
     port: 5173,
@@ -18,6 +19,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         index: resolve(root, 'index.html'),
+        campus: resolve(root, 'campus.html'),
         map: resolve(root, 'map.html'),
         admin: resolve(root, 'admin.html'),
       },

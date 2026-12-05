@@ -1134,5 +1134,604 @@
                   <div class="toggle-switch active" data-toggle="trees"></div>
                 </div>
                 <div class="flex items-center justify-between">
-
-<!-- TRUNCATED: the rest of this design (about 28 KB: remaining map-layer toggles, legend and scripts) was cut off when it was pasted into chat. Replace this file with the full design when available. -->
+                  <div class="flex items-center gap-2">
+                    <i class="fas fa-building text-slate-400 text-[11px] w-4">
+                    </i>
+                    <span class="text-xs text-slate-300">
+                      Important Facilities
+                    </span>
+                  </div>
+                  <div
+                    class="toggle-switch active"
+                    data-toggle="facilities"
+                  ></div>
+                </div>
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <i class="fas fa-route text-slate-400 text-[11px] w-4"> </i>
+                    <span class="text-xs text-slate-300">
+                      Navigation Route
+                    </span>
+                  </div>
+                  <div class="toggle-switch active" data-toggle="route"></div>
+                </div>
+              </div>
+            </div>
+            <!-- 相机视角 -->
+            <div class="pt-4 border-t border-slate-700/40">
+              <div
+                class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-2.5"
+              >
+                Camera Perspective
+              </div>
+              <div class="space-y-2">
+                <button
+                  class="camera-preset btn-hover w-full flex items-center justify-between px-3 py-2 rounded-lg bg-slate-800/60 border border-slate-700/50 text-xs text-slate-300 hover:border-cyan-500/40 hover:text-cyan-400 transition-all"
+                  data-preset="isometric"
+                >
+                  <span class="flex items-center gap-2">
+                    <i class="fas fa-cube text-[11px]"> </i>
+                    Isometric
+                  </span>
+                  <i class="fas fa-check text-cyan-400 text-[10px]"> </i>
+                </button>
+                <button
+                  class="camera-preset btn-hover w-full flex items-center justify-between px-3 py-2 rounded-lg bg-slate-800/60 border border-slate-700/50 text-xs text-slate-300 hover:border-cyan-500/40 hover:text-cyan-400 transition-all"
+                  data-preset="top"
+                >
+                  <span class="flex items-center gap-2">
+                    <i class="fas fa-map text-[11px]"> </i>
+                    Top Down
+                  </span>
+                </button>
+                <button
+                  class="camera-preset btn-hover w-full flex items-center justify-between px-3 py-2 rounded-lg bg-slate-800/60 border border-slate-700/50 text-xs text-slate-300 hover:border-cyan-500/40 hover:text-cyan-400 transition-all"
+                  data-preset="street"
+                >
+                  <span class="flex items-center gap-2">
+                    <i class="fas fa-person text-[11px]"> </i>
+                    Street View
+                  </span>
+                </button>
+              </div>
+            </div>
+            <!-- 日间/夜间模式 -->
+            <div class="pt-4 border-t border-slate-700/40">
+              <div
+                class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-2.5"
+              >
+                Display Mode
+              </div>
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <i
+                    id="mode-icon"
+                    class="fas fa-sun text-amber-400 text-[11px] w-4"
+                  >
+                  </i>
+                  <span id="mode-text" class="text-xs text-slate-300">
+                    Day Mode
+                  </span>
+                </div>
+                <div
+                  id="day-night-toggle"
+                  class="toggle-switch"
+                  data-toggle="daynight"
+                ></div>
+              </div>
+            </div>
+            <!-- 地图质量 -->
+            <div class="pt-4 border-t border-slate-700/40">
+              <div
+                class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-2.5"
+              >
+                Map Quality
+              </div>
+              <div class="space-y-1.5">
+                <label
+                  class="quality-option flex items-center gap-2.5 px-3 py-2 rounded-lg bg-slate-800/60 border border-slate-700/50 cursor-pointer hover:border-cyan-500/40 transition-all"
+                >
+                  <input
+                    type="radio"
+                    name="quality"
+                    value="low"
+                    class="accent-cyan-500"
+                  />
+                  <span class="text-xs text-slate-300"> Low </span>
+                </label>
+                <label
+                  class="quality-option flex items-center gap-2.5 px-3 py-2 rounded-lg bg-slate-800/60 border border-slate-700/50 cursor-pointer hover:border-cyan-500/40 transition-all"
+                >
+                  <input
+                    type="radio"
+                    name="quality"
+                    value="medium"
+                    class="accent-cyan-500"
+                  />
+                  <span class="text-xs text-slate-300"> Medium </span>
+                </label>
+                <label
+                  class="quality-option flex items-center gap-2.5 px-3 py-2 rounded-lg bg-slate-800/60 border border-cyan-500/40 cursor-pointer transition-all"
+                >
+                  <input
+                    type="radio"
+                    name="quality"
+                    value="high"
+                    checked
+                    class="accent-cyan-500"
+                  />
+                  <span class="text-xs text-slate-300"> High </span>
+                  <span
+                    class="ml-auto text-[9px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-medium"
+                  >
+                    Best
+                  </span>
+                </label>
+              </div>
+            </div>
+          </div>
+          <!-- 重置按钮 -->
+          <div class="p-4 border-t border-slate-700/40">
+            <button
+              id="reset-view-btn"
+              class="btn-hover w-full py-2.5 rounded-lg bg-slate-800/70 border border-slate-700/60 text-slate-300 text-xs font-semibold hover:border-red-500/40 hover:text-red-400 transition-all flex items-center justify-center gap-2"
+            >
+              <i class="fas fa-rotate-left text-[11px]"> </i>
+              <span> Reset Map View </span>
+            </button>
+          </div>
+        </aside>
+        <!-- [/MODULE] f6g_右侧控制面板 -- 包含图层开关、相机视角预设、日间/夜间模式、地图质量选择、重置视图按钮 -->
+      </div>
+      <!-- [/MODULE] c3d_主内容区域 -- 包含左侧导航、中央3D地图、右侧控制面板 -->
+    </div>
+    <!-- [/MODULE] a1b_主应用容器 -- 全屏三栏布局 -->
+    <!-- [JSMOD] g7h_地图交互控制 -->
+    <script id="map-interaction-script">
+      (function () {
+        // 场景状态
+        var sceneState = {
+          rotation: 0,
+          scale: 1,
+          translateX: 0,
+          translateY: 0,
+          tilt: 60,
+          isDragging: false,
+          startX: 0,
+          startY: 0,
+          mode: '3d'
+        };
+        var sceneWorld = document.getElementById('scene-world');
+        var sceneContainer = document.getElementById('scene-container');
+        var ground = document.getElementById('ground');
+        // 应用变换
+        function applyTransform() {
+          if (!sceneWorld) return;
+          var tilt = sceneState.mode === '2d' ? 0 : sceneState.tilt;
+          sceneWorld.style.transform = 'translate(' + sceneState.translateX + "px," + sceneState.translateY + "px)" + 'rotate(' + sceneState.rotation + "deg)" + 'scale(' + sceneState.scale + ')';
+          if (ground) {
+            ground.style.transform = 'translate(-50%, -50%) rotateX(' + tilt + 'deg)';
+          }
+        }
+        // 拖拽平移
+        sceneContainer.addEventListener('mousedown', function (e) {
+          if (e.target.closest('.map-marker') || e.target.closest('.map-ctrl-btn') || e.target.closest('.info-popup')) return;
+          sceneState.isDragging = true;
+          sceneState.startX = e.clientX - sceneState.translateX;
+          sceneState.startY = e.clientY - sceneState.translateY;
+          sceneContainer.style.cursor = 'grabbing';
+        });
+        window.addEventListener('mousemove', function (e) {
+          if (!sceneState.isDragging) return;
+          sceneState.translateX = e.clientX - sceneState.startX;
+          sceneState.translateY = e.clientY - sceneState.startY;
+          applyTransform();
+        });
+        window.addEventListener('mouseup', function () {
+          sceneState.isDragging = false;
+          sceneContainer.style.cursor = 'grab';
+        });
+        // 滚轮缩放
+        sceneContainer.addEventListener('wheel', function (e) {
+          e.preventDefault();
+          var delta = e.deltaY > 0 ? -0.08 : 0.08;
+          sceneState.scale = Math.max(0.4, Math.min(2.5, sceneState.scale + delta));
+          applyTransform();
+        }, {
+          passive: false
+        });
+        // 缩放按钮
+        document.getElementById('zoom-in-btn').addEventListener('click', function () {
+          sceneState.scale = Math.min(2.5, sceneState.scale + 0.15);
+          applyTransform();
+        });
+        document.getElementById('zoom-out-btn').addEventListener('click', function () {
+          sceneState.scale = Math.max(0.4, sceneState.scale - 0.15);
+          applyTransform();
+        });
+        // 旋转按钮
+        document.getElementById('rotate-left-btn').addEventListener('click', function () {
+          sceneState.rotation -= 15;
+          applyTransform();
+        });
+        document.getElementById('rotate-right-btn').addEventListener('click', function () {
+          sceneState.rotation += 15;
+          applyTransform();
+        });
+        // 重新居中
+        document.getElementById('recenter-btn').addEventListener('click', function () {
+          sceneState.rotation = 0;
+          sceneState.scale = 1;
+          sceneState.translateX = 0;
+          sceneState.translateY = 0;
+          sceneState.tilt = 60;
+          applyTransform();
+        });
+        // 3D/2D 切换
+        var mode3dBtn = document.getElementById('mode-3d-btn');
+        var mode2dBtn = document.getElementById('mode-2d-btn');
+        mode3dBtn.addEventListener('click', function () {
+          sceneState.mode = '3d';
+          sceneState.tilt = 60;
+          mode3dBtn.className = 'px-3 py-1.5 rounded-md text-xs font-semibold bg-cyan-500/20 text-cyan-400 transition-all';
+          mode2dBtn.className = 'px-3 py-1.5 rounded-md text-xs font-semibold text-slate-400 hover:text-white transition-all';
+          applyTransform();
+        });
+        mode2dBtn.addEventListener('click', function () {
+          sceneState.mode = '2d';
+          sceneState.tilt = 0;
+          mode2dBtn.className = 'px-3 py-1.5 rounded-md text-xs font-semibold bg-cyan-500/20 text-cyan-400 transition-all';
+          mode3dBtn.className = 'px-3 py-1.5 rounded-md text-xs font-semibold text-slate-400 hover:text-white transition-all';
+          applyTransform();
+        });
+        // 相机预设
+        var cameraPresets = document.querySelectorAll('.camera-preset');
+        cameraPresets.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            cameraPresets.forEach(function (b) {
+              b.classList.remove('border-cyan-500/40', 'text-cyan-400');
+              b.classList.add('border-slate-700/50', 'text-slate-300');
+              var check = b.querySelector('.fa-check');
+              if (check) check.remove();
+            });
+            btn.classList.remove('border-slate-700/50', 'text-slate-300');
+            btn.classList.add('border-cyan-500/40', 'text-cyan-400');
+            if (!btn.querySelector('.fa-check')) {
+              var icon = document.createElement('i');
+              icon.className = 'fas fa-check text-cyan-400 text-[10px]';
+              btn.appendChild(icon);
+            }
+            var preset = btn.getAttribute('data-preset');
+            if (preset === 'isometric') {
+              sceneState.tilt = 60;
+              sceneState.rotation = 0;
+              sceneState.scale = 1;
+            } else if (preset === 'top') {
+              sceneState.tilt = 0;
+              sceneState.rotation = 0;
+              sceneState.scale = 0.9;
+            } else if (preset === 'street') {
+              sceneState.tilt = 85;
+              sceneState.rotation = 0;
+              sceneState.scale = 1.4;
+            }
+            applyTransform();
+          });
+        });
+        // 重置视图
+        document.getElementById('reset-view-btn').addEventListener('click', function () {
+          sceneState.rotation = 0;
+          sceneState.scale = 1;
+          sceneState.translateX = 0;
+          sceneState.translateY = 0;
+          sceneState.tilt = 60;
+          sceneState.mode = '3d';
+          mode3dBtn.className = 'px-3 py-1.5 rounded-md text-xs font-semibold bg-cyan-500/20 text-cyan-400 transition-all';
+          mode2dBtn.className = 'px-3 py-1.5 rounded-md text-xs font-semibold text-slate-400 hover:text-white transition-all';
+          applyTransform();
+        });
+        // 初始化
+        applyTransform();
+        // 暴露给其他模块
+        window.__mapState = sceneState;
+        window.__applyMapTransform = applyTransform;
+      })();
+    </script>
+    <!-- [/JSMOD] g7h_地图交互控制 -- 处理3D场景的拖拽平移、滚轮缩放、旋转、3D/2D切换、相机预设、重置视图 -->
+    <!-- [JSMOD] h8i_图层开关控制 -->
+    <script id="layer-toggle-script">
+      (function () {
+        var toggles = document.querySelectorAll('.toggle-switch[data-toggle]');
+        toggles.forEach(function (toggle) {
+          toggle.addEventListener('click', function () {
+            toggle.classList.toggle('active');
+            var type = toggle.getAttribute('data-toggle');
+            var isActive = toggle.classList.contains('active');
+            if (type === 'labels') {
+              var labels = document.querySelectorAll('.building-label');
+              labels.forEach(function (l) {
+                l.style.opacity = isActive ? '1' : '0';
+              });
+            } else if (type === 'roads') {
+              var roads = document.querySelectorAll('#ground > div[style*="background: rgb(51, 65, 85)"], #ground > div[style*="background: rgba(51, 65, 85"]');
+              roads.forEach(function (r) {
+                r.style.opacity = isActive ? '1' : '0';
+              });
+            } else if (type === 'trees') {
+              var trees = document.querySelectorAll('#ground > div[style*="border-radius: 50%"]');
+              trees.forEach(function (t) {
+                t.style.opacity = isActive ? '1' : '0';
+              });
+            } else if (type === 'facilities') {
+              var markers = document.querySelectorAll('.map-marker');
+              markers.forEach(function (m) {
+                m.style.display = isActive ? 'block' : 'none';
+              });
+            } else if (type === 'route') {
+              var routeSvg = document.getElementById('route-svg');
+              if (routeSvg) routeSvg.style.opacity = isActive ? '1' : '0';
+            } else if (type === 'daynight') {
+              document.body.classList.toggle('night-mode', isActive);
+              var modeIcon = document.getElementById('mode-icon');
+              var modeText = document.getElementById('mode-text');
+              if (isActive) {
+                modeIcon.className = 'fas fa-moon text-indigo-400 text-[11px] w-4';
+                modeText.textContent = 'Night Mode';
+              } else {
+                modeIcon.className = 'fas fa-sun text-amber-400 text-[11px] w-4';
+                modeText.textContent = 'Day Mode';
+              }
+            }
+          });
+        });
+      })();
+    </script>
+    <!-- [/JSMOD] h8i_图层开关控制 -- 处理建筑标签、道路、树木、设施、导航路线、日间/夜间模式的开关 -->
+    <!-- [JSMOD] i9j_建筑信息弹窗 -->
+    <script id="building-popup-script">
+      (function () {
+        var buildingData = {
+          'library': {
+            title: 'Main Library',
+            subtitle: 'Academic Building',
+            desc: 'Central library with 24/7 study spaces, digital archives and collaborative work areas.',
+            icon: 'fa-book',
+            color: 'cyan'
+          },
+          'engineering': {
+            title: 'Engineering Building',
+            subtitle: 'Faculty of Engineering',
+            desc: 'Modern engineering labs, robotics center and innovation hub for students and researchers.',
+            icon: 'fa-building',
+            color: 'blue'
+          },
+          'student-center': {
+            title: 'Student Center',
+            subtitle: 'Campus Life',
+            desc: 'Student services, dining hall, clubs and event spaces for campus community.',
+            icon: 'fa-users',
+            color: 'emerald'
+          },
+          'science-hall': {
+            title: 'Science Hall',
+            subtitle: 'Research Facility',
+            desc: 'Advanced research laboratories for physics, chemistry and biology departments.',
+            icon: 'fa-flask',
+            color: 'purple'
+          },
+          'sports': {
+            title: 'Sports Complex',
+            subtitle: 'Athletics & Recreation',
+            desc: 'Indoor gymnasium, swimming pool, fitness center and outdoor sports fields.',
+            icon: 'fa-dumbbell',
+            color: 'amber'
+          }
+        };
+        var popup = document.getElementById('info-popup');
+        var popupTitle = document.getElementById('popup-title');
+        var popupSubtitle = document.getElementById('popup-subtitle');
+        var popupDesc = document.getElementById('popup-desc');
+        var popupIcon = document.getElementById('popup-icon');
+        var popupClose = document.getElementById('popup-close');
+        function showPopup(buildingId, x, y) {
+          var data = buildingData[buildingId];
+          if (!data) return;
+          popupTitle.textContent = data.title;
+          popupSubtitle.textContent = data.subtitle;
+          popupDesc.textContent = data.desc;
+          popupIcon.innerHTML = "<i class=\"fas" + data.icon + "text-" + data.color + '-400 text-xs"></i>';
+          popupIcon.className = 'w-7 h-7 rounded-lg bg-' + data.color + '-500/20 flex items-center justify-center';
+          popup.style.left = x + 'px';
+          popup.style.top = y + 'px';
+          popup.classList.remove('hidden');
+        }
+        function hidePopup() {
+          popup.classList.add('hidden');
+        }
+        // 点击标记
+        document.querySelectorAll('.map-marker').forEach(function (marker) {
+          marker.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var buildingId = marker.getAttribute('data-marker');
+            var rect = marker.getBoundingClientRect();
+            var containerRect = document.querySelector('main').getBoundingClientRect();
+            showPopup(buildingId, rect.left - containerRect.left + rect.width / 2, rect.top - containerRect.top - 10);
+          });
+        });
+        // 点击建筑
+        document.querySelectorAll('.building-3d').forEach(function (building) {
+          building.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var buildingId = building.getAttribute('data-building');
+            var rect = building.getBoundingClientRect();
+            var containerRect = document.querySelector('main').getBoundingClientRect();
+            showPopup(buildingId, rect.left - containerRect.left + rect.width / 2, rect.top - containerRect.top - 10);
+          });
+        });
+        popupClose.addEventListener('click', function (e) {
+          e.stopPropagation();
+          hidePopup();
+        });
+        document.addEventListener('click', function (e) {
+          if (!popup.contains(e.target) && !e.target.closest('.map-marker') && !e.target.closest('.building-3d')) {
+            hidePopup();
+          }
+        });
+      })();
+    </script>
+    <!-- [/JSMOD] i9j_建筑信息弹窗 -- 处理建筑标记点击显示信息弹窗、关闭弹窗 -->
+    <!-- [JSMOD] j1k_搜索与路线交互 -->
+    <script id="search-route-script">
+      (function () {
+        var searchInput = document.getElementById('search-input');
+        var searchDropdown = document.getElementById('search-dropdown');
+        var endInput = document.getElementById('end-input');
+        var startInput = document.getElementById('start-input');
+        var swapBtn = document.getElementById('swap-btn');
+        var directionsBtn = document.getElementById('directions-btn');
+        var clearRouteBtn = document.getElementById('clear-route-btn');
+        var routeCards = document.querySelectorAll('.route-card');
+        var stepItems = document.querySelectorAll('.step-item');
+        // 搜索下拉
+        searchInput.addEventListener('focus', function () {
+          searchDropdown.classList.remove('hidden');
+        });
+        searchInput.addEventListener('input', function () {
+          var val = searchInput.value.toLowerCase();
+          var items = searchDropdown.querySelectorAll('.search-item');
+          items.forEach(function (item) {
+            var name = item.getAttribute('data-name').toLowerCase();
+            item.style.display = name.indexOf(val) !== -1 ? 'flex' : 'none';
+          });
+        });
+        document.querySelectorAll('.search-item').forEach(function (item) {
+          item.addEventListener('click', function () {
+            var name = item.getAttribute('data-name');
+            searchInput.value = name;
+            endInput.value = name;
+            searchDropdown.classList.add('hidden');
+          });
+        });
+        document.addEventListener('click', function (e) {
+          if (!searchInput.contains(e.target) && !searchDropdown.contains(e.target)) {
+            searchDropdown.classList.add('hidden');
+          }
+        });
+        // 交换起终点
+        swapBtn.addEventListener('click', function () {
+          var temp = startInput.value;
+          startInput.value = endInput.value;
+          endInput.value = temp;
+        });
+        // 获取路线
+        directionsBtn.addEventListener('click', function () {
+          if (!endInput.value.trim()) {
+            endInput.focus();
+            endInput.style.borderColor = '#ef4444';
+            setTimeout(function () {
+              endInput.style.borderColor = '';
+            }, 1500);
+            return;
+          }
+          // 模拟路线加载
+          directionsBtn.innerHTML = '<i class="fas fa-spinner fa-spin text-xs"></i><span>Calculating...</span>';
+          setTimeout(function () {
+            directionsBtn.innerHTML = '<i class="fas fa-route text-xs"></i><span>Get Directions</span>';
+            // 高亮第一步
+            stepItems.forEach(function (s, i) {
+              s.classList.remove('step-active');
+              if (i === 0) s.classList.add('step-active');
+            });
+          }, 800);
+        });
+        // 路线卡片选择
+        routeCards.forEach(function (card) {
+          card.addEventListener('click', function () {
+            routeCards.forEach(function (c) {
+              c.classList.remove('selected');
+            });
+            card.classList.add('selected');
+          });
+        });
+        // 步骤点击高亮
+        stepItems.forEach(function (step) {
+          step.addEventListener('click', function () {
+            stepItems.forEach(function (s) {
+              s.classList.remove('step-active');
+            });
+            step.classList.add('step-active');
+          });
+        });
+        // 清除路线
+        clearRouteBtn.addEventListener('click', function () {
+          var routeSvg = document.getElementById('route-svg');
+          if (routeSvg) routeSvg.style.opacity = '0';
+          endInput.value = '';
+          stepItems.forEach(function (s, i) {
+            s.classList.remove('step-active');
+            if (i === 0) s.classList.add('step-active');
+          });
+        });
+      })();
+    </script>
+    <!-- [/JSMOD] j1k_搜索与路线交互 -- 处理搜索下拉、搜索过滤、选择搜索结果、交换起终点、获取路线、路线卡片选择、步骤高亮、清除路线 -->
+    <!-- [JSMOD] k2l_页面初始化 -->
+    <script id="init-script">
+      (function () {
+        window.addEventListener('load', function () {
+          // 隐藏加载遮罩
+          var loadingOverlay = document.getElementById('loading-overlay');
+          if (loadingOverlay) {
+            setTimeout(function () {
+              loadingOverlay.style.transition = 'opacity 0.5s ease';
+              loadingOverlay.style.opacity = '0';
+              setTimeout(function () {
+                loadingOverlay.classList.add('hidden');
+              }, 500);
+            }, 600);
+          }
+          // 初始化地图变换
+          if (window.__applyMapTransform) {
+            window.__applyMapTransform();
+          }
+          // 键盘快捷键 ⌘K / Ctrl+K 聚焦搜索
+          document.addEventListener('keydown', function (e) {
+            if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+              e.preventDefault();
+              var searchInput = document.getElementById('search-input');
+              if (searchInput) searchInput.focus();
+            }
+          });
+          // 校园选择器变化
+          var campusSelector = document.getElementById('campus-selector');
+          if (campusSelector) {
+            campusSelector.addEventListener('change', function () {
+              var campusName = campusSelector.value;
+              var campusLabel = document.querySelector('header .text-\\[10px\\].text-slate-400');
+              if (campusLabel) {
+                campusLabel.textContent = campusName + "\xB7 3D Navigation";
+              }
+            });
+          }
+          // 地图质量选项
+          var qualityOptions = document.querySelectorAll('.quality-option');
+          qualityOptions.forEach(function (option) {
+            option.addEventListener('click', function () {
+              qualityOptions.forEach(function (o) {
+                o.classList.remove('border-cyan-500/40');
+                o.classList.add('border-slate-700/50');
+                var badge = o.querySelector('.bg-cyan-500\\/20');
+                if (badge) badge.remove();
+              });
+              option.classList.remove('border-slate-700/50');
+              option.classList.add('border-cyan-500/40');
+              var radio = option.querySelector('input[type="radio"]');
+              if (radio) radio.checked = true;
+            });
+          });
+        });
+      })();
+    </script>
+    <!-- [/JSMOD] k2l_页面初始化 -- 处理加载遮罩隐藏、地图初始化、键盘快捷键、校园选择器、地图质量选项 -->
+  </body>
+</html>

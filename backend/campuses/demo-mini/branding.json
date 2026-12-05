@@ -8,5 +8,8 @@
   "default_language": "en",
   "walking_speed_mps": 1.2,
   "location": "Fictional test campus",
+  "country": "Malaysia",
+  "description": {"zh": "一个只有两栋楼的虚构测试校园。", "en": "A tiny fictional campus with two buildings, used by the tests.", "ms": "Kampus rekaan kecil dengan dua bangunan, digunakan oleh ujian."},
+  "highlights": ["A1_1_101", "D6_0_canteen", "A1_0_G01"],
   "university": {"name": "UniVector Demo University", "country": "Malaysia", "description": "Test fixture for the UniVector template"}
 }

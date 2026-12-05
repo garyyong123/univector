@@ -1,13 +1,15 @@
 # UniVector
 
-AI campus navigation for the browser: outdoor and multi-floor indoor routes in 3D, located by photo,
-text or voice, in Chinese, English and Malay, with an accessible (lifts and ramps only) mode.
+AI campus navigation for the browser: pick a school, look around its 3D campus and get outdoor and
+multi-floor indoor routes, in Chinese, English and Malay, with an accessible (lifts and ramps only) mode.
+You choose your own starting point (search, click a building, a common starting point, or say / type
+"I'm at the library entrance") — UniVector never pretends to have GPS.
 UniVector is a **template**: a school is a *campus pack* (`backend/campuses/<slug>/`), so any campus works
 without code changes. The bundled `demo-mini` pack is a tiny fictional campus used by the tests.
 
 > Status: project skeleton. Database, users, campus pack import/export and every endpoint exist;
-> the AI endpoints (`/api/locate`, `/api/destination`, `/api/route`, `/api/speech`) are mocks with the final
-> response format. Routing, 3D, UI, LLM, photo localisation, voice and the admin console come next.
+> the AI endpoints (`/api/understand`, `/api/route`, `/api/speech`) are mocks with the final
+> response format. Routing, 3D, the full UI, LLM, voice and the admin console come next.
 > Developer guide and the full API contract: [CLAUDE.md](CLAUDE.md).
 
 ## Requirements
@@ -43,6 +45,7 @@ python backend/tools/init_db.py
 python backend/tools/import_campus.py demo-mini --publish --default
 python backend/tools/create_admin.py
 ```
+(`init_db.py` also upgrades tables of an older database in place; re-import your packs afterwards.)
 macOS:
 ```bash
 pip3 install -r backend/requirements.txt
@@ -70,8 +73,9 @@ cd frontend
 npm run dev
 ```
 (On macOS use `python3 backend/app.py`.) Then open:
-- http://localhost:5173/ — landing page
-- http://localhost:5173/map.html — navigation page (`?campus=<slug>` picks a campus)
+- http://localhost:5173/ — landing page: search and pick a school
+- http://localhost:5173/campus.html?campus=demo-mini — campus overview
+- http://localhost:5173/map.html?campus=demo-mini — 3D map (explore mode / navigation mode)
 - http://localhost:5173/admin.html — admin console
 
 Guests can use all navigation features; logging in adds favourites, recent places and saved settings.
@@ -91,10 +95,11 @@ TEST_DATABASE_URL="mysql+pymysql://root:@localhost:3306/univector_test?charset=u
 ```
 (Create it once in phpMyAdmin or with `CREATE DATABASE univector_test CHARACTER SET utf8mb4;`.)
 
-Production build of the frontend: `cd frontend; npm run build` (output in `frontend/dist/`).
+Production build of the frontend: `cd frontend; npm run build` (output in `frontend/dist/`). Flask then serves
+the pages too (http://127.0.0.1:5000/, `/campus.html`, `/map.html`, `/admin.html`), no Vite needed.
 
 ## Adding a school
-1. Create `backend/campuses/<slug>/` with `campus.json` and `branding.json` (format in [CLAUDE.md](CLAUDE.md#campus-pack-format-import--export)), plus optional `logo.png` and `models/*.glb`.
+1. Create `backend/campuses/<slug>/` with `campus.json` and `branding.json` (format in [CLAUDE.md](CLAUDE.md#campus-pack-format-import--export)), plus optional `logo.png`, `cover.png` and `models/*.glb`.
 2. `python backend/tools/import_campus.py <slug> --publish` (add `--default` to make it the default campus).
 3. Restart `python backend/app.py`. Export back to a pack any time with `python backend/tools/export_campus.py <slug>`.
 

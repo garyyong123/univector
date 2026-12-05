@@ -1,5 +1,6 @@
-"""Campus data and campus files: /api/health, /api/campuses, /api/campus, file endpoints, /api/refs."""
+"""Campus data and campus files: /api/health, /api/campuses, /api/campus, /api/campus/overview, file endpoints."""
 from pathlib import Path
+from typing import Optional
 
 from flask import Blueprint, jsonify, request, send_from_directory
 from sqlalchemy import select
@@ -9,11 +10,13 @@ from db.models import Campus as CampusRow
 from db.session import db_session
 from services import campus_store
 from services.auth import current_user
+from services.categories import category_group
+from services.matching import normalize
 
 bp = Blueprint("campus", __name__)
 
 # Sub-folders of a pack that /api/campus/images/<path> may serve.
-IMAGE_DIRS = ("landmark_refs", "test", "test_signs", "plots")
+IMAGE_DIRS = ("plots",)
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
 MODEL_EXTS = {".glb", ".gltf"}
 
@@ -35,25 +38,62 @@ def send_pack_file(pack_dir: Path, rel: Path):
     return send_from_directory(pack_dir, rel.as_posix(), max_age=3600)
 
 
-def campus_summary(campus, is_admin_listing: bool = False, row: CampusRow = None) -> dict:
-    b = campus.branding if campus is not None else row.branding
-    slug = campus.slug if campus is not None else row.slug
-    logo_url = None
-    pack_dir = campus_store.get_store().campuses_dir / slug
-    if b.get("logo") and (pack_dir / b["logo"]).is_file():
-        logo_url = f"/api/campus/logo?campus={slug}"
+def _pack_file_url(campus, key: str, kind: str) -> Optional[str]:
+    """URL of branding[key] (logo / cover_image) when that file exists in the pack, else None."""
+    name = campus.branding.get(key)
+    if name and (campus.pack_dir / name).is_file():
+        return campus_file_url(campus, kind)
+    return None
+
+
+def campus_summary(campus, with_status: bool = False) -> dict:
+    """One entry of GET /api/campuses (also used by the landing page's campus cards)."""
+    b = campus.branding
     item = {
-        "slug": slug,
+        "slug": campus.slug,
         "name": b.get("name"),
         "short_name": b.get("short_name"),
-        "logo_url": logo_url,
+        "logo_url": _pack_file_url(campus, "logo", "logo"),
         "primary_color": b.get("primary_color"),
         "languages": b.get("languages"),
-        "default": row.is_default if row is not None else slug == campus_store.default_slug(),
+        "default": campus.is_default,
+        "university": campus.university,
+        "location": b.get("location"),
+        "description": b.get("description"),
+        "cover_url": _pack_file_url(campus, "cover_image", "cover"),
+        "building_count": len(campus.buildings),
+        "facility_count": campus.facility_count,
     }
-    if is_admin_listing:
-        item["status"] = row.status if row is not None else campus.status
+    if with_status:
+        item["status"] = campus.status
     return item
+
+
+def matches_query(campus, query: str) -> bool:
+    """?q= search: university, campus name (any language), short name, location, country."""
+    b = campus.branding
+    names = b.get("name") or {}
+    fields = [campus.university, campus.campus_name, b.get("short_name"), b.get("location"), b.get("country"),
+              *(v for v in names.values() if isinstance(v, str))]
+    q = normalize(query)
+    return any(q in normalize(f) for f in fields if f)
+
+
+def place_summary(campus, node_id: str) -> dict:
+    """Short description of a place for lists (highlights, starting points, search results)."""
+    n = campus.nodes[node_id]
+    building = campus.buildings_by_id.get(n.get("building")) if n.get("building") else None
+    return {
+        "node_id": node_id,
+        "name": n.get("name"),
+        "type": n["type"],
+        "category": n.get("category"),
+        "group": category_group(n.get("category") or (building or {}).get("category")),
+        "building": n.get("building"),
+        "building_name": building["name"] if building else None,
+        "floor": n["floor"],
+        "floor_label": str(building["floor_labels"].get(str(n["floor"]), n["floor"])) if building else None,
+    }
 
 
 @bp.get("/health")
@@ -64,18 +104,49 @@ def health():
 @bp.get("/campuses")
 def list_campuses():
     user = current_user()
+    query = (request.args.get("q") or "").strip()[:200]
     if request.args.get("all") == "1" and user is not None and user.role == "admin":
-        rows = db_session().scalars(select(CampusRow).order_by(CampusRow.slug)).all()
-        return jsonify([campus_summary(None, True, row) for row in rows])
-    return jsonify([campus_summary(c) for c in campus_store.list_campuses()])
+        store = campus_store.get_store()
+        slugs = db_session().scalars(select(CampusRow.slug).order_by(CampusRow.slug)).all()
+        campuses = [store.get_campus(s) or store.load_unpublished(s) for s in slugs]
+        with_status = True
+    else:
+        campuses = campus_store.list_campuses()
+        with_status = False
+    if query:
+        campuses = [c for c in campuses if c is not None and matches_query(c, query)]
+    return jsonify([campus_summary(c, with_status) for c in campuses if c is not None])
 
 
 @bp.get("/campus")
 def get_campus():
     campus = get_request_campus()
     data = campus.to_json()
-    data["logo_url"] = campus_summary(campus)["logo_url"]
+    data["logo_url"] = _pack_file_url(campus, "logo", "logo")
     return jsonify(data)
+
+
+@bp.get("/campus/overview")
+def campus_overview():
+    """Everything the campus overview page (campus.html) shows before entering the 3D map."""
+    campus = get_request_campus()
+    b = campus.branding
+    return jsonify({
+        "slug": campus.slug,
+        "university": campus.university,
+        "campus_name": campus.campus_name,
+        "location": b.get("location"),
+        "country": b.get("country"),
+        "description": b.get("description"),
+        "cover_url": _pack_file_url(campus, "cover_image", "cover"),
+        "stats": {
+            "buildings": len(campus.buildings),
+            "facilities": campus.facility_count,
+            "indoor_buildings": sum(1 for x in campus.buildings if x.get("has_indoor")),
+        },
+        "highlights": [place_summary(campus, nid) for nid in campus.highlight_ids],
+        "start_points": [place_summary(campus, nid) for nid in campus.start_point_ids],
+    })
 
 
 @bp.get("/campus/logo")
@@ -85,6 +156,15 @@ def campus_logo():
     if not logo:
         raise ApiError("not_found", "This campus has no logo.", 404)
     return send_pack_file(campus.pack_dir, safe_relative_path(logo))
+
+
+@bp.get("/campus/cover")
+def campus_cover():
+    campus = get_request_campus()
+    cover = campus.branding.get("cover_image")
+    if not cover:
+        raise ApiError("not_found", "This campus has no cover image.", 404)
+    return send_pack_file(campus.pack_dir, safe_relative_path(cover))
 
 
 @bp.get("/campus/images/<path:file_path>")
@@ -103,23 +183,3 @@ def campus_model(filename: str):
     if len(rel.parts) != 1 or rel.suffix.lower() not in MODEL_EXTS:
         raise ApiError("bad_path", "Only .glb / .gltf model files can be served here.", 400)
     return send_pack_file(campus.pack_dir, Path("models") / rel)
-
-
-def list_images(folder: Path) -> list[str]:
-    if not folder.is_dir():
-        return []
-    return sorted(p.name for p in folder.iterdir() if p.is_file() and p.suffix.lower() in IMAGE_EXTS)
-
-
-@bp.get("/refs")
-def refs():
-    campus = get_request_campus()
-    result = []
-    for lm in campus.landmarks:
-        names = list_images(campus.pack_dir / "landmark_refs" / lm["id"])
-        result.append({
-            "landmark_id": lm["id"],
-            "node_id": lm["node_id"],
-            "images": [campus_file_url(campus, "image", f"landmark_refs/{lm['id']}/{n}") for n in names],
-        })
-    return jsonify({"campus": campus.slug, "landmarks": result})

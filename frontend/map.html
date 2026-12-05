@@ -21,6 +21,8 @@
           <nav class="hidden md:flex items-center gap-1.5 text-xs text-slate-400" aria-label="Breadcrumb">
             <a id="crumb-home" href="index.html" class="hover:text-brand transition-colors" data-i18n="nav.home"></a>
             <i class="fa-solid fa-chevron-right text-[8px] text-slate-600" aria-hidden="true"></i>
+            <a id="crumb-overview" href="campus.html" class="hover:text-brand transition-colors" data-i18n="nav.overview"></a>
+            <i class="fa-solid fa-chevron-right text-[8px] text-slate-600" aria-hidden="true"></i>
             <span data-i18n="nav.campus_map"></span>
             <i class="fa-solid fa-chevron-right text-[8px] text-slate-600" aria-hidden="true"></i>
             <span class="text-brand font-medium" data-i18n="nav.navigation"></span>
@@ -36,7 +38,7 @@
       </header>
 
       <div class="flex-1 flex overflow-hidden relative">
-        <!-- Left panel: campus, where am I, destination, steps -->
+        <!-- Left panel: campus, mode switch; explore = categories, navigate = start point, destination, steps -->
         <aside class="w-80 flex-shrink-0 glass-panel border-r border-slate-700/40 hidden lg:flex flex-col z-40 relative">
           <div class="p-4 border-b border-slate-700/40">
             <label for="campus-select" class="section-label mb-1.5 block" data-i18n="map.campus"></label>
@@ -44,9 +46,26 @@
               <select id="campus-select" class="w-full appearance-none bg-slate-800/70 border border-slate-700/60 rounded-lg px-3 py-2.5 text-sm text-white cursor-pointer hover:border-brand/40 focus:outline-none focus:border-brand"></select>
               <i class="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs pointer-events-none" aria-hidden="true"></i>
             </div>
+            <!-- Explore mode / navigation mode -->
+            <div class="mt-3 grid grid-cols-2 gap-1 p-1 rounded-lg bg-slate-800/60 border border-slate-700/50" role="group">
+              <button type="button" data-mode="explore" class="mode-btn py-1.5 rounded-md text-xs font-semibold flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-compass text-[11px]" aria-hidden="true"></i><span data-i18n="map.explore"></span>
+              </button>
+              <button type="button" data-mode="navigate" class="mode-btn py-1.5 rounded-md text-xs font-semibold flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-route text-[11px]" aria-hidden="true"></i><span data-i18n="map.navigate"></span>
+              </button>
+            </div>
           </div>
 
-          <div class="p-4 border-b border-slate-700/40 space-y-3">
+          <!-- Explore mode: category buttons (one per category group) and the places in the chosen group -->
+          <div id="explore-panel" class="flex-1 overflow-y-auto custom-scroll p-4">
+            <div class="section-label mb-2.5" data-i18n="map.categories"></div>
+            <div id="category-chips" class="grid grid-cols-2 gap-2"></div>
+            <ul id="category-places" class="mt-4 space-y-1.5"></ul>
+          </div>
+
+          <!-- Navigation mode -->
+          <div id="navigate-panel" class="p-4 border-b border-slate-700/40 space-y-3">
             <div>
               <div class="flex items-center gap-2.5 mb-1.5">
                 <span class="w-3 h-3 rounded-full bg-accent ring-4 ring-accent/20 flex-shrink-0"></span>
@@ -54,7 +73,11 @@
               </div>
               <input id="where-input" type="text" disabled data-i18n-placeholder="map.where_ph"
                 class="nav-input w-full bg-slate-800/70 border border-slate-700/60 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500" />
-              <p class="text-[10px] text-slate-500 mt-1" data-i18n="map.where_hint"></p>
+              <p class="text-[10px] text-slate-500 mt-1 flex items-center gap-1.5">
+                <i class="fa-solid fa-hand-pointer" aria-hidden="true"></i><span data-i18n="map.where_hint"></span>
+              </p>
+              <div class="section-label mt-2.5 mb-1.5" data-i18n="map.start_points"></div>
+              <div id="start-chips" class="flex flex-wrap gap-1.5"></div>
             </div>
             <div>
               <div class="flex items-center gap-2.5 mb-1.5">
@@ -71,7 +94,7 @@
             </button>
           </div>
 
-          <div class="flex-1 overflow-y-auto custom-scroll p-4">
+          <div id="steps-panel" class="flex-1 overflow-y-auto custom-scroll p-4">
             <div class="flex items-center justify-between mb-2.5">
               <span class="section-label" data-i18n="map.steps"></span>
               <span class="text-[10px] text-slate-600" data-i18n="common.later"></span>
@@ -87,10 +110,35 @@
 
           <div id="placeholder" class="absolute inset-0 flex items-center justify-center p-6"></div>
 
-          <div class="absolute top-4 right-4 flex flex-col gap-2 z-30" aria-hidden="true">
-            <button class="map-ctrl-btn" disabled><i class="fa-solid fa-crosshairs text-sm"></i></button>
-            <button class="map-ctrl-btn" disabled><i class="fa-solid fa-plus text-sm"></i></button>
-            <button class="map-ctrl-btn" disabled><i class="fa-solid fa-minus text-sm"></i></button>
+          <!-- Map overlays: static shells, wired up by the 3D scene module (src/scene/) -->
+          <div class="absolute top-4 left-4 z-30">
+            <div class="glass-panel rounded-lg p-1 flex gap-1" role="group" data-i18n-title="map.view_mode">
+              <button id="view-3d-btn" type="button" disabled aria-pressed="true"
+                class="px-3 py-1.5 rounded-md text-xs font-semibold bg-brand/20 text-brand disabled:cursor-not-allowed">3D</button>
+              <button id="view-2d-btn" type="button" disabled aria-pressed="false"
+                class="px-3 py-1.5 rounded-md text-xs font-semibold text-slate-400 disabled:opacity-60 disabled:cursor-not-allowed">2D</button>
+            </div>
+          </div>
+
+          <div class="absolute top-4 right-4 flex flex-col gap-2 z-30">
+            <button id="recenter-btn" type="button" class="map-ctrl-btn" disabled data-i18n-title="map.recenter"><i class="fa-solid fa-crosshairs text-sm" aria-hidden="true"></i></button>
+            <button id="zoom-in-btn" type="button" class="map-ctrl-btn" disabled data-i18n-title="map.zoom_in"><i class="fa-solid fa-plus text-sm" aria-hidden="true"></i></button>
+            <button id="zoom-out-btn" type="button" class="map-ctrl-btn" disabled data-i18n-title="map.zoom_out"><i class="fa-solid fa-minus text-sm" aria-hidden="true"></i></button>
+            <button id="rotate-left-btn" type="button" class="map-ctrl-btn" disabled data-i18n-title="map.rotate_left"><i class="fa-solid fa-rotate-left text-sm" aria-hidden="true"></i></button>
+            <button id="rotate-right-btn" type="button" class="map-ctrl-btn" disabled data-i18n-title="map.rotate_right"><i class="fa-solid fa-rotate-right text-sm" aria-hidden="true"></i></button>
+          </div>
+
+          <div class="absolute bottom-4 right-4 z-30 hidden md:block">
+            <div class="glass-panel rounded-xl p-2 shadow-2xl">
+              <div class="flex items-center justify-between gap-3 mb-1.5 px-1">
+                <span class="text-[9px] font-semibold text-slate-500 uppercase tracking-wider" data-i18n="map.minimap"></span>
+                <span class="text-[9px] text-slate-600" data-i18n="common.later"></span>
+              </div>
+              <div id="minimap" class="w-40 h-28 rounded-lg bg-navy-800 relative overflow-hidden">
+                <div class="absolute inset-0 ground-grid opacity-50"></div>
+                <div class="absolute inset-0 border border-brand/20 rounded-lg pointer-events-none"></div>
+              </div>
+            </div>
           </div>
 
           <div id="loading" class="absolute inset-0 bg-navy-900/80 backdrop-blur-sm flex items-center justify-center z-50">
@@ -132,8 +180,78 @@
                   <span class="text-xs text-slate-400 flex items-center gap-2"><i class="fa-solid fa-road w-4" aria-hidden="true"></i><span data-i18n="map.paths"></span></span>
                   <button type="button" role="switch" aria-checked="true" class="toggle-switch" disabled></button>
                 </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-xs text-slate-400 flex items-center gap-2"><i class="fa-solid fa-building w-4" aria-hidden="true"></i><span data-i18n="map.facilities_layer"></span></span>
+                  <button type="button" role="switch" aria-checked="true" class="toggle-switch" disabled></button>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-xs text-slate-400 flex items-center gap-2"><i class="fa-solid fa-route w-4" aria-hidden="true"></i><span data-i18n="map.route_layer"></span></span>
+                  <button type="button" role="switch" aria-checked="true" class="toggle-switch" disabled></button>
+                </div>
               </div>
             </div>
+
+            <!-- Camera presets (static shell; src/scene/ wires them up) -->
+            <div class="pt-4 border-t border-slate-700/40">
+              <div class="flex items-center justify-between mb-2.5">
+                <span class="section-label" data-i18n="map.camera"></span>
+                <span class="text-[10px] text-slate-600" data-i18n="common.later"></span>
+              </div>
+              <div class="space-y-2">
+                <button type="button" disabled aria-pressed="true" class="camera-preset w-full flex items-center justify-between px-3 py-2 rounded-lg bg-slate-800/60 border border-brand/40 text-xs text-brand disabled:cursor-not-allowed">
+                  <span class="flex items-center gap-2"><i class="fa-solid fa-cube text-[11px]" aria-hidden="true"></i><span data-i18n="map.cam_iso"></span></span>
+                  <i class="fa-solid fa-check text-[10px]" aria-hidden="true"></i>
+                </button>
+                <button type="button" disabled aria-pressed="false" class="camera-preset w-full flex items-center justify-between px-3 py-2 rounded-lg bg-slate-800/60 border border-slate-700/50 text-xs text-slate-400 disabled:cursor-not-allowed">
+                  <span class="flex items-center gap-2"><i class="fa-solid fa-map text-[11px]" aria-hidden="true"></i><span data-i18n="map.cam_top"></span></span>
+                </button>
+                <button type="button" disabled aria-pressed="false" class="camera-preset w-full flex items-center justify-between px-3 py-2 rounded-lg bg-slate-800/60 border border-slate-700/50 text-xs text-slate-400 disabled:cursor-not-allowed">
+                  <span class="flex items-center gap-2"><i class="fa-solid fa-person text-[11px]" aria-hidden="true"></i><span data-i18n="map.cam_street"></span></span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Day / night display mode (static shell) -->
+            <div class="pt-4 border-t border-slate-700/40">
+              <div class="flex items-center justify-between mb-2.5">
+                <span class="section-label" data-i18n="map.display"></span>
+                <span class="text-[10px] text-slate-600" data-i18n="common.later"></span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs text-slate-400 flex items-center gap-2"><i class="fa-solid fa-sun text-amber-400 w-4" aria-hidden="true"></i><span id="day-mode-label" data-i18n="map.day_mode"></span></span>
+                <button type="button" role="switch" aria-checked="false" aria-labelledby="day-mode-label" class="toggle-switch" disabled></button>
+              </div>
+            </div>
+
+            <!-- Render quality (static shell) -->
+            <div class="pt-4 border-t border-slate-700/40" role="radiogroup" aria-labelledby="quality-label">
+              <div class="flex items-center justify-between mb-2.5">
+                <span id="quality-label" class="section-label" data-i18n="map.quality"></span>
+                <span class="text-[10px] text-slate-600" data-i18n="common.later"></span>
+              </div>
+              <div class="space-y-1.5 opacity-60">
+                <label class="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-slate-800/60 border border-slate-700/50 cursor-not-allowed">
+                  <input type="radio" name="quality" value="low" disabled class="brand-accent" />
+                  <span class="text-xs text-slate-300" data-i18n="map.q_low"></span>
+                </label>
+                <label class="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-slate-800/60 border border-slate-700/50 cursor-not-allowed">
+                  <input type="radio" name="quality" value="medium" disabled class="brand-accent" />
+                  <span class="text-xs text-slate-300" data-i18n="map.q_medium"></span>
+                </label>
+                <label class="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-slate-800/60 border border-brand/40 cursor-not-allowed">
+                  <input type="radio" name="quality" value="high" checked disabled class="brand-accent" />
+                  <span class="text-xs text-slate-300" data-i18n="map.q_high"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-4 border-t border-slate-700/40">
+            <button id="reset-view-btn" type="button" disabled
+              class="btn-hover w-full py-2.5 rounded-lg bg-slate-800/70 border border-slate-700/60 text-slate-300 text-xs font-semibold flex items-center justify-center gap-2">
+              <i class="fa-solid fa-rotate-left text-[11px]" aria-hidden="true"></i>
+              <span data-i18n="map.reset_view"></span>
+            </button>
           </div>
         </aside>
       </div>

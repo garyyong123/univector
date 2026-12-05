@@ -1,11 +1,11 @@
 """Admin console API (/api/admin/*). Every route here is @admin_required.
 
-Prompt 9 adds: create universities / campuses, import packs, publish / unpublish, set default, rebuild CLIP index.
+Prompt 9 adds: create universities / campuses, import packs, publish / unpublish, set default.
 """
 from flask import Blueprint, jsonify
 from sqlalchemy import func, select
 
-from db.models import Building, Campus, Landmark, RouteNode, University
+from db.models import Building, Campus, Facility, RouteNode, University
 from db.session import db_session
 from services.auth import admin_required
 
@@ -35,7 +35,7 @@ def admin_campuses():
             "counts": {
                 "buildings": _count(db, Building, c.campus_id),
                 "nodes": _count(db, RouteNode, c.campus_id),
-                "landmarks": _count(db, Landmark, c.campus_id),
+                "facilities": _count(db, Facility, c.campus_id),
             },
         }
         for c, uni_name in rows

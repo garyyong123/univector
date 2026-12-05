@@ -1,10 +1,14 @@
-// Navigation page (map.html): top bar + three-column shell.
-// Working now: campus switcher, language switcher, login/logout, data summary in the centre.
-// Later modules: 3D scene (src/scene/), flow UI (src/ui/), voice (src/voice/).
+// 3D map page (map.html?campus=<slug>[&mode=navigate][&from=<node>][&to=<node>]): top bar + three-column shell.
+// Working now: campus switcher, language switcher, login/logout, explore / navigate mode switch,
+// category buttons (category groups), common starting points, data summary in the centre.
+// The starting point is always picked by the user (search, a building, a common starting point, or a
+// sentence through /api/understand role=start) -- there is no GPS and the UI never pretends there is.
+// Later modules: 3D scene (src/scene/, buildings only), flow UI (src/ui/), voice (src/voice/).
 import '@fortawesome/fontawesome-free/css/all.min.css';
 import './style.css';
 
 import * as api from './api.js';
+import { GROUPS, groupIcon, groupLabel, placesByGroup } from './categories.js';
 import { applyI18n, pickText, t } from './i18n.js';
 import { getState, setState, subscribe } from './store.js';
 import { applyTheme, campusName, logoNode } from './ui/branding.js';
@@ -13,7 +17,11 @@ import { ensureCampusLanguage, languageSelect, loadUserPreferences, renderUserAr
 
 let campuses = []; // GET /api/campuses
 let loadError = null;
-const initialQuery = new URLSearchParams(location.search).get('q') || '';
+let selectedGroup = null; // explore mode: the category group whose places are listed
+const params = new URLSearchParams(location.search);
+const initialStart = params.get('from');
+const initialDestination = params.get('to');
+const initialQuery = params.get('q') || '';
 
 function currentSummary() {
   return campuses.find((c) => c.slug === getState().campus) || null;
@@ -30,9 +38,60 @@ function renderBrand() {
   clear($('#brand-logo')).append(logoNode(data?.logo_url ?? summary?.logo_url, name));
   $('#brand-name').textContent = name;
   $('#brand-sub').textContent = t('nav.subtitle', { short });
-  const home = getState().campus ? `index.html?campus=${encodeURIComponent(getState().campus)}` : 'index.html';
-  $('#brand').href = home;
-  $('#crumb-home').href = home;
+  const overview = getState().campus ? `campus.html?campus=${encodeURIComponent(getState().campus)}` : 'index.html';
+  $('#brand').href = overview;
+  $('#crumb-home').href = 'index.html';
+  $('#crumb-overview').href = overview;
+}
+
+function nodeName(id) {
+  const node = getState().campusData?.nodes.find((n) => n.id === id);
+  return node ? pickText(node.name) || id : '';
+}
+
+function renderMode() {
+  const mode = getState().mode;
+  document.querySelectorAll('.mode-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+  $('#explore-panel').classList.toggle('hidden', mode !== 'explore');
+  $('#navigate-panel').classList.toggle('hidden', mode !== 'navigate');
+  $('#steps-panel').classList.toggle('hidden', mode !== 'navigate');
+}
+
+// Explore mode: one button per category group (from the backend's category_groups mapping).
+function renderCategories() {
+  const data = getState().campusData;
+  const byGroup = placesByGroup(data);
+  clear($('#category-chips')).append(...GROUPS.map(({ key }) => {
+    const count = byGroup[key]?.length || 0;
+    return el('button', {
+      type: 'button', class: 'chip', disabled: !count, 'aria-pressed': String(selectedGroup === key),
+      onclick: () => { selectedGroup = selectedGroup === key ? null : key; renderCategories(); },
+    }, [icon(groupIcon(key), 'text-[11px] w-3.5'), el('span', { class: 'flex-1 truncate', text: groupLabel(key) }),
+      el('span', { class: 'text-slate-500', text: String(count) })]);
+  }));
+  const list = clear($('#category-places'));
+  if (!selectedGroup) return;
+  const places = byGroup[selectedGroup] || [];
+  if (!places.length) list.append(el('li', { class: 'text-xs text-slate-500', text: t('map.no_places') }));
+  for (const node of places) {
+    const b = node.building ? data.buildings.find((x) => x.id === node.building) : null;
+    const where = b ? `${pickText(b.name)} · ${t('map.floors')} ${b.floor_labels[String(node.floor)] ?? node.floor}` : '';
+    list.append(el('li', { class: 'glass-panel-light rounded-lg px-3 py-2' }, [
+      el('div', { class: 'text-xs text-white', text: pickText(node.name) }),
+      where ? el('div', { class: 'text-[10px] text-slate-400', text: where }) : null,
+    ]));
+  }
+}
+
+// Navigation mode: the starting point is picked by hand; common starting points are one click.
+function renderStart() {
+  const data = getState().campusData;
+  $('#where-input').value = nodeName(getState().start);
+  const starts = (data?.nodes || []).filter((n) => n.is_start_point);
+  clear($('#start-chips')).append(...starts.map((n) => el('button', {
+    type: 'button', class: 'chip', 'aria-pressed': String(getState().start === n.id),
+    onclick: () => setState({ start: n.id }),
+  }, [icon('flag', 'text-[10px]'), el('span', { text: pickText(n.name) })])));
 }
 
 function renderCampusSelects() {
@@ -79,7 +138,7 @@ function renderPlaceholder() {
       statTile(t('map.buildings'), data.buildings.length, 'building'),
       statTile(t('map.nodes'), data.nodes.length, 'circle-nodes'),
       statTile(t('map.edges'), data.edges.length, 'route'),
-      statTile(t('map.landmarks'), data.landmarks.length, 'monument'),
+      statTile(t('map.facilities'), data.nodes.filter((n) => ['room', 'facility'].includes(n.type) && n.category).length, 'store'),
     ]),
     el('ul', { class: 'mt-5 space-y-1.5 text-xs text-slate-300' }, data.buildings.map((b) =>
       el('li', { class: 'flex items-center justify-between gap-3' }, [
@@ -102,6 +161,9 @@ function renderAll() {
   renderUserArea($('#user-slot'));
   renderPlaceholder();
   renderAccessible();
+  renderMode();
+  renderCategories();
+  renderStart();
 }
 
 // ------------------------------------------------------------------ data
@@ -125,7 +187,8 @@ async function loadCampus() {
 
 async function switchCampus(slug) {
   if (!slug || slug === getState().campus) return;
-  setState({ campus: slug, campusData: null });
+  selectedGroup = null;
+  setState({ campus: slug, campusData: null, start: null });
   const url = new URL(location.href);
   url.searchParams.set('campus', slug);
   history.replaceState(null, '', url);
@@ -135,6 +198,7 @@ async function switchCampus(slug) {
 async function init() {
   applyI18n();
   $('#dest-input').value = initialQuery;
+  document.querySelectorAll('.mode-btn').forEach((b) => b.addEventListener('click', () => setState({ mode: b.dataset.mode })));
   $('#campus-select').addEventListener('change', (e) => switchCampus(e.target.value));
   $('#campus-select-sm').addEventListener('change', (e) => switchCampus(e.target.value));
   $('#accessible-toggle').addEventListener('click', () => {
@@ -147,6 +211,8 @@ async function init() {
     if (changed.includes('lang')) renderAll();
     if (changed.includes('user')) renderUserArea($('#user-slot'));
     if (changed.includes('accessible')) renderAccessible();
+    if (changed.includes('mode')) renderMode();
+    if (changed.includes('start')) renderStart();
   });
 
   try {
@@ -163,6 +229,13 @@ async function init() {
     const chosen = campuses.find((c) => c.slug === wanted) || campuses.find((c) => c.default) || campuses[0];
     setState({ campus: chosen.slug });
     await loadCampus();
+    // Links from the campus overview: ?from=<common starting point> / ?to=<popular destination>
+    const nodes = getState().campusData?.nodes || [];
+    if (initialStart && nodes.some((n) => n.id === initialStart)) setState({ start: initialStart, mode: 'navigate' });
+    if (initialDestination && nodes.some((n) => n.id === initialDestination)) {
+      $('#dest-input').value = nodeName(initialDestination);
+      setState({ mode: 'navigate' });
+    }
     if (user) await loadUserPreferences();
   } catch (err) {
     loadError = t('common.error', { message: err.message });
