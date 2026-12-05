@@ -135,7 +135,7 @@
         "en": "Sports Complex & Stadium",
         "ms": "Kompleks Sukan & Stadium"
       },
-      "category": "sports",
+      "category": "facilities",
       "footprint": [
         [
           322.6,
@@ -165,55 +165,6 @@
       "model": null,
       "rotation_deg": 0,
       "appearance": "Olympic-standard running track, football pitch, swimming pool and outdoor courts in the southeast sector.",
-      "description": null
-    },
-    {
-      "id": "RES",
-      "name": {
-        "zh": "西区学生公寓群",
-        "en": "West Student Residence",
-        "ms": "Kolej Kediaman Barat"
-      },
-      "category": "residence",
-      "footprint": [
-        [
-          -370,
-          -45
-        ],
-        [
-          -300,
-          -45
-        ],
-        [
-          -300,
-          15
-        ],
-        [
-          -370,
-          15
-        ]
-      ],
-      "floors": [
-        0,
-        1,
-        2,
-        3,
-        4,
-        5
-      ],
-      "floor_labels": {
-        "0": "G",
-        "1": "1",
-        "2": "2",
-        "3": "3",
-        "4": "4",
-        "5": "5"
-      },
-      "height_m": 22,
-      "has_indoor": false,
-      "model": null,
-      "rotation_deg": 0,
-      "appearance": "Tree-lined residential courtyard blocks in the western campus zone with convenience stores and parcel lockers.",
       "description": null
     },
     {
@@ -457,7 +408,7 @@
         "en": "LY3 Exam Room / Canteen",
         "ms": "LY3"
       },
-      "category": "dining",
+      "category": "food_beverage,academic",
       "footprint": [
         [
           29.3,
@@ -847,7 +798,7 @@
         "en": "B1",
         "ms": "B1"
       },
-      "category": "administration",
+      "category": "administration,academic,facilities",
       "footprint": [
         [
           325.6,
@@ -886,7 +837,7 @@
         "en": "The Great Hall",
         "ms": "A3"
       },
-      "category": "academic",
+      "category": "other,library,academic,administration",
       "footprint": [
         [
           72.2,
@@ -1003,7 +954,7 @@
         "en": "Lakeside Cafe",
         "ms": "Lakeside Cafe"
       },
-      "category": "dining",
+      "category": "facilities,food_beverage",
       "footprint": [
         [
           3,
@@ -1042,7 +993,7 @@
         "en": "Auditorium",
         "ms": "Auditorium"
       },
-      "category": "academic",
+      "category": "academic,facilities",
       "footprint": [
         [
           -91.2,
@@ -1073,6 +1024,82 @@
       "rotation_deg": 0,
       "appearance": null,
       "description": null
+    },
+    {
+      "id": "East Gate",
+      "name": {
+        "zh": "East Gate",
+        "en": "East Gate",
+        "ms": "East Gate"
+      },
+      "category": "transport",
+      "footprint": [
+        [
+          440.8,
+          62
+        ],
+        [
+          474.8,
+          62
+        ],
+        [
+          474.8,
+          88
+        ],
+        [
+          440.8,
+          88
+        ]
+      ],
+      "floors": [
+        0
+      ],
+      "floor_labels": {
+        "0": "G"
+      },
+      "height_m": 20,
+      "has_indoor": false,
+      "model": null,
+      "rotation_deg": 0,
+      "appearance": null,
+      "description": null
+    },
+    {
+      "id": "South Gate",
+      "name": {
+        "zh": "South Gate",
+        "en": "South Gate",
+        "ms": "South Gate"
+      },
+      "category": "transport",
+      "footprint": [
+        [
+          89.5,
+          -243.6
+        ],
+        [
+          123.5,
+          -243.6
+        ],
+        [
+          123.5,
+          -217.6
+        ],
+        [
+          89.5,
+          -217.6
+        ]
+      ],
+      "floors": [
+        0
+      ],
+      "floor_labels": {
+        "0": "G"
+      },
+      "height_m": 20,
+      "has_indoor": false,
+      "model": null,
+      "rotation_deg": 0
     }
   ],
   "nodes": [
@@ -2082,6 +2109,48 @@
         "en": "Auditorium Entrance",
         "ms": "Pintu Masuk Auditorium"
       }
+    },
+    {
+      "id": "East Gate_ent_1",
+      "type": "entrance",
+      "building": "East Gate",
+      "floor": 0,
+      "x": 457.8,
+      "y": 62,
+      "name": {
+        "zh": "East Gate 入口",
+        "en": "East Gate Entrance",
+        "ms": "Pintu Masuk East Gate"
+      }
+    },
+    {
+      "id": "OUT_East Gate_1",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 457.9,
+      "y": 73.1
+    },
+    {
+      "id": "South Gate_ent_1",
+      "type": "entrance",
+      "building": "South Gate",
+      "floor": 0,
+      "x": 106.5,
+      "y": -243.6,
+      "name": {
+        "zh": "South Gate 入口",
+        "en": "South Gate Entrance",
+        "ms": "Pintu Masuk South Gate"
+      }
+    },
+    {
+      "id": "OUT_South Gate_1",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 106.5,
+      "y": -248.6
     }
   ],
   "edges": [
@@ -2863,6 +2932,34 @@
       "kind": "walk",
       "length_m": 91.1,
       "accessible": false
+    },
+    {
+      "from": "East Gate_ent_1",
+      "to": "OUT_East Gate_1",
+      "kind": "door",
+      "length_m": 11.1,
+      "accessible": true
+    },
+    {
+      "from": "OUT_East Gate_1",
+      "to": "OUT_D1_1",
+      "kind": "walk",
+      "length_m": 62.6,
+      "accessible": true
+    },
+    {
+      "from": "South Gate_ent_1",
+      "to": "OUT_South Gate_1",
+      "kind": "door",
+      "length_m": 5,
+      "accessible": true
+    },
+    {
+      "from": "OUT_South Gate_1",
+      "to": "OUT_south_gate",
+      "kind": "walk",
+      "length_m": 11.4,
+      "accessible": true
     }
   ]
 }

@@ -9,7 +9,7 @@ import './style.css';
 
 import * as THREE from 'three';
 import * as api from './api.js';
-import { GROUPS, groupIcon, groupLabel, placesByGroup } from './categories.js';
+import { GROUPS, categoryGroupsFor, groupIcon, groupLabel, placesByGroup } from './categories.js';
 import { applyI18n, pickText, t } from './i18n.js';
 import { createCampusLayer } from './scene/campus-layer.js';
 import { createIndoorLayer } from './scene/indoor-layer.js';
@@ -38,6 +38,7 @@ let destCategory = null; // destination given as a category ("nearest toilet"); 
 // Projected DOM anchors: [{ el, worldPos, maxDist }]
 let labelAnchors = [];
 let markerAnchors = [];
+let maintenanceAnchors = [];
 let userAnchor = null;
 let popupAnchorWorld = null;
 
@@ -67,9 +68,9 @@ function floorLabel(building, floor) {
 
 // Icon of a building / node from its category group (mapping comes from the backend).
 function placeIcon(data, item) {
-  const category = item.category;
-  if (!category) return 'location-dot';
-  return groupIcon(data?.category_groups?.[category] || 'other');
+  const groups = categoryGroupsFor(data, item.category);
+  if (!groups.length) return 'location-dot';
+  return groupIcon(groups[0]);
 }
 
 // Where to send someone who picks a whole building: a named ground-floor entrance, else any entrance.
@@ -162,9 +163,14 @@ function renderCategories() {
   if (!selectedGroup || !data) return;
   const places = byGroup[selectedGroup] || [];
   if (!places.length) list.append(el('li', { class: 'text-xs text-slate-500', text: t('map.no_places') }));
-  for (const node of places) {
-    const b = node.building ? buildingById(node.building, data) : null;
-    const where = b ? `${pickText(b.name)} · ${t('map.floors')} ${floorLabel(b, node.floor)}` : '';
+  for (const item of places) {
+    const isBld = item.kind === 'building';
+    const b = !isBld && item.building ? buildingById(item.building, data) : null;
+    const where = isBld
+      ? t('map.building')
+      : b
+        ? `${pickText(b.name)} · ${t('map.floors')} ${floorLabel(b, item.floor)}`
+        : '';
     list.append(
       el('li', {}, [
         el(
@@ -172,9 +178,9 @@ function renderCategories() {
           {
             type: 'button',
             class: 'w-full text-left glass-panel-light rounded-lg px-3 py-2 hover:border-brand/40 transition-colors',
-            onclick: () => openNodePopup(node.id, true),
+            onclick: () => (isBld ? openBuildingPopup(item.id, true) : openNodePopup(item.id, true)),
           },
-          [el('div', { class: 'text-xs text-white', text: pickText(node.name) }), where ? el('div', { class: 'text-[10px] text-slate-400', text: where }) : null],
+          [el('div', { class: 'text-xs text-white', text: pickText(item.name) }), where ? el('div', { class: 'text-[10px] text-slate-400', text: where }) : null],
         ),
       ]),
     );
@@ -338,6 +344,7 @@ function rebuildOverlays() {
   const markersBox = clear($('#markers-layer'));
   labelAnchors = [];
   markerAnchors = [];
+  maintenanceAnchors = [];
   userAnchor = null;
 
   const data = getState().campusData;
@@ -387,6 +394,33 @@ function rebuildOverlays() {
     userAnchor = { el: pulseEl, worldPos: routeLayer.nodeWorldPosition(startNode) };
   }
 
+  // Maintenance / restricted zone lock signs
+  for (const zone of campusLayer.getMaintenanceZones?.() || []) {
+    const badgeEl = el(
+      'div',
+      {
+        class: 'absolute left-0 top-0 z-30 pointer-events-none flex flex-col items-center gap-1.5 select-none',
+      },
+      [
+        el(
+          'div',
+          {
+            class:
+              'w-12 h-12 rounded-full bg-slate-950/95 border-2 border-amber-400 flex items-center justify-center shadow-2xl shadow-black/90',
+          },
+          [icon('lock', 'text-amber-400 text-lg')],
+        ),
+        el('div', {
+          class:
+            'px-3 py-1 rounded-md bg-slate-950/95 border border-amber-400/70 text-xs font-bold text-amber-200 tracking-wide whitespace-nowrap shadow-2xl',
+          text: pickText(zone.label) || 'Under Maintenance',
+        }),
+      ],
+    );
+    markersBox.append(badgeEl);
+    maintenanceAnchors.push({ el: badgeEl, worldPos: zone.worldPos, maxDist: 1800 });
+  }
+
   labelsBox.style.display = layerFlags.labels ? 'block' : 'none';
   markersBox.style.display = layerFlags.facilities ? 'block' : 'none';
   updateOverlayProjections();
@@ -415,6 +449,12 @@ function updateOverlayProjections() {
       userAnchor.el.style.display = p.visible ? 'block' : 'none';
       if (p.visible) userAnchor.el.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -50%)`;
     }
+  }
+  for (const item of maintenanceAnchors) {
+    const p = sceneCtx.projectToScreen(item.worldPos);
+    const show = p.visible && p.distance < item.maxDist;
+    item.el.style.display = show ? 'flex' : 'none';
+    if (show) item.el.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -115%)`;
   }
   if (popupAnchorWorld && !$('#info-popup').classList.contains('hidden')) {
     const p = sceneCtx.projectToScreen(popupAnchorWorld);

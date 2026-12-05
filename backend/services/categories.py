@@ -45,7 +45,10 @@ CATEGORY_GROUPS: dict[str, str] = {
 
 
 def category_group(category: Optional[str]) -> Optional[str]:
-    """The group of a category; unknown categories -> "other"; no category -> None."""
+    """The primary group of a category (supports comma-separated multi-category strings)."""
     if not category:
         return None
-    return CATEGORY_GROUPS.get(category, "other")
+    primary = category.split(",")[0].strip()
+    if not primary:
+        return None
+    return CATEGORY_GROUPS.get(primary, "other")

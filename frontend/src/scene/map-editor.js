@@ -8,6 +8,7 @@
 // Every save persists via PUT /api/dev/campus_data (updates campus.json + DB + reloads campus).
 import * as THREE from 'three';
 import * as api from '../api.js';
+import { GROUPS, categoryGroupsFor, groupIcon, groupLabel } from '../categories.js';
 import { pickText } from '../i18n.js';
 import { getState } from '../store.js';
 import { clear, el, icon } from '../ui/dom.js';
@@ -15,18 +16,6 @@ import { footprintCentroid, worldToCampus } from './campus-layer.js';
 
 const SNAP_RADIUS_M = 12;
 const EDGE_PICK_DIST_M = 14;
-
-const CATEGORIES = [
-  'academic',
-  'administration',
-  'library',
-  'residence',
-  'dining',
-  'facilities',
-  'sports',
-  'transport',
-  'other',
-];
 
 function round1(n) {
   return Math.round(n * 10) / 10;
@@ -881,19 +870,50 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
     ]);
   }
 
-  function categorySelect(selectedValue) {
-    return el('label', { class: 'block space-y-1' }, [
-      el('span', { class: 'text-[10px] uppercase tracking-wider text-slate-400 font-semibold', text: 'Category' }),
-      el(
-        'select',
-        {
-          id: 'ed-category',
-          class:
-            'w-full bg-slate-800/80 border border-slate-700/70 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-brand',
-        },
-        CATEGORIES.map((c) => el('option', { value: c, text: c, selected: c === selectedValue })),
-      ),
+  function categoryPicker(selectedRaw) {
+    const data = getCampusData();
+    const selected = new Set(categoryGroupsFor(data, selectedRaw));
+    if (!selected.size) selected.add('academic');
+
+    const grid = el('div', { class: 'grid grid-cols-2 gap-1.5' });
+    const renderChips = () => {
+      clear(grid);
+      for (const { key } of GROUPS) {
+        const on = selected.has(key);
+        grid.append(
+          el(
+            'button',
+            {
+              type: 'button',
+              class: `py-1 px-2 rounded-md text-[10px] font-semibold border flex items-center gap-1.5 text-left transition-all ${
+                on
+                  ? 'bg-brand/20 border-brand text-brand'
+                  : 'bg-slate-800/70 border-slate-700/60 text-slate-400 hover:text-slate-200'
+              }`,
+              onclick: () => {
+                if (selected.has(key)) {
+                  if (selected.size > 1) selected.delete(key);
+                } else {
+                  selected.add(key);
+                }
+                renderChips();
+              },
+            },
+            [icon(groupIcon(key), 'text-[9px] w-3 flex-shrink-0'), el('span', { class: 'truncate', text: groupLabel(key) })],
+          ),
+        );
+      }
+    };
+    renderChips();
+
+    const wrap = el('div', { class: 'space-y-1.5' }, [
+      el('span', { class: 'text-[10px] uppercase tracking-wider text-slate-400 font-semibold block', text: 'Categories (multi-select)' }),
+      grid,
     ]);
+    return {
+      el: wrap,
+      getValue: () => Array.from(selected).join(','),
+    };
   }
 
   function setTool(nextTool) {
@@ -919,7 +939,7 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
       const enIn = inputField('Name (English)', { id: 'ed-b-en', type: 'text', placeholder: 'e.g. Block B2 · Library' });
       const zhIn = inputField('Name (Chinese / Optional)', { id: 'ed-b-zh', type: 'text', placeholder: '例如：B2 教学楼' });
       const msIn = inputField('Name (Malay / Optional)', { id: 'ed-b-ms', type: 'text', placeholder: 'cth. Blok B2' });
-      const catEl = categorySelect('academic');
+      const catPicker = categoryPicker('academic');
       const wIn = inputField('Width (m)', { id: 'ed-b-w', type: 'number', value: '34', min: '6', max: '200' });
       const dIn = inputField('Depth (m)', { id: 'ed-b-d', type: 'number', value: '26', min: '6', max: '200' });
       const hIn = inputField('Height (m)', { id: 'ed-b-h', type: 'number', value: '20', min: '4', max: '120' });
@@ -936,7 +956,7 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
         enIn,
         zhIn,
         msIn,
-        catEl,
+        catPicker.el,
         el('div', { class: 'grid grid-cols-3 gap-1.5' }, [wIn, dIn, hIn]),
         el('label', { class: 'flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer pt-1' }, [
           autoConn,
@@ -955,7 +975,7 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
                 en: enIn.querySelector('input').value,
                 zh: zhIn.querySelector('input').value,
                 ms: msIn.querySelector('input').value,
-                category: catEl.querySelector('select').value,
+                category: catPicker.getValue(),
                 width: wIn.querySelector('input').value,
                 depth: dIn.querySelector('input').value,
                 height: hIn.querySelector('input').value,
@@ -1009,7 +1029,7 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
       const enIn = inputField('Name (English)', { type: 'text', value: b.name?.en || '' });
       const zhIn = inputField('Name (Chinese)', { type: 'text', value: b.name?.zh || '' });
       const msIn = inputField('Name (Malay)', { type: 'text', value: b.name?.ms || '' });
-      const catEl = categorySelect(b.category || 'academic');
+      const catPicker = categoryPicker(b.category || 'academic');
       const hIn = inputField('Height (m)', { type: 'number', value: String(b.height_m || 20), min: '4', max: '120' });
 
       return el('div', { class: 'space-y-2.5' }, [
@@ -1017,7 +1037,8 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
         enIn,
         zhIn,
         msIn,
-        el('div', { class: 'grid grid-cols-2 gap-2' }, [catEl, hIn]),
+        catPicker.el,
+        hIn,
         el(
           'button',
           {
@@ -1030,11 +1051,11 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
                 en: enIn.querySelector('input').value,
                 zh: zhIn.querySelector('input').value,
                 ms: msIn.querySelector('input').value,
-                category: catEl.querySelector('select').value,
+                category: catPicker.getValue(),
                 height: hIn.querySelector('input').value,
               }),
           },
-          [icon('floppy-disk'), el('span', { text: 'Save Building Name' })],
+          [icon('floppy-disk'), el('span', { text: 'Save Building' })],
         ),
         el('div', { class: 'grid grid-cols-2 gap-2 pt-1' }, [
           el(
