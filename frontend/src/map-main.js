@@ -735,7 +735,7 @@ function renderSteps() {
   });
 }
 
-// ------------------------------------------------------------------ 2D minimap (canvas)
+// ----------------------------------------------------------------- 2D minimap (canvas)
 
 function campusBounds2D(data) {
   const xs = [];
