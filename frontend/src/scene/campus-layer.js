@@ -153,15 +153,76 @@ export function createCampusLayer(sceneCtx) {
     return { wrapper, meshes, bounds: new THREE.Box3().setFromObject(wrapper) };
   }
 
+  // Height grid built once from the terrain vertices. Raycasting a ~2M-triangle photogrammetry
+  // mesh costs ~0.2 s per ray (no BVH), so hundreds of samples froze the page for a minute.
+  // Each cell keeps the highest vertex Y in it (= what a downward ray hits first).
+  const HEIGHT_CELL = 2; // metres per grid cell
+  let heightGrid = null; // { minX, minZ, cols, rows, data: Float32Array (NaN = empty) }
+
+  function buildHeightGrid(meshes) {
+    const box = new THREE.Box3();
+    for (const m of meshes) {
+      m.updateWorldMatrix(true, false);
+      box.expandByObject(m);
+    }
+    if (box.isEmpty()) return null;
+    const minX = box.min.x;
+    const minZ = box.min.z;
+    const cols = Math.max(1, Math.ceil((box.max.x - minX) / HEIGHT_CELL) + 1);
+    const rows = Math.max(1, Math.ceil((box.max.z - minZ) / HEIGHT_CELL) + 1);
+    const data = new Float32Array(cols * rows).fill(Number.NaN);
+    const v = new THREE.Vector3();
+    for (const m of meshes) {
+      const pos = m.geometry?.attributes?.position;
+      if (!pos) continue;
+      for (let i = 0; i < pos.count; i++) {
+        v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld);
+        const c = Math.floor((v.x - minX) / HEIGHT_CELL);
+        const r = Math.floor((v.z - minZ) / HEIGHT_CELL);
+        const idx = r * cols + c;
+        const cur = data[idx];
+        if (Number.isNaN(cur) || v.y > cur) data[idx] = v.y;
+      }
+    }
+    return { minX, minZ, cols, rows, data };
+  }
+
+  // Nearest non-empty cell within a small ring; undefined when the grid has nothing nearby.
+  function lookupHeight(worldX, worldZ) {
+    const g = heightGrid;
+    if (!g) return undefined;
+    const c0 = Math.floor((worldX - g.minX) / HEIGHT_CELL);
+    const r0 = Math.floor((worldZ - g.minZ) / HEIGHT_CELL);
+    for (let ring = 0; ring <= 10; ring++) {
+      let best;
+      for (let dr = -ring; dr <= ring; dr++) {
+        for (let dc = -ring; dc <= ring; dc++) {
+          if (Math.max(Math.abs(dr), Math.abs(dc)) !== ring) continue;
+          const r = r0 + dr;
+          const c = c0 + dc;
+          if (r < 0 || c < 0 || r >= g.rows || c >= g.cols) continue;
+          const y = g.data[r * g.cols + c];
+          if (!Number.isNaN(y) && (best === undefined || y > best)) best = y;
+        }
+      }
+      if (best !== undefined) return best;
+    }
+    return undefined;
+  }
+
   function getSurfaceY(worldX, worldZ) {
     if (!terrainMeshes.length) return 0;
     const key = `${Math.round(worldX)}:${Math.round(worldZ)}`;
     const cached = surfaceCache.get(key);
     if (cached !== undefined) return cached;
-    rayOrigin.set(worldX, 320, worldZ);
-    downRay.set(rayOrigin, rayDir);
-    const hits = downRay.intersectObjects(terrainMeshes, false);
-    const y = hits.length > 0 ? hits[0].point.y : 0;
+    let y = lookupHeight(worldX, worldZ);
+    if (y === undefined) {
+      // Outside the grid / a hole in the mesh: fall back to a real (slow) raycast.
+      rayOrigin.set(worldX, 320, worldZ);
+      downRay.set(rayOrigin, rayDir);
+      const hits = downRay.intersectObjects(terrainMeshes, false);
+      y = hits.length > 0 ? hits[0].point.y : 0;
+    }
     if (surfaceCache.size > 20000) surfaceCache.clear();
     surfaceCache.set(key, y);
     return y;
@@ -339,6 +400,7 @@ export function createCampusLayer(sceneCtx) {
   async function loadCampus(campusData, { onProgress } = {}) {
     clearGroup(glbGroup);
     terrainMeshes = [];
+    heightGrid = null;
     surfaceCache.clear();
     selectedBuildingId = null;
 
@@ -356,6 +418,7 @@ export function createCampusLayer(sceneCtx) {
       const prepared = prepareMainMapModel(loaded.scene);
       glbGroup.add(prepared.wrapper);
       terrainMeshes = prepared.meshes;
+      heightGrid = buildHeightGrid(terrainMeshes);
       bounds = prepared.bounds;
       hasMainGlb = true;
     } catch {
