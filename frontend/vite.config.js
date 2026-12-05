@@ -1,12 +1,26 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
-import tailwindcss from '@tailwindcss/vite'
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { defineConfig } from 'vite';
 
+const root = dirname(fileURLToPath(import.meta.url));
+
+// Multi-page app: landing (index.html), navigation (map.html), admin console (admin.html).
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
   server: {
     port: 5173,
-    // Forward every /api call to the Flask backend so the browser sees one origin.
-    proxy: { '/api': 'http://localhost:5000' },
+    // During development the browser talks only to Vite; /api is forwarded to Flask.
+    proxy: {
+      // 127.0.0.1 rather than localhost: Node may resolve localhost to IPv6 (::1) where Flask is not listening.
+      '/api': { target: 'http://127.0.0.1:5000', changeOrigin: false },
+    },
   },
-})
+  build: {
+    rollupOptions: {
+      input: {
+        index: resolve(root, 'index.html'),
+        map: resolve(root, 'map.html'),
+        admin: resolve(root, 'admin.html'),
+      },
+    },
+  },
+});

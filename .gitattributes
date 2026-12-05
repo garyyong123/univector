@@ -1,8 +1,10 @@
 * text=auto eol=lf
-*.bat text eol=crlf
 *.png binary
 *.jpg binary
+*.jpeg binary
+*.webp binary
 *.glb binary
 *.npz binary
-*.wav binary
-*.webm binary
+*.ico binary
+*.woff binary
+*.woff2 binary

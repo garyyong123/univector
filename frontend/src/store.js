@@ -1,58 +1,48 @@
-import { create } from 'zustand'
+// Tiny global store: one state object, shallow-merge updates, change listeners.
+// Later modules add keys here (current location, destination, route, step, focused building...).
 
-// Flow: locate -> confirm_location -> destination -> routing -> navigating -> arrived
-export const FLOW = {
-  LOCATE: 'locate',
-  CONFIRM_LOCATION: 'confirm_location',
-  DESTINATION: 'destination',
-  ROUTING: 'routing',
-  NAVIGATING: 'navigating',
-  ARRIVED: 'arrived',
+const LANG_KEY = 'univector.lang';
+const SUPPORTED = ['zh', 'en', 'ms'];
+
+function initialLang() {
+  const saved = localStorage.getItem(LANG_KEY);
+  if (SUPPORTED.includes(saved)) return saved;
+  const nav = (navigator.language || 'en').toLowerCase();
+  if (nav.startsWith('zh')) return 'zh';
+  if (nav.startsWith('ms') || nav.startsWith('id')) return 'ms';
+  return 'en';
 }
 
-// ?campus=<id> in the page URL picks the campus pack; null = use the one /api/campuses marks "default": true.
-const initialCampusId = new URLSearchParams(window.location.search).get('campus')
+function initialCampus() {
+  const slug = new URLSearchParams(location.search).get('campus');
+  return slug && /^[a-z0-9][a-z0-9_-]{0,63}$/.test(slug) ? slug : null;
+}
 
-export const useStore = create((set) => ({
-  // Campus pack
-  campuses: [], // GET /api/campuses
-  setCampuses: (campuses) => set({ campuses }),
-  campusId: initialCampusId,
-  setCampusId: (campusId) => {
-    const url = new URL(window.location.href)
-    url.searchParams.set('campus', campusId)
-    window.history.replaceState(null, '', url)
-    set({ campusId, campus: null, campusError: null })
-  },
-  campus: null, // GET /api/campus: campus.json + branding
-  campusError: null,
-  setCampus: (campus) => set({ campus, campusError: null }),
-  setCampusError: (campusError) => set({ campusError }),
+const state = {
+  campus: initialCampus(), // slug; null = let the backend pick its default campus
+  campusData: null, // GET /api/campus response
+  lang: initialLang(), // zh | en | ms
+  user: null, // {user_id, username, role} or null for guests
+  flow: 'idle', // navigation flow state machine (idle -> locating -> ... later modules)
+  accessible: false, // accessible mode: lifts and ramps only
+};
 
-  // UI preferences
-  lang: 'en', // 'zh' | 'en' | 'ms'
-  setLang: (lang) => set({ lang }),
-  accessible: false,
-  setAccessible: (accessible) => set({ accessible }),
+const listeners = new Set();
 
-  // Flow state
-  flow: FLOW.LOCATE,
-  setFlow: (flow) => set({ flow }),
-  locateCandidates: [],
-  setLocateCandidates: (locateCandidates) => set({ locateCandidates }),
-  currentNode: null, // confirmed node_id
-  setCurrentNode: (currentNode) => set({ currentNode }),
-  destination: null, // /api/destination response
-  setDestination: (destination) => set({ destination }),
-  route: null, // /api/route response
-  setRoute: (route) => set({ route, currentStep: 0 }),
-  currentStep: 0,
-  setCurrentStep: (currentStep) => set({ currentStep }),
+export function getState() {
+  return state;
+}
 
-  // 3D view
-  focusedBuilding: null, // building id or null for campus overview
-  setFocusedBuilding: (focusedBuilding) => set({ focusedBuilding }),
+export function setState(patch) {
+  const changed = Object.keys(patch).filter((k) => state[k] !== patch[k]);
+  if (!changed.length) return;
+  Object.assign(state, patch);
+  if (changed.includes('lang')) localStorage.setItem(LANG_KEY, state.lang);
+  listeners.forEach((fn) => fn(state, changed));
+}
 
-  reset: () =>
-    set({ flow: FLOW.LOCATE, locateCandidates: [], currentNode: null, destination: null, route: null, currentStep: 0 }),
-}))
+// fn(state, changedKeys) is called after every change; returns an unsubscribe function.
+export function subscribe(fn) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}

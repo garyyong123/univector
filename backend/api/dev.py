@@ -1,77 +1,50 @@
-"""DEV_MODE-only helpers for collecting landmark screenshots into a campus pack.
+"""Development tools (DEV_MODE=1 or a logged-in admin): capture reference / test / door-sign images."""
+import time
 
-Files are saved as (inside backend/campuses/<campus_id>/):
-  split=ref  -> landmark_refs/<landmark_id>/<n>.png
-  split=test -> test/<landmark_id>__<n>.png
-  split=sign -> test_signs/<landmark_id>__<n>.png
-"""
-from flask import Blueprint, jsonify, request, send_from_directory
+from flask import Blueprint, jsonify, request
 
-import config
-from api import error, get_request_campus
+from api import ApiError, campus_file_url, get_request_campus
+from api.campus import list_images
+from api.uploads import read_image
+from services.auth import dev_or_admin_required
 
 bp = Blueprint("dev", __name__)
 
-
-@bp.before_request
-def require_dev_mode():
-    if not config.DEV_MODE:
-        return error("Dev endpoints are disabled (set DEV_MODE=1)", "dev_disabled", 404)
-
-
-def _split_dirs(campus):
-    return {"test": campus.test_dir, "sign": campus.test_signs_dir}
-
-
-def _next_index(folder, prefix):
-    existing = [p.stem for p in folder.glob(f"{prefix}*.png")]
-    nums = [int(s[len(prefix):]) for s in existing if s[len(prefix):].isdigit()]
-    return max(nums, default=-1) + 1
+SPLIT_FOLDERS = {"ref": "landmark_refs", "test": "test", "sign": "test_signs"}
 
 
 @bp.post("/dev/ref_upload")
+@dev_or_admin_required
 def ref_upload():
     campus = get_request_campus()
-    landmark_id = request.form.get("landmark_id", "")
     split = request.form.get("split", "ref")
-    f = request.files.get("image")
-    if not campus.has_landmark(landmark_id):
-        return error(f"Unknown landmark: {landmark_id}", "unknown_landmark", 404)
-    if split not in ("ref", "test", "sign"):
-        return error("split must be ref|test|sign", "bad_split")
-    if f is None:
-        return error("multipart field 'image' is required", "missing_image")
-
-    if split == "ref":
-        folder, prefix = campus.refs_dir / landmark_id, ""
+    if split not in SPLIT_FOLDERS:
+        raise ApiError("bad_request", "'split' must be ref, test or sign.", 400)
+    if split == "sign":
+        # door signs are stored per node: test_signs/<node_id>/
+        target_id = request.form.get("node_id") or request.form.get("landmark_id") or ""
+        if target_id not in campus.nodes:
+            raise ApiError("unknown_node", f"Unknown node '{target_id}'.", 404)
     else:
-        folder, prefix = _split_dirs(campus)[split], f"{landmark_id}__"
+        target_id = request.form.get("landmark_id") or ""
+        if target_id not in campus.landmarks_by_id:
+            raise ApiError("unknown_landmark", f"Unknown landmark '{target_id}'.", 404)
+
+    data, kind = read_image(request.files.get("image"))
+    folder = campus.pack_dir / SPLIT_FOLDERS[split] / target_id
     folder.mkdir(parents=True, exist_ok=True)
-    name = f"{prefix}{_next_index(folder, prefix)}.png"
-    f.save(folder / name)
-
-    if split == "ref":
-        url = f"/api/refs/{landmark_id}/{name}?campus={campus.id}"
-    else:
-        url = f"/api/dev/test_images/{split}/{name}?campus={campus.id}"
-    return jsonify({"saved": True, "url": url, "landmark_id": landmark_id, "split": split}), 201
+    name = f"{int(time.time() * 1000)}.{kind}"
+    (folder / name).write_bytes(data)
+    rel = f"{SPLIT_FOLDERS[split]}/{target_id}/{name}"
+    return jsonify({"saved": rel, "url": campus_file_url(campus, "image", rel)}), 201
 
 
 @bp.get("/dev/test_images")
-def list_test_images():
+@dev_or_admin_required
+def test_images():
     campus = get_request_campus()
-    out = []
-    for split, folder in _split_dirs(campus).items():
-        for p in sorted(folder.glob("*__*.png")) if folder.exists() else []:
-            out.append({"url": f"/api/dev/test_images/{split}/{p.name}?campus={campus.id}",
-                        "landmark_id": p.stem.split("__")[0]})
-    return jsonify(out)
-
-
-@bp.get("/dev/test_images/<split>/<path:filename>")
-def get_test_image(split, filename):
-    campus = get_request_campus()
-    folder = _split_dirs(campus).get(split)
-    if folder is None:
-        return error("split must be test|sign", "bad_split", 404)
-    return send_from_directory(folder, filename)
+    result = []
+    for lm in campus.landmarks:
+        for name in list_images(campus.pack_dir / "test" / lm["id"]):
+            result.append({"url": campus_file_url(campus, "image", f"test/{lm['id']}/{name}"), "landmark_id": lm["id"]})
+    return jsonify(result)

@@ -1,138 +1,212 @@
-"""Routing service.
+"""Route planning -- MOCK implementation.
 
-MOCK: find_route() uses an unweighted breadth-first search (fewest hops, ignores edge lengths)
-on the requested campus graph. The real step replaces it with length-weighted Dijkstra.
-format_route() is real: it turns any node path into the contract's segments + steps.
-All functions take the Campus object explicitly; nothing reads a global campus.
+find_path(): breadth-first search (fewest edges). The routing module replaces it with
+weighted A*/Dijkstra; build_route() (path -> segments / steps) can be kept or improved.
+With accessible=True every edge with accessible=false (steps, stairs) is skipped.
 """
 from collections import deque
+from typing import Optional
 
-from services.campus_store import pick
+from api import ApiError
+from services.campus_store import Campus
+from services.text import LANGS, all_langs, text_in
 
-LANGS = ("zh", "en", "ms")
+# ---------------------------------------------------------------- search
 
 
-def _bfs(campus, src, is_goal, accessible):
-    """MOCK search: first path (fewest edges) from src to a node where is_goal(node) is true."""
-    prev = {src: None}
-    queue = deque([src])
+def _edge_ok(edge: dict, accessible: bool) -> bool:
+    return edge["accessible"] or not accessible
+
+
+def find_path(campus: Campus, start: str, targets: set[str], accessible: bool) -> Optional[list[str]]:
+    """BFS from start to the first reached node in `targets`; returns node ids or None."""
+    parent: dict[str, Optional[str]] = {start: None}
+    queue = deque([start])
     while queue:
-        cur = queue.popleft()
-        if is_goal(campus.get_node(cur)):
-            path = []
-            while cur is not None:
-                path.append(cur)
-                cur = prev[cur]
+        node = queue.popleft()
+        if node in targets:
+            path = [node]
+            while parent[path[-1]] is not None:
+                path.append(parent[path[-1]])
             return path[::-1]
-        for nxt, edge in campus.adjacency[cur]:
-            if nxt in prev or (accessible and not edge["accessible"]):
-                continue
-            prev[nxt] = cur
-            queue.append(nxt)
+        for nxt, edge in campus.adj.get(node, []):
+            if nxt not in parent and _edge_ok(edge, accessible):
+                parent[nxt] = node
+                queue.append(nxt)
     return None
 
 
-def find_route(campus, src, dst, category, accessible, lang):
-    if category:
-        goal = lambda n: n.get("category") == category
-    else:
-        goal = lambda n: n["id"] == dst
-    path = _bfs(campus, src, goal, accessible)
-    if path is None:
-        return None
-    campus.require_nodes(path)
-    return format_route(campus, path, lang)
+def _edge_between(campus: Campus, a: str, b: str, accessible: bool) -> dict:
+    options = [e for n, e in campus.adj[a] if n == b and _edge_ok(e, accessible)]
+    return min(options, key=lambda e: e["length_m"])
 
 
-def _segment_kind(edge, a, b):
-    if edge["kind"] == "door":
-        return "enter" if a["building"] is None else "exit"
-    return edge["kind"]  # walk | stairs | lift
+# ---------------------------------------------------------------- formatting
+
+def _floor_label(campus: Campus, building: Optional[str], floor: int) -> str:
+    b = campus.buildings_by_id.get(building) if building else None
+    if b:
+        return str(b["floor_labels"].get(str(floor), floor))
+    return str(floor)
 
 
-def build_segments(campus, node_ids):
-    """Group consecutive edges into segments; walk edges merge while building/floor stay the same."""
-    segments = []
-    for a_id, b_id in zip(node_ids, node_ids[1:]):
-        a, b = campus.get_node(a_id), campus.get_node(b_id)
-        edge = campus.get_edge(a_id, b_id)
-        if edge is None:
-            raise ValueError(f"No edge between {a_id} and {b_id}")
-        kind = _segment_kind(edge, a, b)
+def _place_name(campus: Campus, node_id: str, lang: str) -> str:
+    node = campus.nodes[node_id]
+    name = text_in(node.get("name"), lang)
+    if name:
+        return name
+    if node.get("building"):
+        return text_in(campus.buildings_by_id[node["building"]]["name"], lang, node["building"])
+    return {"zh": "下一个路口", "en": "the next junction", "ms": "simpang seterusnya"}[lang]
+
+
+def build_segments(campus: Campus, path: list[str], accessible: bool) -> list[dict]:
+    """Group consecutive edges with the same (kind, building, floor) into segments."""
+    segments: list[dict] = []
+    for a, b in zip(path, path[1:]):
+        edge = _edge_between(campus, a, b, accessible)
+        na, nb = campus.nodes[a], campus.nodes[b]
+        kind = edge["kind"]
+        building = na.get("building") or nb.get("building")
+        if kind == "walk":
+            building = na.get("building")
+        floor = na["floor"]
         last = segments[-1] if segments else None
-        if (kind == "walk" and last and last["kind"] == "walk"
-                and last["building"] == a["building"] and last["floor"] == a["floor"]):
-            last["node_ids"].append(b_id)
+        same = (
+            last is not None
+            and last["kind"] == kind
+            and kind != "door"
+            and last["building"] == building
+            and (kind in ("stairs", "lift") or last["floor"] == floor)
+        )
+        if same:
+            last["node_ids"].append(b)
             last["length_m"] = round(last["length_m"] + edge["length_m"], 1)
-            if edge.get("hint"):
-                last["_hint"] = edge["hint"]
-            continue
-        seg = {"kind": kind,
-               "building": b["building"] if kind == "enter" else a["building"],
-               "floor": a["floor"],
-               "node_ids": [a_id, b_id],
-               "length_m": edge["length_m"]}
-        if kind in ("stairs", "lift"):
-            seg["to_floor"] = b["floor"]
-        if edge.get("hint"):
-            seg["_hint"] = edge["hint"]
-        segments.append(seg)
+            if kind in ("stairs", "lift"):
+                last["to_floor"] = nb["floor"]
+            last["_hints"].append(edge.get("hint"))
+        else:
+            segments.append({
+                "kind": kind,
+                "building": building,
+                "floor": floor,
+                "to_floor": nb["floor"] if kind in ("stairs", "lift") else None,
+                "node_ids": [a, b],
+                "length_m": round(edge["length_m"], 1),
+                "_hints": [edge.get("hint")],
+                "_entering": kind == "door" and na.get("building") is None,
+            })
     return segments
 
 
-def _floor_label(campus, building_id, floor):
-    b = campus.get_building(building_id) if building_id else None
-    return (b or {}).get("floor_labels", {}).get(str(floor), str(floor))
-
-
-def _step_text(campus, seg):
-    """Return {"zh","en","ms"} instruction text for one segment."""
-    end = campus.get_node(seg["node_ids"][-1])
-    b = campus.get_building(seg["building"]) if seg["building"] else None
-    out = {}
-    for lang in LANGS:
-        name = pick(end["name"], lang)
-        bname = pick(b["name"], lang) if b else ""
-        k, m = seg["kind"], round(seg["length_m"])
-        if k == "walk":
-            t = {"zh": f"步行约 {m} 米到{name}", "en": f"Walk about {m} m to {name}",
-                 "ms": f"Jalan kira-kira {m} m ke {name}"}[lang]
-            if seg.get("_hint"):
-                t += ("，" if lang == "zh" else ", ") + pick(seg["_hint"], lang)
-        elif k == "enter":
-            t = {"zh": f"从{name}进入{bname}", "en": f"Enter {bname} through the {name}",
-                 "ms": f"Masuk {bname} melalui {name}"}[lang]
-        elif k == "exit":
-            t = {"zh": f"离开{bname}，到{name}", "en": f"Leave {bname} to {name}",
-                 "ms": f"Keluar dari {bname} ke {name}"}[lang]
+def _step_text(campus: Campus, seg: dict, lang: str, is_last: bool) -> str:
+    end = seg["node_ids"][-1]
+    target = _place_name(campus, end, lang)
+    bname = text_in(campus.buildings_by_id[seg["building"]]["name"], lang, seg["building"]) if seg["building"] else ""
+    length = round(seg["length_m"])
+    hint = next((text_in(h, lang) for h in seg["_hints"] if h), "")
+    if seg["kind"] == "stairs" or seg["kind"] == "lift":
+        a = _floor_label(campus, seg["building"], seg["floor"])
+        b = _floor_label(campus, seg["building"], seg["to_floor"])
+        text = {
+            "zh": f"{'走楼梯' if seg['kind'] == 'stairs' else '乘电梯'}从 {a} 层到 {b} 层",
+            "en": f"Take the {'stairs' if seg['kind'] == 'stairs' else 'lift'} from floor {a} to floor {b}",
+            "ms": f"Naik {'tangga' if seg['kind'] == 'stairs' else 'lif'} dari aras {a} ke aras {b}",
+        }[lang]
+    elif seg["kind"] == "door":
+        if seg["_entering"]:
+            text = {"zh": f"进入{bname}", "en": f"Enter {bname}", "ms": f"Masuk ke {bname}"}[lang]
         else:
-            lbl = _floor_label(campus, seg["building"], seg["to_floor"])
-            t = {("stairs", "zh"): f"走楼梯到 {lbl} 层", ("stairs", "en"): f"Take the stairs to level {lbl}",
-                 ("stairs", "ms"): f"Guna tangga ke aras {lbl}", ("lift", "zh"): f"乘电梯到 {lbl} 层",
-                 ("lift", "en"): f"Take the lift to level {lbl}", ("lift", "ms"): f"Naik lif ke aras {lbl}"}[(k, lang)]
-        out[lang] = t
-    return out
+            text = {"zh": f"离开{bname}", "en": f"Exit {bname}", "ms": f"Keluar dari {bname}"}[lang]
+    else:
+        # Walking: "... to X", or "... and arrive at X" on the last step.
+        where = {
+            "zh": f"到达{target}" if is_last else f"到{target}",
+            "en": f"and arrive at {target}" if is_last else f"to {target}",
+            "ms": f"dan tiba di {target}" if is_last else f"ke {target}",
+        }[lang]
+        if seg["building"]:
+            fl = _floor_label(campus, seg["building"], seg["floor"])
+            text = {
+                "zh": f"在{bname} {fl} 层步行约 {length} 米{where}",
+                "en": f"Walk about {length} m on floor {fl} of {bname} {where}",
+                "ms": f"Jalan kira-kira {length} m di aras {fl} {bname} {where}",
+            }[lang]
+        else:
+            text = {
+                "zh": f"沿户外步行约 {length} 米{where}",
+                "en": f"Walk about {length} m outdoors {where}",
+                "ms": f"Jalan kira-kira {length} m di luar {where}",
+            }[lang]
+    if hint:
+        text += f" ({hint})" if lang != "zh" else f"（{hint}）"
+    if is_last and seg["kind"] in ("door", "stairs", "lift"):
+        text += {"zh": f"，到达{target}", "en": f", and arrive at {target}", "ms": f", dan tiba di {target}"}[lang]
+    return text
 
 
-def format_route(campus, node_ids, lang="en"):
-    segments = build_segments(campus, node_ids)
+def build_route(campus: Campus, path: list[str], accessible: bool, lang: str) -> dict:
+    segments = build_segments(campus, path, accessible)
     steps = []
+    for i, seg in enumerate(segments):
+        is_last = i == len(segments) - 1
+        text_all = all_langs(lambda l: _step_text(campus, seg, l, is_last))
+        steps.append({
+            "text": text_all[lang],
+            "text_all": text_all,
+            "node_id": seg["node_ids"][-1],
+            "building": seg["building"],
+            "floor": seg["floor"],
+            "kind": seg["kind"],
+        })
     for seg in segments:
-        end = campus.get_node(seg["node_ids"][-1])
-        steps.append({"text_all": _step_text(campus, seg), "node_id": end["id"],
-                      "building": end["building"], "floor": end["floor"]})
-    dest = campus.get_node(node_ids[-1])
-    steps.append({"text_all": {l: {"zh": "到达{}", "en": "You have arrived at {}",
-                                   "ms": "Anda telah tiba di {}"}[l].format(pick(dest["name"], l))
-                               for l in LANGS},
-                  "node_id": dest["id"], "building": dest["building"], "floor": dest["floor"]})
-    for i, s in enumerate(steps):
-        s["index"] = i
-        s["text"] = pick(s["text_all"], lang)
-    for seg in segments:
-        seg.pop("_hint", None)
-    return {"to": dest["id"], "node_ids": node_ids,
-            "length_m": round(sum(s["length_m"] for s in segments), 1),
-            "segments": segments,
-            "steps": [{k: s[k] for k in ("index", "text", "text_all", "node_id", "building", "floor")}
-                      for s in steps]}
+        seg.pop("_hints", None)
+        seg.pop("_entering", None)
+    length = round(sum(s["length_m"] for s in segments), 1)
+    return {
+        "to": path[-1],
+        "node_ids": path,
+        "length_m": length,
+        "eta_s": int(round(length / campus.walking_speed)),
+        "accessible": accessible,
+        "segments": segments,
+        "steps": steps,
+    }
+
+
+# ---------------------------------------------------------------- entry point
+
+def plan_route(
+    campus: Campus,
+    from_id: str,
+    to_id: Optional[str] = None,
+    to_category: Optional[str] = None,
+    accessible: bool = False,
+    lang: str = "en",
+) -> dict:
+    if lang not in LANGS:
+        lang = "en"
+    if from_id not in campus.nodes:
+        raise ApiError("unknown_node", f"Unknown start node '{from_id}'.", 404)
+    if to_id is not None:
+        if to_id not in campus.nodes:
+            raise ApiError("unknown_node", f"Unknown destination node '{to_id}'.", 404)
+        if to_id == from_id:
+            raise ApiError("same_node", "Start and destination are the same place.", 400)
+        targets = {to_id}
+    else:
+        targets = {
+            nid for nid, n in campus.nodes.items()
+            if n.get("category") == to_category or n.get("type") == to_category
+        }
+        if not targets:
+            raise ApiError("unknown_category", f"No place of category '{to_category}' on this campus.", 404)
+        if from_id in targets:
+            raise ApiError("same_node", "You are already at that kind of place.", 400)
+
+    path = find_path(campus, from_id, targets, accessible)
+    if path is None:
+        if accessible and find_path(campus, from_id, targets, False) is not None:
+            raise ApiError("no_accessible_path", "There is no step-free route to that place.", 404)
+        raise ApiError("no_path", "There is no route to that place.", 404)
+    return build_route(campus, path, accessible, lang)

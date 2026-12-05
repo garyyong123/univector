@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>UniVector · Admin</title>
+  </head>
+  <body class="min-h-screen font-sans">
+    <div class="fixed inset-0 ground-grid opacity-60 pointer-events-none"></div>
+    <header class="h-14 glass-panel topbar-blur border-b border-slate-700/40 flex items-center justify-between px-5 relative z-10">
+      <a href="index.html" class="flex items-center gap-2.5 no-underline">
+        <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-brand to-accent flex items-center justify-center">
+          <i class="fa-solid fa-shield-halved text-white text-sm" aria-hidden="true"></i>
+        </span>
+        <span class="text-sm font-bold text-white" data-i18n="admin.title"></span>
+      </a>
+      <div class="flex items-center gap-3">
+        <div id="lang-slot"></div>
+        <div id="user-slot" class="flex items-center gap-2"></div>
+      </div>
+    </header>
+    <main id="content" class="relative z-10 max-w-5xl mx-auto p-6"></main>
+    <script type="module" src="/src/admin-main.js"></script>
+  </body>
+</html>

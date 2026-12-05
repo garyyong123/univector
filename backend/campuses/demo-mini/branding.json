@@ -1,17 +1,12 @@
 {
-  "name": {
-    "zh": "演示迷你校园",
-    "en": "Demo Mini Campus",
-    "ms": "Kampus Mini Demo"
-  },
+  "name": {"zh": "UniVector 演示校园", "en": "UniVector Demo Campus", "ms": "Kampus Demo UniVector"},
   "short_name": "Demo Mini",
-  "primary_color": "#1e6fd9",
   "logo": "logo.png",
-  "languages": [
-    "zh",
-    "en",
-    "ms"
-  ],
+  "primary_color": "#22d3ee",
+  "accent_color": "#3b82f6",
+  "languages": ["zh", "en", "ms"],
   "default_language": "en",
-  "walking_speed_mps": 1.2
+  "walking_speed_mps": 1.2,
+  "location": "Fictional test campus",
+  "university": {"name": "UniVector Demo University", "country": "Malaysia", "description": "Test fixture for the UniVector template"}
 }

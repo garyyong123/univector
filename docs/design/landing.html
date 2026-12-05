@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CampusGuide - Find Your Way Around Campus</title>
+    <script src="https://res.gemcoder.com/js/reload.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      /* 自定义样式覆盖 */
+      .glass-effect {
+          background: rgba(255, 255, 255, 0.95);
+          backdrop-filter: blur(10px);
+      }
+      .glass-dark {
+          background: rgba(30, 41, 59, 0.8);
+          backdrop-filter: blur(10px);
+      }
+      .hidden-menu {
+          display: none;
+      }
+      .chat-bubble {
+          animation: slideUp 0.3s ease-out;
+      }
+      @keyframes slideUp {
+          from {
+              opacity: 0;
+              transform: translateY(20px);
+          }
+          to {
+              opacity: 1;
+              transform: translateY(0);
+          }
+      }
+    </style>
+  </head>
+  <body class="m-0 p-0 overflow-x-hidden font-sans antialiased">
+    <!-- [MODULE] a7b_导航栏 -->
+    <nav
+      class="fixed top-0 left-0 right-0 z-50 px-6 py-4 flex items-center justify-between"
+    >
+      <!-- Logo区域 -->
+      <div class="flex items-center gap-2">
+        <img
+          src="https://via.placeholder.com/50x50/cccccc/666666?text=50%20%C3%97%2050"
+          alt="CampusGuide Logo"
+          class="w-10 h-10 rounded-full object-cover"
+        />
+        <span class="text-white text-xl font-bold"> Campus3D </span>
+      </div>
+      <!-- 导航菜单 -->
+      <div class="flex items-center gap-8">
+        <!-- Categories 下拉菜单 -->
+        <div class="relative" id="categories-container">
+          <button
+            id="categories-btn"
+            class="text-white flex items-center gap-2 hover:text-gray-200 transition-colors cursor-pointer bg-transparent border-none"
+          >
+            <span> Categories </span>
+            <i
+              class="fas fa-chevron-down text-sm transition-transform duration-300"
+              id="categories-arrow"
+            >
+            </i>
+          </button>
+          <!-- 下拉菜单内容 -->
+          <div
+            id="categories-dropdown"
+            class="hidden-menu absolute top-full mt-2 right-0 w-48 bg-white rounded-lg shadow-xl py-2 z-50"
+          >
+            <a
+              href="#"
+              class="block px-4 py-2 text-gray-700 hover:bg-gray-100 transition-colors"
+            >
+              <i class="fas fa-building mr-2"> </i>
+              Academic Buildings
+            </a>
+            <a
+              href="#"
+              class="block px-4 py-2 text-gray-700 hover:bg-gray-100 transition-colors"
+            >
+              <i class="fas fa-utensils mr-2"> </i>
+              Dining Halls
+            </a>
+            <a
+              href="#"
+              class="block px-4 py-2 text-gray-700 hover:bg-gray-100 transition-colors"
+            >
+              <i class="fas fa-book mr-2"> </i>
+              Libraries
+            </a>
+            <a
+              href="#"
+              class="block px-4 py-2 text-gray-700 hover:bg-gray-100 transition-colors"
+            >
+              <i class="fas fa-parking mr-2"> </i>
+              Parking Areas
+            </a>
+            <a
+              href="#"
+              class="block px-4 py-2 text-gray-700 hover:bg-gray-100 transition-colors"
+            >
+              <i class="fas fa-running mr-2"> </i>
+              Sports Facilities
+            </a>
+          </div>
+        </div>
+        <a
+          href="#"
+          class="text-white hover:text-gray-200 transition-colors no-underline"
+        >
+          About
+        </a>
+        <a
+          href="#"
+          class="text-white hover:text-gray-200 transition-colors no-underline"
+        >
+          Contact
+        </a>
+        <a
+          href="#"
+          class="text-white hover:text-gray-200 transition-colors no-underline"
+        >
+          Interactive Map
+        </a>
+        <!-- 主题切换按钮 -->
+        <button
+          id="theme-toggle"
+          class="w-9 h-9 rounded-full bg-yellow-400 flex items-center justify-center hover:bg-yellow-500 transition-colors cursor-pointer border-none"
+        >
+          <i class="fas fa-lightbulb text-yellow-900"> </i>
+        </button>
+      </div>
+    </nav>
+    <!-- [/MODULE] a7b_导航栏 -- 包含Logo、导航菜单项、分类下拉菜单和主题切换按钮 -->
+    <!-- [MODULE] b2c_主内容区域 -->
+    <main class="relative min-h-screen w-full overflow-hidden">
+      <!-- 背景图片 -->
+      <div class="absolute inset-0 z-0">
+        <img
+          src="https://design.gemcoder.com/staticResource/echoAiSystemImages/b24943328f01a6aa1641bb39bc795e90.png"
+          alt="Campus Background"
+          class="w-full h-full object-cover"
+        />
+        <!-- 深色遮罩层 -->
+        <div class="absolute inset-0 bg-slate-900/60"></div>
+      </div>
+      <!-- 内容容器 -->
+      <div
+        class="relative z-10 flex flex-col items-center justify-center min-h-screen px-4 pt-20 pb-32"
+      >
+        <!-- [MODULE] c4d_主内容区域:AI标签 -->
+        <div
+          class="glass-dark px-6 py-2.5 rounded-full mb-6 flex items-center gap-2"
+        >
+          <i class="fas fa-bolt text-yellow-400"> </i>
+          <span class="text-white text-sm font-medium">
+            Powered by Claude Code and Gemini
+          </span>
+        </div>
+        <!-- [/MODULE] c4d_主内容区域:AI标签 -- 显示AI导航功能标签 -->
+        <!-- [MODULE] d5e_主内容区域:标题区域 -->
+        <h1
+          class="text-5xl md:text-6xl font-bold text-white text-center mb-4 max-w-4xl leading-tight"
+        >
+          Find Your Way Around Campus
+        </h1>
+        <p
+          class="text-xl md:text-2xl text-gray-200 text-center mb-12 max-w-3xl leading-relaxed"
+        >
+          Never get lost again. Discover the smartest way to navigate your
+          university.
+        </p>
+        <!-- [/MODULE] d5e_主内容区域:标题区域 -- 包含主标题和副标题 -->
+        <!-- [MODULE] e6f_主内容区域:搜索框 -->
+        <div class="w-full max-w-2xl mb-8">
+          <div
+            class="glass-effect rounded-full shadow-2xl flex items-center px-6 py-4 gap-4"
+          >
+            <!-- 搜索图标 -->
+            <i class="fas fa-search text-blue-600 text-xl"> </i>
+            <!-- 输入框 -->
+            <input
+              type="text"c
+              placeholder="Search for a location..."
+              class="flex-1 outline-none bg-transparent text-gray-800 text-lg placeholder-gray-400 border-none"
+            />
+            <!-- 右侧操作区 -->
+            <div class="flex items-center gap-4">
+              <!-- 语音输入 -->
+              <button
+                class="w-10 h-10 rounded-full hover:bg-gray-100 flex items-center justify-center transition-colors cursor-pointer border-none bg-transparent"
+              >
+                <i class="fas fa-microphone text-blue-600"> </i>
+              </button>
+              <!-- 语言选择 -->
+              <div
+                class="flex items-center gap-2 text-blue-600 font-semibold cursor-pointer"
+              >
+                <span> EN </span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- [/MODULE] e6f_主内容区域:搜索框 -- 包含搜索输入框、语音输入按钮和语言选择器 -->
+        <!-- [MODULE] f7g_主内容区域:快捷操作按钮 -->
+        <div class="flex items-center gap-6">
+          <!-- 位置按钮 -->
+          <button
+            class="w-14 h-14 rounded-full glass-dark border border-white/20 flex items-center justify-center hover:bg-white/10 transition-all cursor-pointer group"
+          >
+            <i
+              class="fas fa-map-marker-alt text-white text-xl group-hover:scale-110 transition-transform"
+            >
+            </i>
+          </button>
+          <!-- 导航按钮 -->
+          <button
+            class="w-14 h-14 rounded-full glass-dark border border-white/20 flex items-center justify-center hover:bg-white/10 transition-all cursor-pointer group"
+          >
+            <i
+              class="fas fa-location-arrow text-white text-xl group-hover:scale-110 transition-transform"
+            >
+            </i>
+          </button>
+          <!-- 历史按钮 -->
+          <button
+            class="w-14 h-14 rounded-full glass-dark border border-white/20 flex items-center justify-center hover:bg-white/10 transition-all cursor-pointer group"
+          >
+            <i
+              class="fas fa-clock text-white text-xl group-hover:scale-110 transition-transform"
+            >
+            </i>
+          </button>
+        </div>
+        <!-- [/MODULE] f7g_主内容区域:快捷操作按钮 -- 包含位置、导航和历史三个圆形快捷按钮 -->
+      </div>
+      <!-- 徽章 -->
+      <div class="absolute top-24 right-8 z-20">
+        <div
+          class="w-24 h-24 rounded-full bg-black border-2 border-white flex items-center justify-center rotate-12 shadow-2xl"
+        >
+          <div class="text-center -rotate-12">
+            <img
+              src="https://via.placeholder.com/50x50/cccccc/666666?text=50%20%C3%97%2050"
+              alt="Support"
+            />
+            <div class="text-[7px] text-white font-bold tracking-wider mt-1">
+              MADE BY ECT
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <!-- [/MODULE] b2c_主内容区域 -- 包含背景图、标题、搜索框和快捷操作按钮 -->
+    <!-- [MODULE] g8h_帮助聊天组件 -->
+    <div id="help-widget" class="fixed bottom-6 right-6 z-50 chat-bubble">
+      <div class="bg-white rounded-3xl shadow-2xl p-5 w-72">
+        <!-- 头部 -->
+        <div class="flex items-center gap-3 mb-4">
+          <div
+            class="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center overflow-hidden"
+          >
+            <img
+              src="https://design.gemcoder.com/staticResource/echoAiSystemImages/92985b9ba6d7f414bb4fab994e6f41e6.png"
+              alt="Support"
+              class="w-full h-full object-cover"
+            />
+          </div>
+          <span class="font-semibold text-gray-800"> Need help? </span>
+        </div>
+        <!-- 操作按钮 -->
+        <button
+          class="w-full bg-black text-white rounded-full py-3 px-4 flex items-center justify-center gap-2 hover:bg-gray-900 transition-colors cursor-pointer border-none"
+        >
+          <i class="fas fa-phone-alt"> </i>
+          <span class="font-medium"> Start a call </span>
+        </button>
+      </div>
+    </div>
+    <!-- [/MODULE] g8h_帮助聊天组件 -- 右下角浮动帮助组件，包含头像和开始通话按钮 -->
+    <!-- [JSMOD] i9j_导航栏交互逻辑 -->
+    <script id="nav-script">
+      document.addEventListener('DOMContentLoaded', function () {
+        var categoriesBtn = document.getElementById('categories-btn');
+        var categoriesDropdown = document.getElementById('categories-dropdown');
+        var categoriesArrow = document.getElementById('categories-arrow');
+        // 切换下拉菜单显示状态
+        categoriesBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var isHidden = categoriesDropdown.classList.contains('hidden-menu');
+          if (isHidden) {
+            categoriesDropdown.classList.remove('hidden-menu');
+            categoriesArrow.style.transform = 'rotate(180deg)';
+          } else {
+            categoriesDropdown.classList.add('hidden-menu');
+            categoriesArrow.style.transform = 'rotate(0deg)';
+          }
+        });
+        // 点击其他地方关闭下拉菜单
+        document.addEventListener('click', function (e) {
+          if (!categoriesDropdown.contains(e.target) && !categoriesBtn.contains(e.target)) {
+            categoriesDropdown.classList.add('hidden-menu');
+            categoriesArrow.style.transform = 'rotate(0deg)';
+          }
+        });
+      });
+    </script>
+    <!-- [/JSMOD] i9j_导航栏交互逻辑 -- 处理Categories下拉菜单的展开和收起交互 -->
+    <!-- [JSMOD] k1l_主题切换逻辑 -->
+    <script id="theme-script">
+      document.addEventListener('DOMContentLoaded', function () {
+        var themeToggle = document.getElementById('theme-toggle');
+        var isDarkMode = true;
+        themeToggle.addEventListener('click', function () {
+          isDarkMode = !isDarkMode;
+          if (isDarkMode) {
+            themeToggle.innerHTML = '<i class="fas fa-lightbulb text-yellow-900"></i>';
+            themeToggle.className = 'w-9 h-9 rounded-full bg-yellow-400 flex items-center justify-center hover:bg-yellow-500 transition-colors cursor-pointer border-none';
+          } else {
+            themeToggle.innerHTML = '<i class="fas fa-moon text-white"></i>';
+            themeToggle.className = 'w-9 h-9 rounded-full bg-slate-800 flex items-center justify-center hover:bg-slate-700 transition-colors cursor-pointer border-none';
+          }
+        });
+      });
+    </script>
+    <!-- [/JSMOD] k1l_主题切换逻辑 -- 处理亮色/暗色主题切换按钮的点击事件和图标变化 -->
+    <!-- [JSMOD] m2n_搜索框交互逻辑 -->
+    <script id="search-script">
+      document.addEventListener('DOMContentLoaded', function () {
+        var searchInput = document.querySelector('input[type="text"]');
+        searchInput.addEventListener('focus', function () {
+          this.parentElement.style.boxShadow = '0 25px 50px -12px rgba(0, 0, 0, 0.4)';
+          this.parentElement.style.transform = 'scale(1.02)';
+          this.parentElement.style.transition = 'all 0.3s ease';
+        });
+        searchInput.addEventListener('blur', function () {
+          this.parentElement.style.boxShadow = '0 25px 50px -12px rgba(0, 0, 0, 0.25)';
+          this.parentElement.style.transform = 'scale(1)';
+        });
+        // 搜索功能模拟
+        searchInput.addEventListener('keypress', function (e) {
+          if (e.key === 'Enter' && this.value.trim()) {
+            alert("Searching for:" + this.value);
+          }
+        });
+      });
+    </script>
+    <!-- [/JSMOD] m2n_搜索框交互逻辑 -- 处理搜索框的聚焦样式变化和回车搜索功能 -->
+    <!-- [JSMOD] o3p_快捷按钮交互逻辑 -->
+    <script id="quick-actions-script">
+      document.addEventListener('DOMContentLoaded', function () {
+        var quickButtons = document.querySelectorAll('.group');
+        quickButtons.forEach(function (btn, index) {
+          btn.addEventListener('click', function () {
+            var actions = ['Location Services', 'Navigation Mode', 'Recent History'];
+            alert(actions[index] + "activated!");
+          });
+        });
+      });
+    </script>
+    <!-- [/JSMOD] o3p_快捷按钮交互逻辑 -- 处理三个快捷操作按钮（位置、导航、历史）的点击事件 -->
+    <!-- [JSMOD] q4r_帮助组件交互逻辑 -->
+    <script id="help-script">
+      document.addEventListener('DOMContentLoaded', function () {
+        var startCallBtn = document.querySelector('#help-widget button');
+        startCallBtn.addEventListener('click', function () {
+          alert('Initiating support call...');
+        });
+      });
+    </script>
+    <!-- [/JSMOD] q4r_帮助组件交互逻辑 -- 处理帮助组件中"Start a call"按钮的点击事件 -->
+  </body>
+</html>

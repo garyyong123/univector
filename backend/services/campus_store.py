@@ -1,123 +1,190 @@
-"""In-memory campus packs.
+"""In-memory campus store.
 
-load_all() runs once at startup and loads every folder under campuses/ that contains
-campus.json + branding.json. Each pack becomes a Campus object with its own indexes;
-services receive the Campus object, so nothing depends on a global "current campus".
+At startup every *published* campus is loaded from MySQL into a Campus object.
+All later service functions take a Campus object and never query the database themselves.
 """
-import json
+from dataclasses import dataclass, field
 from pathlib import Path
+from threading import RLock
+from typing import Any, Callable, Optional
 
-REQUIRED_FILES = ("campus.json", "branding.json")
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
-_campuses = {}  # campus_id -> Campus
+from db.models import Campus as CampusRow
+from services.campus_pack import campus_to_dict
 
 
+@dataclass
 class Campus:
-    """One loaded campus pack: data + branding + lookup indexes (read-only after load)."""
+    slug: str
+    campus_id: int
+    status: str
+    is_default: bool
+    branding: dict
+    pack_dir: Path
+    model: Optional[str]
+    buildings: list[dict]
+    nodes: dict[str, dict]            # node id -> node (pack format)
+    edges: list[dict]
+    landmarks: list[dict]
+    buildings_by_id: dict[str, dict] = field(default_factory=dict)
+    landmarks_by_id: dict[str, dict] = field(default_factory=dict)
+    # adjacency list: node id -> [(neighbour id, edge)]; edges are undirected
+    adj: dict[str, list[tuple[str, dict]]] = field(default_factory=dict)
 
-    def __init__(self, campus_id, folder):
-        self.id = campus_id
-        self.dir = Path(folder)
-        self.data = _read_json(self.dir / "campus.json")
-        self.branding = _read_json(self.dir / "branding.json")
-        self.nodes = {n["id"]: n for n in self.data["nodes"]}
-        self.edges = {frozenset((e["from"], e["to"])): e for e in self.data["edges"]}
-        self.landmarks = {l["id"]: l for l in self.data["landmarks"]}
-        self.buildings = {b["id"]: b for b in self.data["buildings"]}
-        # Adjacency list for graph services: node_id -> [(neighbour_id, edge), ...]
-        self.adjacency = {nid: [] for nid in self.nodes}
-        for e in self.data["edges"]:
-            self.adjacency[e["from"]].append((e["to"], e))
-            self.adjacency[e["to"]].append((e["from"], e))
-        # Per-pack folders
-        self.refs_dir = self.dir / "landmark_refs"
-        self.test_dir = self.dir / "test"
-        self.test_signs_dir = self.dir / "test_signs"
-        # CLIP reference index (ref_index.npz) is loaded here once that step exists.
-        self.ref_index = None
+    @classmethod
+    def from_pack_dict(cls, row: CampusRow, data: dict, branding: dict, pack_dir: Path) -> "Campus":
+        nodes = {n["id"]: n for n in data["nodes"]}
+        adj: dict[str, list[tuple[str, dict]]] = {nid: [] for nid in nodes}
+        for e in data["edges"]:
+            adj[e["from"]].append((e["to"], e))
+            adj[e["to"]].append((e["from"], e))
+        return cls(
+            slug=row.slug,
+            campus_id=row.campus_id,
+            status=row.status,
+            is_default=row.is_default,
+            branding=branding,
+            pack_dir=pack_dir,
+            model=data.get("model"),
+            buildings=data["buildings"],
+            nodes=nodes,
+            edges=data["edges"],
+            landmarks=data["landmarks"],
+            buildings_by_id={b["id"]: b for b in data["buildings"]},
+            landmarks_by_id={lm["id"]: lm for lm in data["landmarks"]},
+            adj=adj,
+        )
 
-    # --- lookups ---
-    def has_node(self, node_id):
-        return node_id in self.nodes
+    @property
+    def languages(self) -> list[str]:
+        return list(self.branding.get("languages") or ["en"])
 
-    def get_node(self, node_id):
-        return self.nodes.get(node_id)
+    @property
+    def walking_speed(self) -> float:
+        return float(self.branding.get("walking_speed_mps") or 1.2)
 
-    def all_nodes(self):
-        return list(self.nodes.values())
-
-    def get_edge(self, a, b):
-        return self.edges.get(frozenset((a, b)))
-
-    def has_landmark(self, landmark_id):
-        return landmark_id in self.landmarks
-
-    def all_landmarks(self):
-        return list(self.landmarks.values())
-
-    def get_building(self, building_id):
-        return self.buildings.get(building_id)
-
-    def nodes_by_category(self, category):
-        return [n for n in self.nodes.values() if n.get("category") == category]
-
-    def require_nodes(self, node_ids):
-        """Guard for AI/mock output: every returned place must exist in this campus.json."""
-        missing = [n for n in node_ids if n not in self.nodes]
-        if missing:
-            raise ValueError(f"Unknown node ids in campus {self.id}: {missing}")
-        return node_ids
-
-    # --- API views ---
-    def logo_url(self):
-        return f"/api/campus/logo?campus={self.id}" if self.branding.get("logo") else None
-
-    def summary(self, is_default=False):
-        """Entry for GET /api/campuses."""
-        b = self.branding
-        return {"id": self.id, "name": b["name"], "short_name": b.get("short_name", self.id),
-                "primary_color": b.get("primary_color"), "logo_url": self.logo_url(),
-                "default": is_default}
-
-    def full(self):
-        """Body for GET /api/campus: campus.json plus a "branding" field."""
-        return {**self.data, "branding": self.branding}
+    def to_json(self) -> dict[str, Any]:
+        """Full campus for the 3D scene (GET /api/campus)."""
+        return {
+            "slug": self.slug,
+            "model": self.model,
+            "buildings": self.buildings,
+            "nodes": list(self.nodes.values()),
+            "edges": self.edges,
+            "landmarks": self.landmarks,
+            "branding": self.branding,
+        }
 
 
-def _read_json(path):
-    with open(path, encoding="utf-8") as f:
-        return json.load(f)
+class CampusStore:
+    """Holds the published campuses. One instance per Flask app (app.extensions['campus_store'])."""
+
+    def __init__(self, session_factory: Callable[[], Session], campuses_dir: Path):
+        self._session_factory = session_factory
+        self.campuses_dir = Path(campuses_dir)
+        self._campuses: dict[str, Campus] = {}
+        self._default: Optional[str] = None
+        self._lock = RLock()
+
+    # -- loading
+    def _build(self, session: Session, row: CampusRow) -> Campus:
+        data, branding = campus_to_dict(session, row)
+        return Campus.from_pack_dict(row, data, branding, self.campuses_dir / row.slug)
+
+    def load_all(self) -> None:
+        session = self._session_factory()
+        try:
+            rows = session.scalars(
+                select(CampusRow).where(CampusRow.status == "published").order_by(CampusRow.slug)
+            ).all()
+            campuses = {row.slug: self._build(session, row) for row in rows}
+        finally:
+            session.close()
+        with self._lock:
+            self._campuses = campuses
+            self._refresh_default()
+
+    def reload_campus(self, slug: str) -> Optional[Campus]:
+        """Re-read one campus (after import / publish / unpublish). Returns it if published."""
+        session = self._session_factory()
+        try:
+            row = session.scalar(select(CampusRow).where(CampusRow.slug == slug))
+            campus = self._build(session, row) if row is not None and row.status == "published" else None
+            # the default flag may have moved to / from another campus
+            defaults = set(session.scalars(select(CampusRow.slug).where(CampusRow.is_default.is_(True))))
+        finally:
+            session.close()
+        with self._lock:
+            if campus is None:
+                self._campuses.pop(slug, None)
+            else:
+                self._campuses[slug] = campus
+            for c in self._campuses.values():
+                c.is_default = c.slug in defaults
+            self._refresh_default()
+        return campus
+
+    def load_unpublished(self, slug: str) -> Optional[Campus]:
+        """Admins may preview a draft / archived campus; it is read on demand and not cached."""
+        session = self._session_factory()
+        try:
+            row = session.scalar(select(CampusRow).where(CampusRow.slug == slug))
+            return self._build(session, row) if row is not None else None
+        finally:
+            session.close()
+
+    def _refresh_default(self) -> None:
+        defaults = [c.slug for c in self._campuses.values() if c.is_default]
+        if defaults:
+            self._default = defaults[0]
+        else:
+            self._default = min(self._campuses) if self._campuses else None
+
+    # -- queries
+    def get_campus(self, slug: str) -> Optional[Campus]:
+        return self._campuses.get(slug)
+
+    def list_campuses(self) -> list[Campus]:
+        return [self._campuses[s] for s in sorted(self._campuses)]
+
+    def default_slug(self) -> Optional[str]:
+        return self._default
 
 
-def load_all(campuses_dir):
-    """Load every valid pack folder. Returns {campus_id: Campus}."""
-    global _campuses
-    loaded = {}
-    for folder in sorted(Path(campuses_dir).iterdir()):
-        if not folder.is_dir():
-            continue
-        if not all((folder / f).is_file() for f in REQUIRED_FILES):
-            print(f"[campus_store] skipping {folder.name}: needs {', '.join(REQUIRED_FILES)}")
-            continue
-        loaded[folder.name] = Campus(folder.name, folder)
-    if not loaded:
-        raise RuntimeError(f"No campus packs found in {campuses_dir}")
-    _campuses = loaded
-    return loaded
+# Module-level helpers so services can call get_campus(slug) etc. without passing the store around.
+_store: Optional[CampusStore] = None
 
 
-def get_campus(campus_id):
-    """Campus object for an id, or None if unknown."""
-    return _campuses.get(campus_id)
+def init_store(store: CampusStore) -> CampusStore:
+    global _store
+    _store = store
+    store.load_all()
+    return store
 
 
-def list_campuses(default_id=None):
-    """Summaries of all packs; the one whose id == default_id gets "default": true."""
-    return [c.summary(c.id == default_id) for c in _campuses.values()]
+def _require_store() -> CampusStore:
+    if _store is None:
+        raise RuntimeError("campus store not initialised")
+    return _store
 
 
-def pick(ml, lang):
-    """Pick a language from a {"zh","en","ms"} object, falling back to en."""
-    if not ml:
-        return ""
-    return ml.get(lang) or ml.get("en") or ""
+def get_campus(slug: str) -> Optional[Campus]:
+    return _require_store().get_campus(slug)
+
+
+def list_campuses() -> list[Campus]:
+    return _require_store().list_campuses()
+
+
+def default_slug() -> Optional[str]:
+    return _require_store().default_slug()
+
+
+def reload_campus(slug: str) -> Optional[Campus]:
+    return _require_store().reload_campus(slug)
+
+
+def get_store() -> CampusStore:
+    return _require_store()

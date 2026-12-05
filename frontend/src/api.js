@@ -1,71 +1,110 @@
-// Every backend call lives here. All paths are relative (/api/...) and proxied by Vite in dev.
-import { useStore } from './store.js'
+// Every backend call goes through this file.
+// - adds ?campus=<slug> automatically (from the store) for campus endpoints
+// - sends cookies (credentials: 'include') so the Flask session works
+// - aborts after 15 seconds
+// - normalises every failure to an ApiError {code, message, status}
+import { getState } from './store.js';
 
-// Append ?campus=<campusId> (from the store) to an /api path.
-export function withCampus(path) {
-  const campusId = useStore.getState().campusId
-  if (!campusId) return path
-  const url = new URL(path, window.location.origin)
-  url.searchParams.set('campus', campusId)
-  return url.pathname + url.search
-}
+const TIMEOUT_MS = 15000;
 
-async function request(path, options = {}) {
-  const res = await fetch(withCampus(path), options)
-  const body = await res.json().catch(() => null)
-  if (!res.ok) {
-    const err = new Error(body?.error || `HTTP ${res.status}`)
-    err.code = body?.code
-    err.status = res.status
-    throw err
+export class ApiError extends Error {
+  constructor(code, message, status = 0) {
+    super(message);
+    this.code = code;
+    this.status = status;
   }
-  return body
 }
 
-const postJson = (path, data) =>
-  request(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
-
-const postForm = (path, fields) => {
-  const form = new FormData()
-  for (const [k, v] of Object.entries(fields)) form.append(k, v)
-  return request(path, { method: 'POST', body: form })
+function buildUrl(path, { query = {}, campus = true } = {}) {
+  const url = new URL(`/api${path}`, location.origin);
+  const slug = getState().campus;
+  if (campus && slug) url.searchParams.set('campus', slug);
+  for (const [k, v] of Object.entries(query)) {
+    if (v !== undefined && v !== null) url.searchParams.set(k, v);
+  }
+  return url.pathname + url.search;
 }
 
-export const getCampuses = () => request('/api/campuses')
+async function request(path, { method = 'GET', json, form, query, campus = true } = {}) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const init = { method, credentials: 'include', signal: controller.signal, headers: {} };
+  if (json !== undefined) {
+    init.headers['Content-Type'] = 'application/json';
+    init.body = JSON.stringify(json);
+  } else if (form !== undefined) {
+    init.body = form; // FormData: the browser sets the multipart boundary
+  }
 
-// campus.json of the current campus plus a "branding" field.
-export const getCampus = () => request('/api/campus')
+  let response;
+  try {
+    response = await fetch(buildUrl(path, { query, campus }), init);
+  } catch (err) {
+    if (err.name === 'AbortError') throw new ApiError('timeout', 'The server took too long to answer.');
+    throw new ApiError('network_error', 'Cannot reach the server.');
+  } finally {
+    clearTimeout(timer);
+  }
 
-export const logoUrl = () => withCampus('/api/campus/logo')
-
-// Photo localisation: file is a File/Blob.
-export const locateByImage = (file) => postForm('/api/locate', { image: file })
-
-// Text localisation.
-export const locateByText = (text, lang) => postJson('/api/locate', { text, lang })
-
-export const parseDestination = (text, lang, currentNode) =>
-  postJson('/api/destination', { text, lang, ...(currentNode ? { current_node: currentNode } : {}) })
-
-// Pass either { to } or { toCategory }.
-export const getRoute = ({ from, to, toCategory, accessible = false, lang = 'en' }) =>
-  postJson('/api/route', {
-    from,
-    ...(to ? { to } : { to_category: toCategory }),
-    accessible,
-    lang,
-  })
-
-// audio: Blob from MediaRecorder (webm/ogg/mp4/wav).
-export const transcribe = (audio, filename = 'speech.webm') => {
-  const form = new FormData()
-  form.append('audio', audio, filename)
-  return request('/api/speech', { method: 'POST', body: form })
+  let body = null;
+  const type = response.headers.get('Content-Type') || '';
+  if (type.includes('application/json')) {
+    body = await response.json().catch(() => null);
+  }
+  if (!response.ok) {
+    const err = body?.error;
+    throw new ApiError(err?.code || `http_${response.status}`, err?.message || response.statusText, response.status);
+  }
+  return body;
 }
 
-export const refImageUrl = (landmarkId, filename) => withCampus(`/api/refs/${landmarkId}/${filename}`)
+// ---- campus
+export const health = () => request('/health', { campus: false });
+export const listCampuses = (all = false) => request('/campuses', { campus: false, query: { all: all ? 1 : undefined } });
+export const getCampus = () => request('/campus');
+export const getRefs = () => request('/refs');
 
-// DEV_MODE only
-export const devUploadRef = (landmarkId, split, image) =>
-  postForm('/api/dev/ref_upload', { landmark_id: landmarkId, split, image })
-export const devListTestImages = () => request('/api/dev/test_images')
+// ---- navigation (AI endpoints; mocks for now)
+export const locateText = (text, lang) => request('/locate', { method: 'POST', json: { text, lang } });
+export function locateImage(file) {
+  const form = new FormData();
+  form.append('image', file);
+  return request('/locate', { method: 'POST', form });
+}
+export const destination = (text, lang, currentNode) =>
+  request('/destination', { method: 'POST', json: { text, lang, current_node: currentNode ?? undefined } });
+export const route = (payload) => request('/route', { method: 'POST', json: payload });
+export function speech(blob, filename = 'speech.webm') {
+  const form = new FormData();
+  form.append('audio', blob, filename);
+  return request('/speech', { method: 'POST', form });
+}
+
+// ---- auth
+export const register = (username, email, password) =>
+  request('/auth/register', { method: 'POST', json: { username, email, password }, campus: false });
+export const login = (username, password) =>
+  request('/auth/login', { method: 'POST', json: { username, password }, campus: false });
+export const logout = () => request('/auth/logout', { method: 'POST', campus: false });
+export async function me() {
+  try {
+    return await request('/auth/me', { campus: false });
+  } catch (err) {
+    if (err.status === 401) return null; // guest
+    throw err;
+  }
+}
+
+// ---- personal data (logged in)
+export const getSettings = () => request('/me/settings', { campus: false });
+export const saveSettings = (patch) => request('/me/settings', { method: 'PUT', json: patch, campus: false });
+export const getFavourites = () => request('/me/favourites');
+export const addFavourite = (target) => request('/me/favourites', { method: 'POST', json: target });
+export const removeFavourite = (id) => request(`/me/favourites/${encodeURIComponent(id)}`, { method: 'DELETE', campus: false });
+export const getRecent = () => request('/me/recent');
+
+// ---- admin
+export const adminCampuses = () => request('/admin/campuses', { campus: false });
+
+// ---- dev tools
+export const devTestImages = () => request('/dev/test_images');

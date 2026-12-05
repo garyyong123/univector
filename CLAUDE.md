@@ -1,113 +1,204 @@
-# CLAUDE.md — Pathfinder (campus navigator template)
+# CLAUDE.md — UniVector
 
-Hackathon prototype: reusable web campus navigator template (photo / text / voice localisation → destination in zh/en/ms → 3D route across outdoors, buildings and floors).
-Priority: it runs end to end and the interfaces below stay stable. Every module follows this contract; change it only by agreement and update this file.
+UniVector is an AI campus navigation web app (Malaysia AI Hackathon 2026): outdoor + multi-floor indoor routes in 3D, located by photo / text / voice, in Chinese, English and Malay — built as a **template** where any school works by swapping in a campus pack.
 
-Stack (do not change): React + Vite (JS), Tailwind, Lucide React, Three.js + @react-three/fiber + @react-three/drei, zustand · Python 3.11, Flask + flask-cors, REST under /api · one campus pack per school under backend/campuses/<campus_id>/, all loaded into memory at startup; no database server · no DB, no Docker, no login, no TypeScript.
+**Never `git commit` or `git push` automatically. The user commits and pushes themselves.**
 
-## Shared contract (copy verbatim into CLAUDE.md)
+## Tech stack (do not change without agreement)
+- Frontend: plain JavaScript (no React/Vue/any framework), Vite multi-page (`index.html` landing, `map.html` navigation, `admin.html` admin), `three` (npm), Tailwind CSS 3 (npm + PostCSS), `@fortawesome/fontawesome-free` (npm). **No CDNs.**
+- Backend: Python 3.11+, Flask 3, SQLAlchemy 2.x + PyMySQL, python-dotenv, pytest.
+- Database: MySQL / MariaDB (XAMPP), utf8mb4 tables and connections. Tests fall back to in-memory SQLite.
+- Dev: Vite (5173) proxies `/api` to Flask (127.0.0.1:5000).
+- Browser only: no PWA, service worker, Capacitor, Electron or app packaging. A phone browser is enough.
 
-### Template: campus packs
-- The product is a template: everything school-specific lives in a campus pack, and switching schools means switching packs, with no code changes.
-- Pack layout: backend/campuses/<campus_id>/ containing campus.json, branding.json, landmark_refs/, test/, test_signs/, models/ (GLB), logo.png, ref_index.npz, campus_summary.md, plots/.
-- branding.json: {"name": {"zh": "...", "en": "...", "ms": "..."}, "short_name": "...", "primary_color": "#1e6fd9", "logo": "logo.png", "languages": ["zh", "en", "ms"], "default_language": "en", "walking_speed_mps": 1.2}
-- All packs load at startup, each with its own graph and CLIP index. The default pack comes from the CAMPUS_ID environment variable; every endpoint (including /api/refs and /api/dev/*) accepts an optional ?campus=<id>.
-- GET /api/campuses → [{"id": "...", "name": {...}, "short_name": "...", "primary_color": "...", "logo_url": "...", "default": true|false}] (default is true only for the CAMPUS_ID pack); GET /api/campus?campus=<id> returns campus.json plus a "branding" field.
-- The frontend picks the campus from ?campus=<id> (no ?campus= → the pack with "default": true) and takes the title, colours, logo and languages from branding. No component, prompt template or test hard-codes a school name.
-- Paths: if a later prompt mentions backend/data/<file> for anything per-campus (campus.json, landmark_refs, test, test_signs, ref_index.npz, campus_summary.md, plots), use backend/campuses/<campus_id>/<file> instead.
-- Any URL the backend returns for direct use in <img src> or similar (ref_image, logo_url, dev test image urls) always includes ?campus=<id>, e.g. /api/refs/L01/0.png?campus=demo-mini, because the browser fetches it without going through src/api.js.
-- Tools take the campus id as an argument, e.g. python backend/tools/validate_campus.py xmum-demo.
+## Layout
+```
+CLAUDE.md README.md .env.example .gitignore .gitattributes pytest.ini
+docs/design/            landing.html, navigation.html — the look both pages follow (navigation.html is truncated)
+backend/
+  app.py                create_app() factory; `python backend/app.py` runs the dev server
+  config.py             settings from env / .env
+  db/models.py          SQLAlchemy models (12 tables)    db/session.py  engine + sessions
+  db/schema.sql         generated CREATE statements (phpMyAdmin); regenerate: init_db.py --schema
+  api/                  blueprints: campus, locate, destination, route, speech, auth, me, dev, admin
+                        api/__init__.py: ApiError, get_request_campus(), campus_file_url()
+  services/             campus_store.py (in-memory Campus objects), campus_pack.py (validate/import/export),
+                        auth.py (users, lockout, decorators), locate.py / destination.py / routing.py (MOCKS),
+                        matching.py (string matching = non-AI fallback), history.py, text.py
+  tools/                init_db.py, import_campus.py, export_campus.py, create_admin.py (thin CLIs)
+  campuses/demo-mini/   tiny hand-written test campus — test data, do not change
+  tests/                pytest
+frontend/
+  index.html map.html admin.html vite.config.js tailwind.config.js postcss.config.js
+  src/api.js            the ONLY place that calls the backend
+  src/store.js          global state: getState / setState / subscribe
+  src/i18n.js           t(key), pickText(multilingual), applyI18n()
+  src/ui/               dom helpers, branding, header (lang switcher, login modal)
+  src/scene/ src/admin/ src/voice/   filled by later modules (see their README.md)
+```
+Mocks live in `services/`; `api/` only parses and validates. Later modules replace service internals, never the endpoint format.
 
-### Coordinates and floors
-- Units: metres. x points east, y points north, origin at the south-west corner of the campus.
-- Floors are integers: -1 = basement (B), 0 = ground (G), 1, 2, 3… are upper floors. Display labels come from building.floor_labels, e.g. {"-1":"B","0":"G","1":"1"}.
-- Outdoor nodes: building is null and floor is 0.
-- Three.js mapping: world.x = x, world.z = -y, world.y = floor * FLOOR_HEIGHT (FLOOR_HEIGHT = 4). The exploded indoor view multiplies by EXPLODE_FACTOR, which the frontend controls.
+## Coordinates and data rules
+- Metres. **x points east, y points north.** Floor is an integer: -1 = B, 0 = G, 1 = level 1, … Display names come from `building.floor_labels`.
+- Three.js mapping: `world.x = x`, `world.z = -y`, `world.y = floor × 4` (× `EXPLODE_FACTOR` in the exploded indoor view).
+- Node types: `room, entrance, junction, stairs, lift, toilet, facility, landmark, outdoor`.
+- Edge kinds: `walk, stairs, lift, door`. Every edge has `length_m` and `accessible`. Edges are undirected.
+  Different floors connect **only** through `stairs` or `lift`; inside (node.building set) and outside (building null) connect **only** through `door`.
+- Every user-facing name / description / hint is a multilingual object `{zh, en, ms}`; only the languages in that school's `branding.languages` are required.
+- **AI may only pick places from a candidate list, never invent them** (every node_id an AI returns must exist in the campus). **Every AI feature has a non-AI fallback** when it fails (string matching, pick-from-list, type instead of speak).
+- Looks: each building's / landmark's 3D appearance is a GLB made with Hi3D (`model`). Navigation uses only footprints and nodes; models are only for looks. When `model` is null or fails to load, the frontend extrudes the footprint instead. Hi3D models have no interiors: indoor floors are always generated by code.
 
-### campus.json structure
-{
-  "meta": {"name": "XMUM (fictional demo campus)", "version": 1},
-  "buildings": [
-    {"id": "B1", "name": {"zh": "B1 栋", "en": "Block B1", "ms": "Blok B1"},
-     "footprint": [[x, y], ...],          // polygon, counter-clockwise
-     "floors": [-1, 0, 1, 2, 3],
-     "floor_labels": {"-1": "B", "0": "G", "1": "1", "2": "2", "3": "3"},
-     "entrances": ["B1_0_entrance_main"], // entrance node ids
-     "has_indoor": true,
-     "height_m": 18}
-  ],
-  "nodes": [
-    {"id": "B1_1_109",
-     "type": "room",          // room | entrance | junction | stairs | lift | toilet | facility | landmark | outdoor
-     "name": {"zh": "包裹房", "en": "Parcel Room", "ms": "Bilik Bungkusan"},
-     "aliases": ["拿包裹", "parcel", "109"],
-     "building": "B1", "floor": 1, "x": 120.5, "y": 80.0,
-     "room_number": "109",   // rooms only
-     "category": "parcel",    // optional: toilet | parcel | clinic | atm | canteen | library | office | lecture_hall | prayer_room | gym | cafe | minimart
-     "landmark_id": null}     // for landmark nodes, the landmarks[].id
-  ],
-  "edges": [
-    {"from": "B1_1_c01", "to": "B1_1_109", "length_m": 6.0,
-     "kind": "walk",          // walk | stairs | lift | door
-     "accessible": true,      // false for stairs and steps
-     "hint": {"zh": "经过布告栏", "en": "past the notice board", "ms": "melepasi papan kenyataan"}}  // optional
-  ],
-  "landmarks": [
-    {"id": "L01", "node_id": "OUT_L01",
-     "name": {"zh": "...", "en": "...", "ms": "..."}, "aliases": ["..."],
-     "description": {"zh": "...", "en": "Red fountain outside the D6 dining hall", "ms": "..."},
-     "model": null,           // e.g. "landmarks/L01.glb"; when null the frontend draws a placeholder shape
-     "color": "#d94a3a", "shape": "fountain"}
-  ],
-  "areas": [                    // OPTIONAL, drawing only (never routed on): ground patches for plots / 3D
-    {"id": "lake", "kind": "water",   // water | lawn | court | plaza
-     "polygon": [[x, y], ...],        // counter-clockwise
-     "name": {"zh": "...", "en": "...", "ms": "..."}}   // optional
-  ]
-}
-Rules:
-- All edges are undirected.
-- Different floors of the same building connect only through edges of kind stairs or lift.
-- Indoors and outdoors connect only through edges of kind door (entrance node ↔ outdoor node).
-- Stairs edges have accessible=false; lift edges have accessible=true.
+## Campus pack format (import / export)
+```
+backend/campuses/<slug>/
+  campus.json                         buildings, nodes, edges, landmarks (required)
+  branding.json                       (required)
+  logo.png                            optional
+  landmark_refs/<landmark_id>/*.png   reference images for photo localisation (3D capture mode, later)
+  test/<landmark_id>/*.png            test images
+  test_signs/<node_id>/*.png          door-sign images
+  models/*.glb                        Hi3D models of buildings and landmarks
+  ref_index.npz, campus_summary.md, plots/   produced by later modules
+```
+Runtime data lives in MySQL; packs are only for import/export. Images and models stay on disk; the DB stores only their paths (relative to the pack, e.g. `models/A1.glb`).
 
-### API contract (JSON responses; on error return {"error": "message", "code": "error_code"} with a suitable HTTP status)
-GET  /api/campus → the full campus.json
-POST /api/locate
-  - multipart/form-data: image=<file>          → photo localisation
-  - JSON: {"text": "...", "lang": "zh|en|ms"}  → text description localisation
-  → {"source": "image|text|sign", "low_confidence": false,
-     "candidates": [{"node_id": "...", "name": {...}, "score": 0.0-1.0, "ref_image": "/api/refs/L01/0.png?campus=demo-mini" or null}]}
-     // at most 3, sorted by score descending
-POST /api/destination  {"text": "...", "lang": "zh|en|ms", "current_node": "..."(optional)}
-  → {"type": "node", "node_id": "...", "accessible": true|false}
-  | {"type": "category", "category": "toilet", "accessible": ...}
-  | {"type": "clarify", "question": {"zh": "...", "en": "...", "ms": "..."}, "options": ["node_id", ...], "accessible": ...}
-  // accessible is true when the user mentions they can't use stairs, a wheelchair, an injury, a trolley, etc.
-POST /api/route  {"from": "node_id", "to": "node_id" or "to_category": "toilet", "accessible": false, "lang": "zh"}
-  → {"to": "final destination node_id", "node_ids": [...], "length_m": 123.4,
-     "segments": [{"kind": "walk|stairs|lift|enter|exit", "building": "B1"|null, "floor": 0, "to_floor": 1 (floor changes only), "node_ids": [...], "length_m": 30.2}],
-     "steps": [{"index": 0, "text": "...", "text_all": {"zh": "...", "en": "...", "ms": "..."}, "node_id": "...", "building": null, "floor": 0}]}
-POST /api/speech  multipart/form-data: audio=<webm/ogg/mp4/wav>
-  → {"text": "...", "language": "zh|en|ms|mixed"}
-GET  /api/refs/<landmark_id>/<filename>     → landmark reference screenshot
-POST /api/dev/ref_upload (DEV_MODE only)  multipart: landmark_id, split=ref|test|sign, image → saves a screenshot
-GET  /api/dev/test_images (DEV_MODE only) → [{"url": "...", "landmark_id": "..."}]
+### campus.json
+Top level: `{ "model"?: string|null, "buildings": [], "nodes": [], "edges": [], "landmarks": [] }` (`model` = optional campus-wide GLB, file name in models/).
 
-### Code conventions
-- Backend: services are mostly pure functions so they are easy to unit test; data and models load once at startup, never per request.
-- Frontend: every API call lives in src/api.js; global state (flow state, current location, destination, route, current step, language, accessible mode, focused building) lives in src/store.js.
-- Multilingual fields are always {"zh", "en", "ms"} objects; the frontend picks the current language and falls back to en.
-- Uploaded photos and audio are processed in memory only and never written to disk.
-- Any place an AI returns must be an existing node_id in campus.json, checked in code.
+**buildings[]**
+| field | type | req | notes |
+|---|---|---|---|
+| id | string | yes | unique, e.g. `"A1"` |
+| name | multilingual | yes | |
+| category | string | yes* | e.g. academic, dining, residence (*may be null) |
+| footprint | `[[x, y], ...]` | yes | ≥ 3 points, counter-clockwise |
+| floors | int[] | yes | e.g. `[-1, 0, 1, 2]` |
+| floor_labels | `{ "<floor>": string }` | yes | a label for every floor, e.g. `{"-1":"B","0":"G","1":"1"}` |
+| height_m | number > 0 | yes | |
+| has_indoor | bool | yes | false = no indoor nodes / no indoor view |
+| model | string \| null | no | file name in `models/` (Hi3D GLB) |
+| rotation_deg | number | no | model rotation about the vertical axis |
+| appearance | string | no | one English sentence describing the look (Hi3D input images) |
 
-## Project notes (not part of the contract)
-- Layout: backend/api/* = one blueprint per endpoint (thin: parse + validate + call service); backend/services/* = logic. Mocks live in services so replacing a mock never touches api/.
-- Mock status: locate_image, llm, speech and routing.find_route are mocks. routing.format_route (node path → segments/steps) is real and should be reused by the real pathfinder.
-- Campus access: endpoints call `api.get_request_campus()` (reads ?campus=, falls back to config.CAMPUS_ID) and pass the Campus object to services; nothing uses a global campus.
-- backend/data/ holds only shared, campus-independent files.
-- demo-mini is a small test-fixture pack: tests target it explicitly via ?campus=demo-mini. Keep it small and valid; real schools get their own packs.
-- Packs are generated, not hand-written: `python tools/generate_campus.py <campus_id>` builds campus.json, branding.json, logo.png and campus_summary.md from `tools/specs/<campus_id>.yaml` (deterministic; leaves landmark_refs/ test/ etc. alone). Edit the spec, never the generated JSON. `python tools/plot_campus.py <campus_id>` draws plots/. demo-mini is the only hand-written pack.
-- A pack offering fewer languages (branding.languages, e.g. sample-uni = en + ms) still stores {zh, en, ms}; the generator fills missing languages with the English text.
-- Validate a pack after editing it: `python tools/validate_campus.py <campus_id>` (no id = all packs); tests: `python -m unittest discover tests` (from backend/).
-- 3D mapping helper: frontend/src/components/scene/constants.js (toWorld, FLOOR_HEIGHT).
+**nodes[]**
+| field | type | req | notes |
+|---|---|---|---|
+| id | string | yes | unique, e.g. `"A1_1_101"`, `"OUT_gate"` |
+| type | enum | yes | one of the 9 node types |
+| building | string \| null | yes | building id; null outdoors |
+| floor | int | yes | 0 outdoors; must be in the building's floors |
+| x, y | number | yes | metres |
+| name | multilingual | no | junctions usually have none |
+| aliases | string[] | no | any language; used for matching |
+| category | string | no | toilet, canteen, atm, office, lecture_hall, lab, library, clinic, parcel, prayer_room, … |
+| room_number | string | no | |
+| landmark_id | string | if type=landmark | the `landmarks[].id` |
+| description | multilingual | no | stored on the facilities row |
+
+**edges[]**: `from` (node id, req), `to` (node id, req), `kind` (enum, req), `length_m` (number ≥ 0, req), `accessible` (bool, req; false for stairs and steps), `hint` (multilingual, optional, e.g. "up the ramp").
+
+**landmarks[]**: `id` (`L01`, `L02`, …, req), `node_id` (req; that node has `type=landmark` and `landmark_id=id`), `name` (multilingual, req), `aliases` (string[]), `description` (multilingual), `color` (`#rrggbb`), `shape` (string, e.g. fountain/tower/pavilion), `size_m` (number), `rotation_deg` (number), `model` (file name in models/ or null).
+
+### branding.json
+`name` (multilingual, req), `short_name` (req), `logo` (file name or null), `primary_color` (`#rrggbb`, req), `accent_color` (`#rrggbb`), `languages` (subset of `["zh","en","ms"]`, req), `default_language` (one of languages, req), `walking_speed_mps` (number > 0, req), `location` (string, optional), `university` (`{name, country, description}`, optional; defaults to the English name).
+
+### Import / export rules
+- `import_campus.py <slug> [--publish] [--default]`: validates (unique ids, edge endpoints exist, landmark node_ids exist, enums, floor/door rules, languages), then imports in **one transaction**; on failure everything is rolled back. An existing slug is deleted first (in the same transaction) — this also deletes that campus's favourites and recent rows. Without flags a re-import keeps the previous status/default.
+- Every `room` or `facility` node with a `category` also gets a `facilities` row.
+- `export_campus.py <slug> [--out DIR]` writes campus.json + branding.json back from the DB. Import → export → import is lossless (tested).
+- Restart Flask after importing (or call `campus_store.reload_campus(slug)`).
+
+## MySQL tables (backend/db/models.py; utf8mb4, InnoDB)
+- `universities(university_id PK, name, country, description)`
+- `campuses(campus_id PK, university_id FK, slug UNIQUE (= pack folder), campus_name, location, model_path, status ENUM('draft','published','archived'), is_default BOOL, branding JSON, created_at)`
+- `buildings(building_id PK, campus_id FK, building_code, name JSON, category, position_x/y/z (footprint centroid), footprint JSON, floors JSON, floor_labels JSON, height_m, has_indoor BOOL, model_path, rotation_deg, appearance)` — `rotation_deg`/`appearance` added for lossless export
+- `route_nodes(node_id PK, campus_id FK, building_id FK NULL, node_key (pack id; UNIQUE with campus_id), type ENUM(9 types), floor INT, position_x, position_y, position_z (= floor × 4), name JSON, aliases JSON, category, room_number, landmark_key)`
+- `route_edges(edge_id PK, campus_id FK, start_node_id FK, end_node_id FK, distance_m, kind ENUM('walk','stairs','lift','door'), accessible BOOL, hint JSON)`
+- `facilities(facility_id PK, campus_id FK, building_id FK NULL, node_id FK, facility_name JSON, category, room_number, floor INT, description JSON, aliases JSON)`
+- `landmarks(landmark_id PK, campus_id FK, node_id FK, landmark_key, name JSON, aliases JSON, description JSON, model_path, color, shape, size_m, rotation_deg)`
+- `users(user_id PK, username UNIQUE, email UNIQUE, password_hash, role ENUM('admin','user'), created_at)`
+- `user_settings(setting_id PK, user_id FK UNIQUE, theme, language, accessible_default BOOL)`
+- `recent_searches(search_id PK, user_id FK, campus_id FK, search_query, created_at)`
+- `recent_activity(activity_id PK, user_id FK, campus_id FK, building_id FK NULL, facility_id FK NULL, created_at)`
+- `favourites(favourite_id PK, user_id FK, campus_id FK, building_id FK NULL, facility_id FK NULL)`
+
+Services never query the DB for campus data: `services/campus_store.py` loads every **published** campus at startup into a `Campus` object (`buildings`, `nodes` dict, `edges`, `adj` adjacency list, `landmarks`, `branding`, `pack_dir`) with `get_campus(slug)`, `list_campuses()`, `default_slug()`, `reload_campus(slug)`. All later service functions take a `Campus`.
+
+## API contract
+Everything is under `/api`, JSON in and out (UTF-8, Chinese not escaped).
+- **Campus selection:** every campus-related endpoint accepts `?campus=<slug>`; without it the default campus is used; an unknown campus → `404 unknown_campus`. Admins may also address draft/archived campuses.
+- **Errors** always look like `{"error": {"code": "...", "message": "..."}}` with a suitable HTTP status. Common codes: `bad_request` 400, `login_required` 401, `forbidden` 403, `not_found` 404, `method_not_allowed` 405, `payload_too_large` 413 (uploads > 10 MB), `internal_error` 500.
+- **File URLs** returned to the frontend always carry `?campus=<slug>` (because `<img src>` bypasses api.js).
+- `lang` is `zh|en|ms`; anything else falls back to the campus `default_language`.
+
+### Campus (real)
+- `GET /api/health` → `{status: "ok", campuses: int}`
+- `GET /api/campuses` → `[{slug, name (multilingual), short_name, logo_url (string|null), primary_color, languages, default (bool)}]` — published only. Admin with `?all=1`: all campuses, each with an extra `status`.
+- `GET /api/campus?campus=` → `{slug, model, buildings[], nodes[], edges[], landmarks[], branding, logo_url}` (pack format, for the 3D scene).
+- `GET /api/campus/logo?campus=` → the logo file.
+- `GET /api/campus/images/<path>?campus=` → a file under `landmark_refs/`, `test/`, `test_signs/` or `plots/` (png/jpg/jpeg/webp). `..`, absolute paths, backslashes → `400 bad_path`; missing → `404 not_found`.
+- `GET /api/campus/models/<filename>?campus=` → `models/<filename>` (.glb/.gltf only, no sub-folders).
+- `GET /api/refs?campus=` → `{campus, landmarks: [{landmark_id, node_id, images: [url, ...]}]}`
+
+### Navigation (mocks today; the format is final)
+- `POST /api/locate` — multipart `image` (PNG/JPEG/WebP, in memory only) **or** JSON `{text, lang}`
+  → `{source: "image"|"text"|"sign", candidates: [{node_id, landmark_id (null if not a landmark), name (multilingual), score (0–1), ref_image (URL|null)}], low_confidence: bool}` — at most 3, sorted by score descending.
+  Errors: `missing_file`, `bad_image`, `bad_request` (400). Mock: keyword match for text (`low_confidence` when best score < 0.5 or nothing matched); 3 random landmarks for images (`low_confidence: true`).
+- `POST /api/destination` `{text, lang, current_node?}` → one of
+  `{type: "node", node_id, accessible}` · `{type: "category", category, accessible}` · `{type: "clarify", question (multilingual), options: [node_id], accessible}`.
+  `accessible` is true when the text says the user needs a step-free route (wheelchair, injury, trolley…). Errors: `bad_request` 400, `unknown_node` 404 (bad current_node). Mock: string match on names, aliases and categories.
+- `POST /api/route` `{from, to | to_category, accessible (default false), lang}`
+  → `{to, node_ids, length_m, eta_s, accessible, segments: [{kind, building, floor, to_floor, node_ids, length_m}], steps: [{text, text_all (multilingual), node_id, building, floor, kind}]}`
+  `to` = the final node (useful with `to_category`); `to_floor` is set for stairs/lift segments, otherwise null; `eta_s = length_m / walking_speed_mps`.
+  Errors: `unknown_node` 404, `same_node` 400, `no_path` 404, `no_accessible_path` 404 (reachable only via steps/stairs), `unknown_category` 404, `bad_request` 400.
+  Mock: BFS (fewest edges); with `accessible=true` edges with `accessible=false` are skipped; one step per segment.
+- `POST /api/speech` (multipart `audio`) → `{text, language: "zh"|"en"|"ms"|"mixed"}`. Mock: `501 speech_not_ready`.
+- Logged in: a successful destination call is written to `recent_searches`, a successful route to `recent_activity` (best effort; never fails the request).
+
+### Auth and personal data
+- `POST /api/auth/register {username, email, password}` → `201 {user_id, username, role: "user"}` and logs in. Always a normal user (any `role` in the body is ignored). Errors: `invalid_username` (3–32 of `A-Z a-z 0-9 _ . -`), `invalid_email`, `weak_password` (< 8 chars) 400; `username_taken`, `email_taken` 409.
+- `POST /api/auth/login {username, password}` → `{user_id, username, role}`. Errors: `invalid_credentials` 401; `too_many_attempts` 429 (5 failures per username + IP lock it for 5 minutes).
+- `POST /api/auth/logout` → `{ok: true}` · `GET /api/auth/me` → `{user_id, username, role}` or `401 login_required`.
+- `GET /api/me/settings` → `{theme: "dark"|"light", language: "zh"|"en"|"ms"|null, accessible_default: bool}`; `PUT /api/me/settings` with any of those keys → same shape.
+- `GET /api/me/favourites?campus=` → `[{favourite_id, campus, type: "building"|"facility", building, node_id, name}]`; `POST /api/me/favourites?campus= {building}` or `{node_id}` (room/facility with a facilities row) → `201` (200 if it already existed); `DELETE /api/me/favourites/<id>` → `{deleted: id}`. Errors: `unknown_building`, `unknown_node` 404.
+- `GET /api/me/recent?campus=` → `{searches: [{query, created_at}], activity: [{building, node_id, name, created_at}]}` (latest 20 each, newest first).
+- All `/api/me/*` → `401 login_required` for guests.
+
+### Development (DEV_MODE=1, or a logged-in admin)
+- `POST /api/dev/ref_upload?campus=` multipart `split=ref|test|sign`, `landmark_id` (ref/test) or `node_id` (sign), `image` → `201 {saved: "<folder>/<id>/<file>", url}`. Saved under `landmark_refs/`, `test/` or `test_signs/`. Errors: `unknown_landmark`, `unknown_node` 404, `bad_image` 400.
+- `GET /api/dev/test_images?campus=` → `[{url, landmark_id}]`
+- Without DEV_MODE: guests 401, normal users 403.
+
+### Admin (`/api/admin/*`, every route `@admin_required`: guest 401, user 403)
+- `GET /api/admin/campuses` → `[{slug, campus_name, university, name, status, default, created_at, counts: {buildings, nodes, landmarks}}]`
+- Prompt 9 adds: create universities/campuses, import packs, publish/unpublish, set default, rebuild CLIP index.
+
+## Users and roles
+- Roles: `admin`, `user`. **Guests can use the whole navigation flow** (the demo must never get stuck on a login page).
+- Logged-in users also get favourites, recent searches, recently visited, personal settings.
+- Only admins: create universities/campuses, import packs, publish/unpublish, set default campus, rebuild the CLIP index.
+- Flask session cookie: HttpOnly, SameSite=Lax, Secure when `PRODUCTION=1`. Passwords: werkzeug `generate_password_hash` / `check_password_hash`. Login rotates the session.
+- Decorators `@login_required`, `@admin_required`, `@dev_or_admin_required` (services/auth.py). **Permissions are always checked on the backend**; hiding buttons on the frontend is only convenience.
+- First admin: `python backend/tools/create_admin.py` (prompts, or reads `ADMIN_USERNAME` / `ADMIN_EMAIL` / `ADMIN_PASSWORD`). There is no default password anywhere.
+- CSRF: SameSite=Lax cookies + JSON/multipart-only endpoints; enough for the hackathon.
+
+## Code rules
+- **No hard-coded school content** anywhere in code (names, colours, logos, buildings): everything comes from the campus pack / branding. demo-mini is test data only.
+- Insert user or server text with `textContent` / `el()`; **never build HTML strings with `innerHTML`**.
+- All backend calls go through `frontend/src/api.js`; global state lives in `frontend/src/store.js`.
+- AI picks only from candidate lists and its output is checked in code; every AI feature has a non-AI fallback.
+- Secrets (DB password, SECRET_KEY, API keys) only in `.env` — never in code or Git.
+- Uploaded photos / audio are processed in memory (only `/api/dev/ref_upload` writes files).
+- Code, identifiers, comments, commit messages in English. Talk to the user in Chinese.
+
+## Common commands (repo root)
+```powershell
+python backend/tools/init_db.py                               # create DB + tables (add --schema to rewrite schema.sql)
+python backend/tools/import_campus.py demo-mini --publish --default
+python backend/tools/export_campus.py demo-mini --out C:/tmp/demo-mini
+python backend/tools/create_admin.py
+python backend/app.py                                         # Flask on http://127.0.0.1:5000
+cd frontend; npm run dev                                      # Vite on http://localhost:5173
+cd frontend; npm run build
+python -m pytest                                              # SQLite unless TEST_DATABASE_URL is set
+```

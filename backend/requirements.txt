@@ -1,7 +1,7 @@
-flask>=3.0
-flask-cors>=4.0
+Flask>=3.0,<4
+SQLAlchemy>=2.0,<3
+PyMySQL>=1.1
 python-dotenv>=1.0
-# campus tools only (tools/generate_campus.py, tools/plot_campus.py)
-PyYAML>=6.0
-Pillow>=10.1
-matplotlib>=3.7
+pytest>=8
+# XAMPP's MariaDB needs nothing else. With a standalone MySQL 8 server
+# (caching_sha2_password logins) also run: pip install cryptography

@@ -1,0 +1,1138 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>3D 校园导航 - University Campus Navigation</title>
+    <script src="https://res.gemcoder.com/js/reload.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <script src="https://cdn.bootcdn.net/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              'navy-900': '#0a0f1e',
+              'navy-800': '#0f172a',
+              'navy-700': '#1e293b',
+              'navy-600': '#334155',
+              'cyan-glow': '#22d3ee',
+              'blue-glow': '#3b82f6'
+            },
+            spacing: {
+              '5.5': '1.375rem',
+              '18': '4.5rem',
+              '88': '22rem',
+              '100': '25rem'
+            },
+            fontFamily: {
+              sans: ['Inter', 'system-ui', '-apple-system', 'PingFang SC', 'Microsoft YaHei', 'sans-serif']
+            },
+            animation: {
+              'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+              'float': 'float 3s ease-in-out infinite'
+            },
+            keyframes: {
+              float: {
+                '0%, 100%': {
+                  transform: 'translateY(0px)'
+                },
+                '50%': {
+                  transform: 'translateY(-6px)'
+                }
+              }
+            }
+          }
+        }
+      };
+    </script>
+    <style>
+            * { -webkit-font-smoothing: antialiased; }
+      html, body { height: 100%; margin: 0; overflow: hidden; }
+      body { font-family: 'Inter', system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif; background: #0a0f1e; color: #fff; }
+      /* 玻璃拟态面板 */
+      .glass-panel {
+        background: rgba(15, 23, 42, 0.72);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(148, 163, 184, 0.12);
+      }
+      .glass-panel-light {
+        background: rgba(30, 41, 59, 0.55);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(148, 163, 184, 0.1);
+      }
+      /* 滚动条 */
+      .custom-scroll::-webkit-scrollbar { width: 5px; }
+      .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+      .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 10px; }
+      .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.45); }
+      /* 3D 地图容器 */
+      #campus-map { width: 100%; height: 100%; cursor: grab; }
+      #campus-map:active { cursor: grabbing; }
+      /* 地图上的浮动标记 */
+      .map-marker {
+        position: absolute;
+        transform: translate(-50%, -100%);
+        pointer-events: auto;
+        cursor: pointer;
+        transition: transform 0.2s ease, filter 0.2s ease;
+        z-index: 20;
+      }
+      .map-marker:hover { transform: translate(-50%, -100%) scale(1.12); filter: brightness(1.2); }
+      /* 建筑标签 */
+      .building-label {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+        white-space: nowrap;
+        font-size: 11px;
+        font-weight: 600;
+        color: #e2e8f0;
+        text-shadow: 0 1px 4px rgba(0,0,0,0.9), 0 0 8px rgba(0,0,0,0.7);
+        letter-spacing: 0.02em;
+        z-index: 15;
+        transition: opacity 0.3s ease;
+      }
+      /* 导航路线发光 */
+      .route-glow {
+        filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.9)) drop-shadow(0 0 12px rgba(34, 211, 238, 0.5));
+      }
+      /* 用户位置脉冲 */
+      .user-pulse {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        z-index: 25;
+      }
+      .user-pulse::before {
+        content: '';
+        position: absolute;
+        top: 50%; left: 50%;
+        width: 40px; height: 40px;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        background: rgba(59, 130, 246, 0.35);
+        animation: userPulse 2s ease-out infinite;
+      }
+      @keyframes userPulse {
+        0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+        100% { transform: translate(-50%, -50%) scale(2.2); opacity: 0; }
+      }
+      /* 步骤高亮 */
+      .step-active {
+        background: linear-gradient(90deg, rgba(34, 211, 238, 0.15), rgba(59, 130, 246, 0.08));
+        border-left: 3px solid #22d3ee;
+      }
+      /* 开关 */
+      .toggle-switch {
+        position: relative;
+        width: 38px; height: 20px;
+        border-radius: 10px;
+        background: #334155;
+        cursor: pointer;
+        transition: background 0.25s ease;
+        flex-shrink: 0;
+      }
+      .toggle-switch::after {
+        content: '';
+        position: absolute;
+        top: 2px; left: 2px;
+        width: 16px; height: 16px;
+        border-radius: 50%;
+        background: #94a3b8;
+        transition: transform 0.25s ease, background 0.25s ease;
+      }
+      .toggle-switch.active { background: #0891b2; }
+      .toggle-switch.active::after { transform: translateX(18px); background: #fff; }
+      /* 小地图 */
+      #minimap { border-radius: 10px; overflow: hidden; }
+      /* 夜间模式 */
+      body.night-mode .glass-panel { background: rgba(2, 6, 23, 0.85); }
+      body.night-mode .glass-panel-light { background: rgba(15, 23, 42, 0.7); }
+      /* 隐藏类强制覆盖 */
+      .hidden { display: none !important; }
+      /* 输入框聚焦 */
+      .nav-input:focus { outline: none; border-color: #22d3ee; box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.15); }
+      /* 按钮悬停 */
+      .btn-hover { transition: all 0.2s ease; }
+      .btn-hover:hover { transform: translateY(-1px); }
+      .btn-hover:active { transform: translateY(0); }
+      /* 路线卡片 */
+      .route-card { transition: all 0.2s ease; cursor: pointer; }
+      .route-card:hover { border-color: rgba(34, 211, 238, 0.4); background: rgba(34, 211, 238, 0.05); }
+      .route-card.selected { border-color: #22d3ee; background: rgba(34, 211, 238, 0.1); }
+      /* 地图控制按钮 */
+      .map-ctrl-btn {
+        width: 40px; height: 40px;
+        display: flex; align-items: center; justify-content: center;
+        border-radius: 10px;
+        background: rgba(15, 23, 42, 0.85);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(148, 163, 184, 0.15);
+        color: #cbd5e1;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+      .map-ctrl-btn:hover { background: rgba(34, 211, 238, 0.15); color: #22d3ee; border-color: rgba(34, 211, 238, 0.4); }
+      .map-ctrl-btn.active { background: rgba(34, 211, 238, 0.2); color: #22d3ee; border-color: #22d3ee; }
+      /* 建筑信息弹窗 */
+      .info-popup {
+        position: absolute;
+        transform: translate(-50%, -100%);
+        z-index: 40;
+        pointer-events: auto;
+        animation: popIn 0.2s ease;
+      }
+      @keyframes popIn {
+        from { opacity: 0; transform: translate(-50%, -90%) scale(0.95); }
+        to { opacity: 1; transform: translate(-50%, -100%) scale(1); }
+      }
+      /* 搜索下拉 */
+      .search-dropdown { animation: dropIn 0.15s ease; }
+      @keyframes dropIn {
+        from { opacity: 0; transform: translateY(-6px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      /* 3D 场景 */
+      #scene-container { perspective: 1400px; perspective-origin: 50% 40%; }
+      #scene-world { transform-style: preserve-3d; transition: transform 0.1s linear; }
+      /* 建筑块 */
+      .building-3d {
+        position: absolute;
+        transform-style: preserve-3d;
+        cursor: pointer;
+        transition: filter 0.2s ease;
+      }
+      .building-3d:hover { filter: brightness(1.25); }
+      .building-face { position: absolute; backface-visibility: hidden; }
+      /* 地面网格 */
+      .ground-grid {
+        background-image:
+          linear-gradient(rgba(34, 211, 238, 0.06) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(34, 211, 238, 0.06) 1px, transparent 1px);
+        background-size: 60px 60px;
+      }
+      /* 加载动画 */
+      .loader-ring {
+        width: 48px; height: 48px;
+        border: 3px solid rgba(34, 211, 238, 0.2);
+        border-top-color: #22d3ee;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      /* 顶部栏 */
+      .topbar-blur { backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
+      /* 步骤图标 */
+      .step-icon {
+        width: 32px; height: 32px;
+        display: flex; align-items: center; justify-content: center;
+        border-radius: 8px;
+        flex-shrink: 0;
+      }
+    </style>
+  </head>
+  <body class="h-full w-full overflow-hidden">
+    <!-- [MODULE] a1b_主应用容器 -->
+    <div class="flex flex-col h-full w-full">
+      <!-- [MODULE] b2c_顶部栏 -->
+      <header
+        class="h-14 flex-shrink-0 glass-panel topbar-blur border-b border-slate-700/40 flex items-center justify-between px-5 z-50 relative"
+      >
+        <!-- 左侧：Logo + 面包屑 -->
+        <div class="flex items-center gap-4">
+          <div class="flex items-center gap-2.5">
+            <div
+              class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20"
+            >
+              <i class="fas fa-graduation-cap text-white text-sm"> </i>
+            </div>
+            <div class="leading-tight">
+              <div class="text-sm font-bold text-white tracking-wide">
+                Stanford University
+              </div>
+              <div class="text-[10px] text-slate-400">
+                Main Campus · 3D Navigation
+              </div>
+            </div>
+          </div>
+          <div class="h-6 w-px bg-slate-700/60"></div>
+          <nav class="flex items-center gap-1.5 text-xs text-slate-400">
+            <a
+              href="javascript:void(0);"
+              class="hover:text-cyan-400 transition-colors"
+            >
+              Home
+            </a>
+            <i class="fas fa-chevron-right text-[8px] text-slate-600"> </i>
+            <a
+              href="javascript:void(0);"
+              class="hover:text-cyan-400 transition-colors"
+            >
+              Campus Map
+            </a>
+            <i class="fas fa-chevron-right text-[8px] text-slate-600"> </i>
+            <span class="text-cyan-400 font-medium"> Navigation </span>
+          </nav>
+        </div>
+        <!-- 右侧：搜索快捷键 + 用户 -->
+        <div class="flex items-center gap-3">
+          <button
+            class="btn-hover flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800/60 border border-slate-700/50 text-slate-400 hover:text-cyan-400 hover:border-cyan-500/40 transition-all text-xs"
+          >
+            <i class="fas fa-search text-[11px]"> </i>
+            <span> Quick Search </span>
+            <kbd
+              class="px-1.5 py-0.5 rounded bg-slate-700/70 text-[9px] text-slate-400 font-mono"
+            >
+              ⌘K
+            </kbd>
+          </button>
+          <button
+            class="btn-hover w-8 h-8 rounded-lg bg-slate-800/60 border border-slate-700/50 flex items-center justify-center text-slate-400 hover:text-cyan-400 hover:border-cyan-500/40 transition-all"
+          >
+            <i class="fas fa-gear text-xs"> </i>
+          </button>
+          <div
+            class="flex items-center gap-2 pl-2 border-l border-slate-700/60"
+          >
+            <img
+              src="https://design.gemcoder.com/staticResource/echoAiSystemImages/eae7bb1c42eb9f7a8aff1b91e97c7fe3.png"
+              alt="User"
+              class="w-8 h-8 rounded-full object-cover ring-2 ring-cyan-500/30"
+            />
+            <div class="leading-tight hidden lg:block">
+              <div class="text-xs font-semibold text-white">Alex Chen</div>
+              <div class="text-[10px] text-slate-400">Student</div>
+            </div>
+          </div>
+        </div>
+      </header>
+      <!-- [/MODULE] b2c_顶部栏 -- 包含Logo、面包屑导航、快捷搜索、设置图标、用户头像 -->
+      <!-- [MODULE] c3d_主内容区域 -->
+      <div class="flex-1 flex overflow-hidden relative">
+        <!-- [MODULE] d4e_左侧导航面板 -->
+        <aside
+          class="w-80 flex-shrink-0 glass-panel border-r border-slate-700/40 flex flex-col z-40 relative"
+        >
+          <!-- 校园选择器 -->
+          <div class="p-4 border-b border-slate-700/40">
+            <label
+              class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1.5 block"
+            >
+              Campus
+            </label>
+            <div class="relative">
+              <select
+                id="campus-selector"
+                class="w-full appearance-none bg-slate-800/70 border border-slate-700/60 rounded-lg px-3 py-2.5 text-sm text-white cursor-pointer hover:border-cyan-500/40 transition-colors focus:outline-none focus:border-cyan-500"
+              >
+                <option>Main Campus</option>
+                <option>North Campus</option>
+                <option>Medical Campus</option>
+                <option>Engineering Campus</option>
+              </select>
+              <i
+                class="fas fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs pointer-events-none"
+              >
+              </i>
+            </div>
+          </div>
+          <!-- 搜索栏 -->
+          <div class="p-4 border-b border-slate-700/40">
+            <div class="relative">
+              <i
+                class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"
+              >
+              </i>
+              <input
+                id="search-input"
+                type="text"
+                placeholder="Search buildings, facilities or locations..."
+                class="nav-input w-full bg-slate-800/70 border border-slate-700/60 rounded-lg !pl-9 pr-3 py-2.5 text-sm text-white placeholder-slate-500 transition-all"
+              />
+            </div>
+            <!-- 搜索下拉 -->
+            <div
+              id="search-dropdown"
+              class="search-dropdown hidden mt-2 glass-panel-light rounded-lg overflow-hidden max-h-48 overflow-y-auto custom-scroll"
+            >
+              <div
+                class="search-item px-3 py-2.5 text-sm text-slate-300 hover:bg-cyan-500/10 hover:text-cyan-400 cursor-pointer transition-colors flex items-center gap-2.5"
+                data-name="Main Library"
+              >
+                <i class="fas fa-book text-cyan-400 text-xs w-4"> </i>
+                <span> Main Library </span>
+              </div>
+              <div
+                class="search-item px-3 py-2.5 text-sm text-slate-300 hover:bg-cyan-500/10 hover:text-cyan-400 cursor-pointer transition-colors flex items-center gap-2.5"
+                data-name="Engineering Building"
+              >
+                <i class="fas fa-building text-cyan-400 text-xs w-4"> </i>
+                <span> Engineering Building </span>
+              </div>
+              <div
+                class="search-item px-3 py-2.5 text-sm text-slate-300 hover:bg-cyan-500/10 hover:text-cyan-400 cursor-pointer transition-colors flex items-center gap-2.5"
+                data-name="Student Center"
+              >
+                <i class="fas fa-users text-cyan-400 text-xs w-4"> </i>
+                <span> Student Center </span>
+              </div>
+              <div
+                class="search-item px-3 py-2.5 text-sm text-slate-300 hover:bg-cyan-500/10 hover:text-cyan-400 cursor-pointer transition-colors flex items-center gap-2.5"
+                data-name="Science Hall"
+              >
+                <i class="fas fa-flask text-cyan-400 text-xs w-4"> </i>
+                <span> Science Hall </span>
+              </div>
+              <div
+                class="search-item px-3 py-2.5 text-sm text-slate-300 hover:bg-cyan-500/10 hover:text-cyan-400 cursor-pointer transition-colors flex items-center gap-2.5"
+                data-name="Sports Complex"
+              >
+                <i class="fas fa-dumbbell text-cyan-400 text-xs w-4"> </i>
+                <span> Sports Complex </span>
+              </div>
+            </div>
+          </div>
+          <!-- 路线输入 -->
+          <div class="p-4 border-b border-slate-700/40">
+            <div class="relative">
+              <!-- 起点 -->
+              <div class="flex items-center gap-2.5 mb-2">
+                <div
+                  class="w-3 h-3 rounded-full bg-blue-500 ring-4 ring-blue-500/20 flex-shrink-0"
+                ></div>
+                <input
+                  id="start-input"
+                  type="text"
+                  value="Current Location"
+                  class="nav-input flex-1 bg-slate-800/70 border border-slate-700/60 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 transition-all"
+                />
+              </div>
+              <!-- 连接线 -->
+              <div
+                class="absolute left-[5px] top-[18px] w-px h-[26px] bg-gradient-to-b from-blue-500 to-cyan-400"
+              ></div>
+              <!-- 终点 -->
+              <div class="flex items-center gap-2.5">
+                <div
+                  class="w-3 h-3 rounded-full bg-cyan-400 ring-4 ring-cyan-400/20 flex-shrink-0"
+                ></div>
+                <input
+                  id="end-input"
+                  type="text"
+                  placeholder="Choose destination"
+                  class="nav-input flex-1 bg-slate-800/70 border border-slate-700/60 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 transition-all"
+                />
+              </div>
+              <!-- 交换按钮 -->
+              <button
+                id="swap-btn"
+                class="btn-hover absolute right-0 top-1/2 -translate-y-1/2 w-7 h-7 rounded-md bg-slate-700/70 border border-slate-600/50 flex items-center justify-center text-slate-400 hover:text-cyan-400 hover:border-cyan-500/40 transition-all"
+                title="Swap start and destination"
+              >
+                <i class="fas fa-arrows-rotate text-[10px]"> </i>
+              </button>
+            </div>
+            <!-- 获取路线按钮 -->
+            <button
+              id="directions-btn"
+              class="btn-hover w-full mt-3 py-2.5 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-sm font-semibold shadow-lg shadow-cyan-500/25 hover:shadow-cyan-500/40 transition-all flex items-center justify-center gap-2"
+            >
+              <i class="fas fa-route text-xs"> </i>
+              <span> Get Directions </span>
+            </button>
+          </div>
+          <!-- 路线列表 -->
+          <div class="flex-1 overflow-y-auto custom-scroll">
+            <!-- 可用路线 -->
+            <div class="p-4 border-b border-slate-700/40">
+              <div class="flex items-center justify-between mb-2.5">
+                <span
+                  class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider"
+                >
+                  Available Routes
+                </span>
+                <span class="text-[10px] text-cyan-400 font-medium">
+                  3 routes
+                </span>
+              </div>
+              <div class="space-y-2">
+                <div
+                  class="route-card selected rounded-lg border border-slate-700/50 p-3"
+                  data-route="0"
+                >
+                  <div class="flex items-center justify-between mb-1">
+                    <div class="flex items-center gap-2">
+                      <i class="fas fa-person-walking text-cyan-400 text-xs">
+                      </i>
+                      <span class="text-xs font-semibold text-white">
+                        Fastest Route
+                      </span>
+                    </div>
+                    <span
+                      class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-medium"
+                    >
+                      Recommended
+                    </span>
+                  </div>
+                  <div
+                    class="flex items-center gap-3 text-[11px] text-slate-400"
+                  >
+                    <span>
+                      <i class="fas fa-clock mr-1 text-[9px]"> </i>
+                      8 min
+                    </span>
+                    <span>
+                      <i class="fas fa-ruler mr-1 text-[9px]"> </i>
+                      650 m
+                    </span>
+                    <span>
+                      <i class="fas fa-arrow-up-right-dots mr-1 text-[9px]">
+                      </i>
+                      Via Main Path
+                    </span>
+                  </div>
+                </div>
+                <div
+                  class="route-card rounded-lg border border-slate-700/50 p-3"
+                  data-route="1"
+                >
+                  <div class="flex items-center justify-between mb-1">
+                    <div class="flex items-center gap-2">
+                      <i class="fas fa-tree text-emerald-400 text-xs"> </i>
+                      <span class="text-xs font-semibold text-white">
+                        Scenic Route
+                      </span>
+                    </div>
+                  </div>
+                  <div
+                    class="flex items-center gap-3 text-[11px] text-slate-400"
+                  >
+                    <span>
+                      <i class="fas fa-clock mr-1 text-[9px]"> </i>
+                      11 min
+                    </span>
+                    <span>
+                      <i class="fas fa-ruler mr-1 text-[9px]"> </i>
+                      820 m
+                    </span>
+                    <span>
+                      <i class="fas fa-arrow-up-right-dots mr-1 text-[9px]">
+                      </i>
+                      Via Garden Walk
+                    </span>
+                  </div>
+                </div>
+                <div
+                  class="route-card rounded-lg border border-slate-700/50 p-3"
+                  data-route="2"
+                >
+                  <div class="flex items-center justify-between mb-1">
+                    <div class="flex items-center gap-2">
+                      <i class="fas fa-wheelchair text-amber-400 text-xs"> </i>
+                      <span class="text-xs font-semibold text-white">
+                        Accessible Route
+                      </span>
+                    </div>
+                  </div>
+                  <div
+                    class="flex items-center gap-3 text-[11px] text-slate-400"
+                  >
+                    <span>
+                      <i class="fas fa-clock mr-1 text-[9px]"> </i>
+                      10 min
+                    </span>
+                    <span>
+                      <i class="fas fa-ruler mr-1 text-[9px]"> </i>
+                      720 m
+                    </span>
+                    <span>
+                      <i class="fas fa-arrow-up-right-dots mr-1 text-[9px]">
+                      </i>
+                      Via Ramp Access
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- 分步导航 -->
+            <div class="p-4">
+              <div class="flex items-center justify-between mb-2.5">
+                <span
+                  class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider"
+                >
+                  Step-by-Step
+                </span>
+                <button
+                  id="clear-route-btn"
+                  class="text-[10px] text-slate-400 hover:text-red-400 transition-colors flex items-center gap-1"
+                >
+                  <i class="fas fa-xmark text-[9px]"> </i>
+                  Clear
+                </button>
+              </div>
+              <div id="steps-container" class="space-y-1">
+                <!-- 步骤1 -->
+                <div
+                  class="step-item step-active rounded-lg p-2.5 flex items-start gap-2.5 transition-all"
+                  data-step="0"
+                >
+                  <div class="step-icon bg-blue-500/20 text-blue-400">
+                    <i class="fas fa-location-dot text-xs"> </i>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="text-xs font-semibold text-white">
+                      Start from current location
+                    </div>
+                    <div class="text-[10px] text-slate-400 mt-0.5">
+                      Begin at your current position
+                    </div>
+                  </div>
+                </div>
+                <!-- 步骤2 -->
+                <div
+                  class="step-item rounded-lg p-2.5 flex items-start gap-2.5 transition-all"
+                  data-step="1"
+                >
+                  <div class="step-icon bg-cyan-500/20 text-cyan-400">
+                    <i class="fas fa-arrow-up text-xs"> </i>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="text-xs font-semibold text-white">
+                      Walk straight
+                    </div>
+                    <div class="text-[10px] text-slate-400 mt-0.5">
+                      Continue for 200 m along Main Path
+                    </div>
+                  </div>
+                </div>
+                <!-- 步骤3 -->
+                <div
+                  class="step-item rounded-lg p-2.5 flex items-start gap-2.5 transition-all"
+                  data-step="2"
+                >
+                  <div class="step-icon bg-cyan-500/20 text-cyan-400">
+                    <i class="fas fa-arrow-turn-right text-xs"> </i>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="text-xs font-semibold text-white">
+                      Turn right
+                    </div>
+                    <div class="text-[10px] text-slate-400 mt-0.5">
+                      At the fountain, turn right
+                    </div>
+                  </div>
+                </div>
+                <!-- 步骤4 -->
+                <div
+                  class="step-item rounded-lg p-2.5 flex items-start gap-2.5 transition-all"
+                  data-step="3"
+                >
+                  <div class="step-icon bg-cyan-500/20 text-cyan-400">
+                    <i class="fas fa-arrow-up text-xs"> </i>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="text-xs font-semibold text-white">
+                      Continue towards destination
+                    </div>
+                    <div class="text-[10px] text-slate-400 mt-0.5">
+                      Walk 350 m past the Science Hall
+                    </div>
+                  </div>
+                </div>
+                <!-- 步骤5 -->
+                <div
+                  class="step-item rounded-lg p-2.5 flex items-start gap-2.5 transition-all"
+                  data-step="4"
+                >
+                  <div class="step-icon bg-emerald-500/20 text-emerald-400">
+                    <i class="fas fa-flag-checkered text-xs"> </i>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="text-xs font-semibold text-white">
+                      Arrive at destination
+                    </div>
+                    <div class="text-[10px] text-slate-400 mt-0.5">
+                      You have reached your destination
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+        <!-- [/MODULE] d4e_左侧导航面板 -- 包含校园选择、搜索、起终点输入、交换按钮、获取路线、路线列表、分步导航、清除路线 -->
+        <!-- [MODULE] e5f_中央3D地图区域 -->
+        <main class="flex-1 relative overflow-hidden bg-navy-900">
+          <!-- 3D 场景容器 -->
+          <div id="scene-container" class="absolute inset-0 overflow-hidden">
+            <div id="scene-world" class="absolute inset-0">
+              <!-- 地面 -->
+              <div
+                id="ground"
+                class="absolute ground-grid"
+                style="width: 2400px; height: 2400px; left: 50%; top: 50%; transform: translate(-50%, -50%) rotateX(60deg); background-color: #0d1526; border-radius: 8px;"
+              >
+                <!-- 道路 -->
+                <div
+                  class="absolute bg-slate-700/40"
+                  style="width: 100%; height: 40px; top: 45%; left: 0;"
+                ></div>
+                <div
+                  class="absolute bg-slate-700/40"
+                  style="width: 40px; height: 100%; top: 0; left: 48%;"
+                ></div>
+                <div
+                  class="absolute bg-slate-700/30"
+                  style="width: 100%; height: 24px; top: 70%; left: 0;"
+                ></div>
+                <div
+                  class="absolute bg-slate-700/30"
+                  style="width: 24px; height: 100%; top: 0; left: 25%;"
+                ></div>
+                <!-- 建筑群 -->
+                <div
+                  class="building-3d"
+                  data-building="library"
+                  style="left: 30%; top: 30%; width: 140px; height: 100px;"
+                >
+                  <div
+                    class="building-face"
+                    style="width: 140px; height: 100px; background: linear-gradient(135deg, #1e3a5f, #2d4a6f); border: 1px solid rgba(34,211,238,0.3); border-radius: 4px; box-shadow: 0 0 20px rgba(34,211,238,0.1);"
+                  ></div>
+                  <div
+                    class="building-face"
+                    style="width: 140px; height: 60px; background: linear-gradient(180deg, #2d4a6f, #1a2f4a); transform: rotateX(-90deg); transform-origin: top; top: 0; border: 1px solid rgba(34,211,238,0.2);"
+                  ></div>
+                </div>
+                <div
+                  class="building-3d"
+                  data-building="engineering"
+                  style="left: 55%; top: 25%; width: 120px; height: 90px;"
+                >
+                  <div
+                    class="building-face"
+                    style="width: 120px; height: 90px; background: linear-gradient(135deg, #1e3a5f, #2d4a6f); border: 1px solid rgba(34,211,238,0.3); border-radius: 4px; box-shadow: 0 0 20px rgba(34,211,238,0.1);"
+                  ></div>
+                  <div
+                    class="building-face"
+                    style="width: 120px; height: 50px; background: linear-gradient(180deg, #2d4a6f, #1a2f4a); transform: rotateX(-90deg); transform-origin: top; top: 0; border: 1px solid rgba(34,211,238,0.2);"
+                  ></div>
+                </div>
+                <div
+                  class="building-3d"
+                  data-building="student-center"
+                  style="left: 20%; top: 55%; width: 110px; height: 80px;"
+                >
+                  <div
+                    class="building-face"
+                    style="width: 110px; height: 80px; background: linear-gradient(135deg, #1e3a5f, #2d4a6f); border: 1px solid rgba(34,211,238,0.3); border-radius: 4px; box-shadow: 0 0 20px rgba(34,211,238,0.1);"
+                  ></div>
+                  <div
+                    class="building-face"
+                    style="width: 110px; height: 45px; background: linear-gradient(180deg, #2d4a6f, #1a2f4a); transform: rotateX(-90deg); transform-origin: top; top: 0; border: 1px solid rgba(34,211,238,0.2);"
+                  ></div>
+                </div>
+                <div
+                  class="building-3d"
+                  data-building="science-hall"
+                  style="left: 60%; top: 55%; width: 130px; height: 95px;"
+                >
+                  <div
+                    class="building-face"
+                    style="width: 130px; height: 95px; background: linear-gradient(135deg, #1e3a5f, #2d4a6f); border: 1px solid rgba(34,211,238,0.3); border-radius: 4px; box-shadow: 0 0 20px rgba(34,211,238,0.1);"
+                  ></div>
+                  <div
+                    class="building-face"
+                    style="width: 130px; height: 55px; background: linear-gradient(180deg, #2d4a6f, #1a2f4a); transform: rotateX(-90deg); transform-origin: top; top: 0; border: 1px solid rgba(34,211,238,0.2);"
+                  ></div>
+                </div>
+                <div
+                  class="building-3d"
+                  data-building="sports"
+                  style="left: 40%; top: 75%; width: 160px; height: 70px;"
+                >
+                  <div
+                    class="building-face"
+                    style="width: 160px; height: 70px; background: linear-gradient(135deg, #1e3a5f, #2d4a6f); border: 1px solid rgba(34,211,238,0.3); border-radius: 4px; box-shadow: 0 0 20px rgba(34,211,238,0.1);"
+                  ></div>
+                  <div
+                    class="building-face"
+                    style="width: 160px; height: 40px; background: linear-gradient(180deg, #2d4a6f, #1a2f4a); transform: rotateX(-90deg); transform-origin: top; top: 0; border: 1px solid rgba(34,211,238,0.2);"
+                  ></div>
+                </div>
+                <!-- 树木 -->
+                <div
+                  class="absolute w-4 h-4 rounded-full bg-emerald-600/60"
+                  style="left: 15%; top: 20%; box-shadow: 0 0 8px rgba(16,185,129,0.3);"
+                ></div>
+                <div
+                  class="absolute w-4 h-4 rounded-full bg-emerald-600/60"
+                  style="left: 45%; top: 15%; box-shadow: 0 0 8px rgba(16,185,129,0.3);"
+                ></div>
+                <div
+                  class="absolute w-4 h-4 rounded-full bg-emerald-600/60"
+                  style="left: 75%; top: 40%; box-shadow: 0 0 8px rgba(16,185,129,0.3);"
+                ></div>
+                <div
+                  class="absolute w-4 h-4 rounded-full bg-emerald-600/60"
+                  style="left: 10%; top: 70%; box-shadow: 0 0 8px rgba(16,185,129,0.3);"
+                ></div>
+                <div
+                  class="absolute w-4 h-4 rounded-full bg-emerald-600/60"
+                  style="left: 80%; top: 70%; box-shadow: 0 0 8px rgba(16,185,129,0.3);"
+                ></div>
+                <div
+                  class="absolute w-4 h-4 rounded-full bg-emerald-600/60"
+                  style="left: 35%; top: 45%; box-shadow: 0 0 8px rgba(16,185,129,0.3);"
+                ></div>
+                <div
+                  class="absolute w-4 h-4 rounded-full bg-emerald-600/60"
+                  style="left: 65%; top: 80%; box-shadow: 0 0 8px rgba(16,185,129,0.3);"
+                ></div>
+                <!-- 导航路线 SVG -->
+                <svg
+                  id="route-svg"
+                  class="absolute inset-0 w-full h-full pointer-events-none"
+                  style="overflow: visible;"
+                >
+                  <defs>
+                    <linearGradient
+                      id="routeGradient"
+                      x1="0%"
+                      y1="0%"
+                      x2="100%"
+                      y2="100%"
+                    >
+                      <stop offset="0%" stop-color="#3b82f6"></stop>
+                      <stop offset="50%" stop-color="#22d3ee"></stop>
+                      <stop offset="100%" stop-color="#06b6d4"></stop>
+                    </linearGradient>
+                    <filter id="glow">
+                      <feGaussianBlur
+                        stdDeviation="4"
+                        result="coloredBlur"
+                      ></feGaussianBlur>
+                      <feMerge>
+                        <feMergeNode in="coloredBlur"></feMergeNode>
+                        <feMergeNode in="SourceGraphic"></feMergeNode>
+                      </feMerge>
+                    </filter>
+                  </defs>
+                  <path
+                    id="route-path"
+                    d="M 480 480 L 480 360 L 720 360 L 720 600 L 960 600"
+                    stroke="url(#routeGradient)"
+                    stroke-width="6"
+                    fill="none"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    filter="url(#glow)"
+                    class="route-glow"
+                    stroke-dasharray="12 8"
+                  >
+                    <animate
+                      attributeName="stroke-dashoffset"
+                      from="0"
+                      to="-40"
+                      dur="1s"
+                      repeatCount="indefinite"
+                    ></animate>
+                  </path>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <!-- 建筑标签层 -->
+          <div
+            id="labels-layer"
+            class="absolute inset-0 pointer-events-none z-10"
+          >
+            <div class="building-label" style="left: 32%; top: 28%;">
+              Main Library
+            </div>
+            <div class="building-label" style="left: 57%; top: 23%;">
+              Engineering
+            </div>
+            <div class="building-label" style="left: 22%; top: 53%;">
+              Student Center
+            </div>
+            <div class="building-label" style="left: 62%; top: 53%;">
+              Science Hall
+            </div>
+            <div class="building-label" style="left: 42%; top: 73%;">
+              Sports Complex
+            </div>
+          </div>
+          <!-- 用户位置 -->
+          <div class="user-pulse" style="left: 40%; top: 40%;">
+            <div
+              class="w-4 h-4 rounded-full bg-blue-500 border-2 border-white shadow-lg shadow-blue-500/50"
+            ></div>
+          </div>
+          <!-- 浮动标记 -->
+          <div
+            class="map-marker"
+            style="left: 32%; top: 26%;"
+            data-marker="library"
+          >
+            <div
+              class="w-8 h-8 rounded-full bg-cyan-500/90 border-2 border-white flex items-center justify-center shadow-lg shadow-cyan-500/40"
+            >
+              <i class="fas fa-book text-white text-xs"> </i>
+            </div>
+          </div>
+          <div
+            class="map-marker"
+            style="left: 57%; top: 21%;"
+            data-marker="engineering"
+          >
+            <div
+              class="w-8 h-8 rounded-full bg-blue-500/90 border-2 border-white flex items-center justify-center shadow-lg shadow-blue-500/40"
+            >
+              <i class="fas fa-building text-white text-xs"> </i>
+            </div>
+          </div>
+          <div
+            class="map-marker"
+            style="left: 22%; top: 51%;"
+            data-marker="student-center"
+          >
+            <div
+              class="w-8 h-8 rounded-full bg-emerald-500/90 border-2 border-white flex items-center justify-center shadow-lg shadow-emerald-500/40"
+            >
+              <i class="fas fa-users text-white text-xs"> </i>
+            </div>
+          </div>
+          <div
+            class="map-marker"
+            style="left: 62%; top: 51%;"
+            data-marker="science-hall"
+          >
+            <div
+              class="w-8 h-8 rounded-full bg-purple-500/90 border-2 border-white flex items-center justify-center shadow-lg shadow-purple-500/40"
+            >
+              <i class="fas fa-flask text-white text-xs"> </i>
+            </div>
+          </div>
+          <div
+            class="map-marker"
+            style="left: 42%; top: 71%;"
+            data-marker="sports"
+          >
+            <div
+              class="w-8 h-8 rounded-full bg-amber-500/90 border-2 border-white flex items-center justify-center shadow-lg shadow-amber-500/40"
+            >
+              <i class="fas fa-dumbbell text-white text-xs"> </i>
+            </div>
+          </div>
+          <!-- 建筑信息弹窗 -->
+          <div id="info-popup" class="info-popup hidden">
+            <div class="glass-panel rounded-xl p-3.5 w-56 shadow-2xl">
+              <div class="flex items-start justify-between mb-2">
+                <div class="flex items-center gap-2">
+                  <div
+                    id="popup-icon"
+                    class="w-7 h-7 rounded-lg bg-cyan-500/20 flex items-center justify-center"
+                  >
+                    <i class="fas fa-book text-cyan-400 text-xs"> </i>
+                  </div>
+                  <div>
+                    <div id="popup-title" class="text-xs font-bold text-white">
+                      Main Library
+                    </div>
+                    <div id="popup-subtitle" class="text-[10px] text-slate-400">
+                      Academic Building
+                    </div>
+                  </div>
+                </div>
+                <button
+                  id="popup-close"
+                  class="text-slate-500 hover:text-white transition-colors"
+                >
+                  <i class="fas fa-xmark text-xs"> </i>
+                </button>
+              </div>
+              <div
+                id="popup-desc"
+                class="text-[11px] text-slate-400 leading-relaxed mb-2.5"
+              >
+                Central library with 24/7 study spaces, digital archives and
+                collaborative work areas.
+              </div>
+              <div class="flex items-center gap-2 text-[10px] text-slate-500">
+                <span>
+                  <i class="fas fa-clock mr-1"> </i>
+                  Open 24h
+                </span>
+                <span>
+                  <i class="fas fa-star text-amber-400 mr-1"> </i>
+                  4.8
+                </span>
+              </div>
+            </div>
+            <div
+              class="w-3 h-3 bg-slate-800/90 border-r border-b border-slate-700/40 transform rotate-45 mx-auto -mt-1.5"
+            ></div>
+          </div>
+          <!-- 地图控制按钮组 -->
+          <div class="absolute top-4 right-4 flex flex-col gap-2 z-30">
+            <button
+              id="recenter-btn"
+              class="map-ctrl-btn"
+              title="Recenter Camera"
+            >
+              <i class="fas fa-crosshairs text-sm"> </i>
+            </button>
+            <button id="zoom-in-btn" class="map-ctrl-btn" title="Zoom In">
+              <i class="fas fa-plus text-sm"> </i>
+            </button>
+            <button id="zoom-out-btn" class="map-ctrl-btn" title="Zoom Out">
+              <i class="fas fa-minus text-sm"> </i>
+            </button>
+            <button
+              id="rotate-left-btn"
+              class="map-ctrl-btn"
+              title="Rotate Left"
+            >
+              <i class="fas fa-rotate-left text-sm"> </i>
+            </button>
+            <button
+              id="rotate-right-btn"
+              class="map-ctrl-btn"
+              title="Rotate Right"
+            >
+              <i class="fas fa-rotate-right text-sm"> </i>
+            </button>
+          </div>
+          <!-- 3D/2D 切换 -->
+          <div class="absolute top-4 left-4 z-30">
+            <div class="glass-panel rounded-lg p-1 flex gap-1">
+              <button
+                id="mode-3d-btn"
+                class="px-3 py-1.5 rounded-md text-xs font-semibold bg-cyan-500/20 text-cyan-400 transition-all"
+              >
+                3D
+              </button>
+              <button
+                id="mode-2d-btn"
+                class="px-3 py-1.5 rounded-md text-xs font-semibold text-slate-400 hover:text-white transition-all"
+              >
+                2D
+              </button>
+            </div>
+          </div>
+          <!-- 小地图 -->
+          <div class="absolute bottom-4 right-4 z-30">
+            <div class="glass-panel rounded-xl p-2 shadow-2xl">
+              <div
+                class="text-[9px] font-semibold text-slate-500 uppercase tracking-wider mb-1.5 px-1"
+              >
+                Minimap
+              </div>
+              <div
+                id="minimap"
+                class="w-40 h-28 bg-navy-800 relative overflow-hidden"
+              >
+                <div class="absolute inset-0 ground-grid opacity-50"></div>
+                <div
+                  class="absolute w-3 h-3 rounded-sm bg-cyan-500/60"
+                  style="left: 30%; top: 30%;"
+                ></div>
+                <div
+                  class="absolute w-3 h-3 rounded-sm bg-cyan-500/60"
+                  style="left: 55%; top: 25%;"
+                ></div>
+                <div
+                  class="absolute w-3 h-3 rounded-sm bg-cyan-500/60"
+                  style="left: 20%; top: 55%;"
+                ></div>
+                <div
+                  class="absolute w-3 h-3 rounded-sm bg-cyan-500/60"
+                  style="left: 60%; top: 55%;"
+                ></div>
+                <div
+                  class="absolute w-3 h-3 rounded-sm bg-cyan-500/60"
+                  style="left: 40%; top: 75%;"
+                ></div>
+                <div
+                  class="absolute w-2 h-2 rounded-full bg-blue-500 border border-white"
+                  style="left: 40%; top: 40%;"
+                ></div>
+                <div
+                  class="absolute inset-0 border border-cyan-500/20 rounded-lg pointer-events-none"
+                ></div>
+              </div>
+            </div>
+          </div>
+          <!-- 加载遮罩 -->
+          <div
+            id="loading-overlay"
+            class="absolute inset-0 bg-navy-900/80 backdrop-blur-sm flex items-center justify-center z-50"
+          >
+            <div class="flex flex-col items-center gap-3">
+              <div class="loader-ring"></div>
+              <div class="text-xs text-slate-400">Loading 3D Campus...</div>
+            </div>
+          </div>
+        </main>
+        <!-- [/MODULE] e5f_中央3D地图区域 -- 包含3D场景、建筑、道路、树木、导航路线、用户位置、浮动标记、建筑信息弹窗、地图控制按钮、3D/2D切换、小地图、加载遮罩 -->
+        <!-- [MODULE] f6g_右侧控制面板 -->
+        <aside
+          class="w-64 flex-shrink-0 glass-panel border-l border-slate-700/40 flex flex-col z-40 relative"
+        >
+          <div class="p-4 border-b border-slate-700/40">
+            <div class="flex items-center gap-2">
+              <i class="fas fa-sliders text-cyan-400 text-xs"> </i>
+              <span
+                class="text-xs font-bold text-white uppercase tracking-wider"
+              >
+                Map Controls
+              </span>
+            </div>
+          </div>
+          <div class="flex-1 overflow-y-auto custom-scroll p-4 space-y-5">
+            <!-- 图层设置 -->
+            <div>
+              <div
+                class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-2.5"
+              >
+                Map Layers
+              </div>
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <i class="fas fa-tag text-slate-400 text-[11px] w-4"> </i>
+                    <span class="text-xs text-slate-300">
+                      Building Labels
+                    </span>
+                  </div>
+                  <div class="toggle-switch active" data-toggle="labels"></div>
+                </div>
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <i class="fas fa-road text-slate-400 text-[11px] w-4"> </i>
+                    <span class="text-xs text-slate-300">
+                      Roads & Pathways
+                    </span>
+                  </div>
+                  <div class="toggle-switch active" data-toggle="roads"></div>
+                </div>
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <i class="fas fa-tree text-slate-400 text-[11px] w-4"> </i>
+                    <span class="text-xs text-slate-300">
+                      Trees & Landscape
+                    </span>
+                  </div>
+                  <div class="toggle-switch active" data-toggle="trees"></div>
+                </div>
+                <div class="flex items-center justify-between">
+
+<!-- TRUNCATED: the rest of this design (about 28 KB: remaining map-layer toggles, legend and scripts) was cut off when it was pasted into chat. Replace this file with the full design when available. -->

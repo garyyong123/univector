@@ -3,10 +3,67 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Pathfinder</title>
+    <title>UniVector</title>
   </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+  <body class="m-0 p-0 overflow-x-hidden font-sans antialiased">
+    <!-- Top navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 px-4 sm:px-6 py-4 flex items-center justify-between">
+      <a id="brand" href="index.html" class="flex items-center gap-2 no-underline"></a>
+      <div class="flex items-center gap-3 sm:gap-6">
+        <a id="map-link" href="map.html" class="text-white/90 hover:text-white transition-colors no-underline text-sm flex items-center gap-2">
+          <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i>
+          <span data-i18n="landing.map"></span>
+        </a>
+        <div id="lang-slot"></div>
+      </div>
+    </nav>
+
+    <main class="relative min-h-screen w-full overflow-hidden">
+      <!-- Background: gradient + grid instead of a photo, tinted with the campus colours -->
+      <div class="absolute inset-0 z-0 bg-navy-900">
+        <div class="absolute inset-0 ground-grid opacity-70"></div>
+        <div class="absolute -top-40 -left-40 w-[36rem] h-[36rem] rounded-full bg-brand/20 blur-3xl"></div>
+        <div class="absolute -bottom-48 -right-32 w-[40rem] h-[40rem] rounded-full bg-accent/20 blur-3xl"></div>
+        <div class="absolute inset-0 bg-slate-900/40"></div>
+      </div>
+
+      <div class="relative z-10 flex flex-col items-center justify-center min-h-screen px-4 pt-24 pb-24">
+        <div class="glass-dark px-6 py-2.5 rounded-full mb-6 flex items-center gap-2 fade-up">
+          <i class="fa-solid fa-bolt text-yellow-400" aria-hidden="true"></i>
+          <span class="text-white text-sm font-medium" data-i18n="landing.badge"></span>
+        </div>
+
+        <h1 id="title" class="text-4xl md:text-6xl font-bold text-white text-center mb-4 max-w-4xl leading-tight fade-up"></h1>
+        <p class="text-lg md:text-2xl text-gray-200 text-center mb-4 max-w-3xl leading-relaxed" data-i18n="landing.subtitle"></p>
+        <p id="stats" class="text-sm text-brand mb-10 h-5"></p>
+
+        <form id="search-form" class="w-full max-w-2xl mb-8" role="search">
+          <div class="glass-light rounded-full shadow-2xl flex items-center px-6 py-4 gap-4 transition-transform focus-within:scale-[1.02]">
+            <i class="fa-solid fa-magnifying-glass text-accent text-xl" aria-hidden="true"></i>
+            <input id="search" type="text" maxlength="200" data-i18n-placeholder="landing.search"
+              class="flex-1 min-w-0 outline-none bg-transparent text-gray-800 text-lg placeholder-gray-400 border-none" />
+            <button type="button" id="voice-btn" disabled data-i18n-title="landing.voice"
+              class="w-10 h-10 rounded-full flex items-center justify-center text-accent opacity-50 cursor-not-allowed bg-transparent border-none">
+              <i class="fa-solid fa-microphone" aria-hidden="true"></i>
+            </button>
+            <span id="lang-code" class="text-accent font-semibold uppercase text-sm"></span>
+          </div>
+        </form>
+
+        <div class="flex items-center gap-6">
+          <a href="map.html" data-flow="locate" class="quick-link w-14 h-14 rounded-full glass-dark border border-white/20 flex items-center justify-center hover:bg-white/10 transition-all group" data-i18n-title="landing.locate">
+            <i class="fa-solid fa-location-dot text-white text-xl group-hover:scale-110 transition-transform" aria-hidden="true"></i>
+          </a>
+          <a href="map.html" data-flow="navigate" class="quick-link w-14 h-14 rounded-full glass-dark border border-white/20 flex items-center justify-center hover:bg-white/10 transition-all group" data-i18n-title="landing.navigate">
+            <i class="fa-solid fa-location-arrow text-white text-xl group-hover:scale-110 transition-transform" aria-hidden="true"></i>
+          </a>
+          <a href="map.html" data-flow="recent" class="quick-link w-14 h-14 rounded-full glass-dark border border-white/20 flex items-center justify-center hover:bg-white/10 transition-all group" data-i18n-title="landing.recent">
+            <i class="fa-solid fa-clock text-white text-xl group-hover:scale-110 transition-transform" aria-hidden="true"></i>
+          </a>
+        </div>
+        <p id="error" class="mt-8 text-sm text-red-300" role="alert"></p>
+      </div>
+    </main>
+    <script type="module" src="/src/landing-main.js"></script>
   </body>
 </html>

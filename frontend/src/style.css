@@ -1,0 +1,88 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Theme colours: overwritten at runtime from the campus branding (src/ui/branding.js). */
+:root {
+  --brand-rgb: 34 211 238;
+  --accent-rgb: 59 130 246;
+}
+
+@layer base {
+  * { -webkit-font-smoothing: antialiased; }
+  body { background: #0a0f1e; color: #fff; }
+}
+
+@layer components {
+  /* Glassmorphism panels (docs/design/navigation.html) */
+  .glass-panel {
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(148, 163, 184, 0.12);
+  }
+  .glass-panel-light {
+    background: rgba(30, 41, 59, 0.55);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(148, 163, 184, 0.1);
+  }
+  /* Landing page glass (docs/design/landing.html) */
+  .glass-light { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+  .glass-dark { background: rgba(30, 41, 59, 0.8); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .topbar-blur { backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
+
+  .custom-scroll::-webkit-scrollbar { width: 5px; }
+  .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+  .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 10px; }
+
+  .nav-input { transition: all 0.2s ease; }
+  .nav-input:focus { outline: none; border-color: rgb(var(--brand-rgb)); box-shadow: 0 0 0 2px rgb(var(--brand-rgb) / 0.15); }
+  .nav-input:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  .btn-hover { transition: all 0.2s ease; }
+  .btn-hover:hover:not(:disabled) { transform: translateY(-1px); }
+  .btn-hover:active:not(:disabled) { transform: translateY(0); }
+  .btn-hover:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .section-label { @apply text-[10px] font-semibold text-slate-500 uppercase tracking-wider; }
+
+  /* Toggle switch */
+  .toggle-switch {
+    position: relative; width: 38px; height: 20px; border-radius: 10px;
+    background: #334155; cursor: pointer; transition: background 0.25s ease; flex-shrink: 0; border: 0;
+  }
+  .toggle-switch::after {
+    content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%;
+    background: #94a3b8; transition: transform 0.25s ease, background 0.25s ease;
+  }
+  .toggle-switch[aria-checked='true'] { background: rgb(var(--brand-rgb) / 0.75); }
+  .toggle-switch[aria-checked='true']::after { transform: translateX(18px); background: #fff; }
+  .toggle-switch:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* Map control buttons */
+  .map-ctrl-btn {
+    width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
+    border-radius: 10px; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(10px);
+    border: 1px solid rgba(148, 163, 184, 0.15); color: #cbd5e1; transition: all 0.2s ease;
+  }
+  .map-ctrl-btn:hover:not(:disabled) { background: rgb(var(--brand-rgb) / 0.15); color: rgb(var(--brand-rgb)); border-color: rgb(var(--brand-rgb) / 0.4); }
+  .map-ctrl-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* Ground grid (placeholder for the 3D scene) */
+  .ground-grid {
+    background-image:
+      linear-gradient(rgb(var(--brand-rgb) / 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--brand-rgb) / 0.06) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+
+  .loader-ring {
+    width: 48px; height: 48px; border: 3px solid rgb(var(--brand-rgb) / 0.2);
+    border-top-color: rgb(var(--brand-rgb)); border-radius: 50%; animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .fade-up { animation: fadeUp 0.35s ease-out; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+}
