@@ -1,261 +1,470 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="h-full">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>UniVector · Navigation</title>
+    <title>UniVector · 3D Campus Navigation</title>
   </head>
-  <body class="h-screen w-full overflow-hidden font-sans">
+  <body class="h-full w-full overflow-hidden font-sans select-none">
     <div class="flex flex-col h-full w-full">
-      <!-- Top bar -->
-      <header class="h-14 flex-shrink-0 glass-panel topbar-blur border-b border-slate-700/40 flex items-center justify-between px-3 sm:px-5 z-50 relative">
-        <div class="flex items-center gap-4 min-w-0">
-          <a id="brand" href="index.html" class="flex items-center gap-2.5 min-w-0 no-underline">
-            <span id="brand-logo"></span>
-            <span class="leading-tight min-w-0">
-              <span id="brand-name" class="block text-sm font-bold text-white tracking-wide truncate"></span>
-              <span id="brand-sub" class="block text-[10px] text-slate-400 truncate"></span>
-            </span>
+      <!-- Top Header Bar -->
+      <header
+        class="h-14 flex-shrink-0 glass-panel topbar-blur border-b border-slate-700/40 flex items-center justify-between px-4 sm:px-5 z-50 relative"
+      >
+        <!-- Brand + Breadcrumbs -->
+        <div class="flex items-center gap-3 sm:gap-4 min-w-0">
+          <button
+            id="mobile-nav-btn"
+            type="button"
+            class="lg:hidden map-ctrl-btn !w-8 !h-8"
+            aria-label="Toggle navigation panel"
+          >
+            <i class="fa-solid fa-bars text-xs" aria-hidden="true"></i>
+          </button>
+          <a id="brand" href="index.html" class="flex items-center gap-2.5 no-underline min-w-0">
+            <div id="brand-logo" class="flex-shrink-0"></div>
+            <div class="leading-tight truncate">
+              <div id="brand-name" class="text-sm font-bold text-white tracking-wide truncate">
+                UniVector
+              </div>
+              <div id="brand-sub" class="text-[10px] text-slate-400 truncate">
+                3D Navigation
+              </div>
+            </div>
           </a>
-          <div class="h-6 w-px bg-slate-700/60 hidden md:block"></div>
-          <nav class="hidden md:flex items-center gap-1.5 text-xs text-slate-400" aria-label="Breadcrumb">
-            <a id="crumb-home" href="index.html" class="hover:text-brand transition-colors" data-i18n="nav.home"></a>
+          <div class="hidden md:block h-6 w-px bg-slate-700/60"></div>
+          <nav class="hidden md:flex items-center gap-1.5 text-xs text-slate-400">
+            <a id="crumb-home" href="index.html" class="hover:text-brand transition-colors no-underline" data-i18n="nav.home">
+              Home
+            </a>
             <i class="fa-solid fa-chevron-right text-[8px] text-slate-600" aria-hidden="true"></i>
-            <a id="crumb-overview" href="campus.html" class="hover:text-brand transition-colors" data-i18n="nav.overview"></a>
+            <a id="crumb-overview" href="campus.html" class="hover:text-brand transition-colors no-underline" data-i18n="nav.overview">
+              Campus Overview
+            </a>
             <i class="fa-solid fa-chevron-right text-[8px] text-slate-600" aria-hidden="true"></i>
-            <span data-i18n="nav.campus_map"></span>
+            <span data-i18n="nav.campus_map">Campus Map</span>
             <i class="fa-solid fa-chevron-right text-[8px] text-slate-600" aria-hidden="true"></i>
-            <span class="text-brand font-medium" data-i18n="nav.navigation"></span>
+            <span class="text-brand font-medium" data-i18n="nav.navigation">Navigation</span>
           </nav>
         </div>
-        <div class="flex items-center gap-3">
-          <!-- campus switcher for small screens (the left panel is hidden there) -->
-          <select id="campus-select-sm" data-i18n-title="map.campus"
-            class="lg:hidden max-w-[8rem] bg-slate-800/60 border border-slate-700/50 rounded-lg px-2 py-1.5 text-xs text-slate-200"></select>
+
+        <!-- Quick Search + Language + Auth + Mobile Controls Toggle -->
+        <div class="flex items-center gap-2.5">
+          <button
+            id="quick-search-btn"
+            type="button"
+            class="hidden sm:flex btn-hover items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800/60 border border-slate-700/50 text-slate-400 hover:text-brand hover:border-brand/40 transition-all text-xs"
+          >
+            <i class="fa-solid fa-magnifying-glass text-[11px]" aria-hidden="true"></i>
+            <span data-i18n="nav.quick_search">Quick Search</span>
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-700/70 text-[9px] text-slate-400 font-mono">Ctrl K</kbd>
+          </button>
           <div id="lang-slot"></div>
           <div id="user-slot" class="flex items-center gap-2 pl-2 border-l border-slate-700/60"></div>
+          <button
+            id="mobile-ctrl-btn"
+            type="button"
+            class="xl:hidden map-ctrl-btn !w-8 !h-8"
+            aria-label="Toggle map controls"
+          >
+            <i class="fa-solid fa-sliders text-xs" aria-hidden="true"></i>
+          </button>
         </div>
       </header>
 
+      <!-- Main Three-Column Workspace -->
       <div class="flex-1 flex overflow-hidden relative">
-        <!-- Left panel: campus, mode switch; explore = categories, navigate = start point, destination, steps -->
-        <aside class="w-80 flex-shrink-0 glass-panel border-r border-slate-700/40 hidden lg:flex flex-col z-40 relative">
+        <!-- Left Navigation Panel -->
+        <aside
+          id="left-panel"
+          class="w-80 max-w-[88vw] flex-shrink-0 glass-panel border-r border-slate-700/40 flex flex-col z-40 absolute inset-y-0 left-0 lg:static transition-transform duration-200 -translate-x-full lg:translate-x-0"
+        >
+          <!-- Campus Selector -->
           <div class="p-4 border-b border-slate-700/40">
-            <label for="campus-select" class="section-label mb-1.5 block" data-i18n="map.campus"></label>
+            <label for="campus-selector" class="section-label mb-1.5 block" data-i18n="map.campus">
+              Campus
+            </label>
             <div class="relative">
-              <select id="campus-select" class="w-full appearance-none bg-slate-800/70 border border-slate-700/60 rounded-lg px-3 py-2.5 text-sm text-white cursor-pointer hover:border-brand/40 focus:outline-none focus:border-brand"></select>
-              <i class="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs pointer-events-none" aria-hidden="true"></i>
+              <select
+                id="campus-selector"
+                class="w-full appearance-none bg-slate-800/70 border border-slate-700/60 rounded-lg px-3 py-2 text-sm text-white cursor-pointer hover:border-brand/40 transition-colors focus:outline-none focus:border-brand"
+              ></select>
+              <i
+                class="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs pointer-events-none"
+                aria-hidden="true"
+              ></i>
             </div>
             <!-- Explore mode / navigation mode -->
             <div class="mt-3 grid grid-cols-2 gap-1 p-1 rounded-lg bg-slate-800/60 border border-slate-700/50" role="group">
               <button type="button" data-mode="explore" class="mode-btn py-1.5 rounded-md text-xs font-semibold flex items-center justify-center gap-1.5">
-                <i class="fa-solid fa-compass text-[11px]" aria-hidden="true"></i><span data-i18n="map.explore"></span>
+                <i class="fa-solid fa-compass text-[11px]" aria-hidden="true"></i><span data-i18n="map.explore">Explore</span>
               </button>
               <button type="button" data-mode="navigate" class="mode-btn py-1.5 rounded-md text-xs font-semibold flex items-center justify-center gap-1.5">
-                <i class="fa-solid fa-route text-[11px]" aria-hidden="true"></i><span data-i18n="map.navigate"></span>
+                <i class="fa-solid fa-route text-[11px]" aria-hidden="true"></i><span data-i18n="map.navigate">Navigate</span>
               </button>
             </div>
+          </div>
+
+          <!-- Search Bar + Dropdown -->
+          <div class="p-4 border-b border-slate-700/40 relative">
+            <div class="relative">
+              <i
+                class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs pointer-events-none"
+                aria-hidden="true"
+              ></i>
+              <input
+                id="search-input"
+                type="text"
+                autocomplete="off"
+                data-i18n-placeholder="map.search_ph"
+                placeholder="Search buildings, facilities or locations…"
+                class="nav-input w-full bg-slate-800/70 border border-slate-700/60 rounded-lg pl-9 pr-3 py-2 text-sm text-white placeholder-slate-500"
+              />
+            </div>
+            <div
+              id="search-dropdown"
+              class="search-dropdown hidden mt-2 glass-panel-light rounded-lg overflow-hidden max-h-52 overflow-y-auto custom-scroll"
+            ></div>
           </div>
 
           <!-- Explore mode: category buttons (one per category group) and the places in the chosen group -->
           <div id="explore-panel" class="flex-1 overflow-y-auto custom-scroll p-4">
-            <div class="section-label mb-2.5" data-i18n="map.categories"></div>
+            <div class="section-label mb-2.5" data-i18n="map.categories">Categories</div>
             <div id="category-chips" class="grid grid-cols-2 gap-2"></div>
             <ul id="category-places" class="mt-4 space-y-1.5"></ul>
           </div>
 
-          <!-- Navigation mode -->
-          <div id="navigate-panel" class="p-4 border-b border-slate-700/40 space-y-3">
-            <div>
-              <div class="flex items-center gap-2.5 mb-1.5">
-                <span class="w-3 h-3 rounded-full bg-accent ring-4 ring-accent/20 flex-shrink-0"></span>
-                <span class="section-label" data-i18n="map.where"></span>
+          <!-- Navigation mode: start (picked by the user, never GPS) and destination -->
+          <div id="navigate-panel" class="p-4 border-b border-slate-700/40">
+            <div class="relative pr-9">
+              <div class="flex items-center gap-2.5 mb-2">
+                <div class="w-3 h-3 rounded-full bg-accent ring-4 ring-accent/20 flex-shrink-0"></div>
+                <input
+                  id="start-input"
+                  type="text"
+                  autocomplete="off"
+                  data-i18n-placeholder="map.where_ph"
+                  class="nav-input flex-1 bg-slate-800/70 border border-slate-700/60 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500"
+                />
               </div>
-              <input id="where-input" type="text" disabled data-i18n-placeholder="map.where_ph"
-                class="nav-input w-full bg-slate-800/70 border border-slate-700/60 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500" />
-              <p class="text-[10px] text-slate-500 mt-1 flex items-center gap-1.5">
-                <i class="fa-solid fa-hand-pointer" aria-hidden="true"></i><span data-i18n="map.where_hint"></span>
-              </p>
-              <div class="section-label mt-2.5 mb-1.5" data-i18n="map.start_points"></div>
-              <div id="start-chips" class="flex flex-wrap gap-1.5"></div>
-            </div>
-            <div>
-              <div class="flex items-center gap-2.5 mb-1.5">
-                <span class="w-3 h-3 rounded-full bg-brand ring-4 ring-brand/20 flex-shrink-0"></span>
-                <span class="section-label" data-i18n="map.destination"></span>
+              <div class="absolute left-[5px] top-[18px] w-px h-[26px] bg-gradient-to-b from-accent to-brand"></div>
+              <div class="flex items-center gap-2.5">
+                <div class="w-3 h-3 rounded-full bg-brand ring-4 ring-brand/20 flex-shrink-0"></div>
+                <input
+                  id="end-input"
+                  type="text"
+                  autocomplete="off"
+                  data-i18n-placeholder="map.dest_ph"
+                  class="nav-input flex-1 bg-slate-800/70 border border-slate-700/60 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500"
+                />
               </div>
-              <input id="dest-input" type="text" disabled data-i18n-placeholder="map.dest_ph"
-                class="nav-input w-full bg-slate-800/70 border border-slate-700/60 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500" />
+              <button
+                id="swap-btn"
+                type="button"
+                data-i18n-title="map.swap"
+                class="btn-hover absolute right-0 top-1/2 -translate-y-1/2 w-7 h-7 rounded-md bg-slate-700/70 border border-slate-600/50 flex items-center justify-center text-slate-400 hover:text-brand hover:border-brand/40"
+              >
+                <i class="fa-solid fa-arrows-rotate text-[10px]" aria-hidden="true"></i>
+              </button>
             </div>
-            <button id="directions-btn" type="button" disabled
-              class="btn-hover w-full py-2.5 rounded-lg bg-gradient-to-r from-brand to-accent text-white text-sm font-semibold shadow-lg shadow-brand/25 flex items-center justify-center gap-2">
+            <p class="text-[10px] text-slate-500 mt-2 flex items-center gap-1.5">
+              <i class="fa-solid fa-hand-pointer" aria-hidden="true"></i><span id="start-note" data-i18n="map.where_hint"></span>
+            </p>
+
+            <!-- "Which one do you mean?" options from /api/understand (clarify) -->
+            <div id="clarify-box" class="hidden mt-2">
+              <div id="clarify-question" class="text-[11px] text-slate-300 mb-1.5"></div>
+              <div id="clarify-options" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <div class="section-label mt-3 mb-1.5" data-i18n="map.start_points">Common starting points</div>
+            <div id="start-chips" class="flex flex-wrap gap-1.5"></div>
+
+            <p id="route-feedback" class="text-[11px] text-amber-300 mt-2 hidden" role="status"></p>
+
+            <button
+              id="directions-btn"
+              type="button"
+              class="btn-hover w-full mt-3 py-2.5 rounded-lg bg-gradient-to-r from-brand to-accent text-white text-sm font-semibold shadow-lg shadow-brand/25 hover:shadow-brand/40 flex items-center justify-center gap-2"
+            >
               <i class="fa-solid fa-route text-xs" aria-hidden="true"></i>
-              <span data-i18n="map.directions"></span>
+              <span data-i18n="map.directions">Get Directions</span>
             </button>
           </div>
 
-          <div id="steps-panel" class="flex-1 overflow-y-auto custom-scroll p-4">
-            <div class="flex items-center justify-between mb-2.5">
-              <span class="section-label" data-i18n="map.steps"></span>
-              <span class="text-[10px] text-slate-600" data-i18n="common.later"></span>
+          <!-- Route Cards + Step-by-Step Scrollable Area -->
+          <div id="steps-panel" class="flex-1 overflow-y-auto custom-scroll select-text">
+            <!-- Available Routes -->
+            <div id="routes-section" class="p-4 border-b border-slate-700/40">
+              <div class="flex items-center justify-between mb-2.5">
+                <span class="section-label" data-i18n="map.available_routes">Available Routes</span>
+                <span id="routes-count-badge" class="text-[10px] text-brand font-medium"></span>
+              </div>
+              <div id="route-cards" class="space-y-2"></div>
             </div>
-            <p class="text-xs text-slate-500" data-i18n="map.steps_empty"></p>
+
+            <!-- Step-by-Step -->
+            <div class="p-4">
+              <div class="flex items-center justify-between mb-2.5">
+                <span class="section-label" data-i18n="map.steps">Step-by-Step</span>
+                <button
+                  id="clear-route-btn"
+                  type="button"
+                  class="text-[10px] text-slate-400 hover:text-red-400 transition-colors flex items-center gap-1"
+                >
+                  <i class="fa-solid fa-xmark text-[9px]" aria-hidden="true"></i>
+                  <span data-i18n="common.clear">Clear</span>
+                </button>
+              </div>
+              <div id="steps-container" class="space-y-1.5"></div>
+            </div>
           </div>
         </aside>
 
-        <!-- Centre: 3D scene placeholder (src/scene/ fills this later) -->
-        <main id="scene" class="flex-1 relative overflow-hidden bg-navy-900">
-          <div class="absolute inset-0 ground-grid"></div>
-          <div class="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-navy-900/80"></div>
+        <!-- Center 3D Map Area (WebGL canvas + projected overlays) -->
+        <main id="map-viewport" class="flex-1 relative overflow-hidden bg-navy-900">
+          <!-- Three.js Mount -->
+          <div id="campus-map" class="absolute inset-0"></div>
 
-          <div id="placeholder" class="absolute inset-0 flex items-center justify-center p-6"></div>
+          <!-- Projected 3D Building Labels -->
+          <div id="labels-layer" class="absolute inset-0 pointer-events-none z-10 overflow-hidden"></div>
 
-          <!-- Map overlays: static shells, wired up by the 3D scene module (src/scene/) -->
-          <div class="absolute top-4 left-4 z-30">
-            <div class="glass-panel rounded-lg p-1 flex gap-1" role="group" data-i18n-title="map.view_mode">
-              <button id="view-3d-btn" type="button" disabled aria-pressed="true"
-                class="px-3 py-1.5 rounded-md text-xs font-semibold bg-brand/20 text-brand disabled:cursor-not-allowed">3D</button>
-              <button id="view-2d-btn" type="button" disabled aria-pressed="false"
-                class="px-3 py-1.5 rounded-md text-xs font-semibold text-slate-400 disabled:opacity-60 disabled:cursor-not-allowed">2D</button>
+          <!-- Projected User Pulse & Facility / Landmark Markers -->
+          <div id="markers-layer" class="absolute inset-0 pointer-events-none z-20 overflow-hidden"></div>
+
+          <!-- Projected Building / Landmark Info Popup -->
+          <div id="info-popup" class="info-popup hidden">
+            <div class="glass-panel rounded-xl p-3.5 w-64 shadow-2xl">
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div id="popup-icon" class="w-8 h-8 rounded-lg bg-brand/20 flex items-center justify-center flex-shrink-0"></div>
+                  <div class="min-w-0">
+                    <div id="popup-title" class="text-xs font-bold text-white truncate"></div>
+                    <div id="popup-subtitle" class="text-[10px] text-slate-400 truncate"></div>
+                  </div>
+                </div>
+                <button id="popup-close" type="button" class="text-slate-400 hover:text-white transition-colors p-0.5">
+                  <i class="fa-solid fa-xmark text-xs" aria-hidden="true"></i>
+                </button>
+              </div>
+              <p id="popup-desc" class="text-[11px] text-slate-300 leading-relaxed mb-3 select-text"></p>
+              <div id="popup-actions" class="flex flex-wrap items-center gap-1.5"></div>
             </div>
+            <div class="w-3 h-3 bg-slate-900/90 border-r border-b border-slate-700/40 transform rotate-45 mx-auto -mt-1.5"></div>
           </div>
 
+          <!-- Top-Left 3D/2D Switch + Indoor Floor Bar -->
+          <div class="absolute top-4 left-4 z-30 flex flex-wrap items-center gap-2">
+            <div class="glass-panel rounded-lg p-1 flex gap-1">
+              <button
+                id="mode-3d-btn"
+                type="button"
+                class="px-3 py-1.5 rounded-md text-xs font-semibold bg-brand/20 text-brand transition-all"
+              >
+                3D
+              </button>
+              <button
+                id="mode-2d-btn"
+                type="button"
+                class="px-3 py-1.5 rounded-md text-xs font-semibold text-slate-400 hover:text-white transition-all"
+              >
+                2D
+              </button>
+            </div>
+            <div id="indoor-bar" class="glass-panel rounded-lg p-1 hidden items-center gap-1"></div>
+          </div>
+
+          <!-- Top-Right Camera Control Buttons -->
           <div class="absolute top-4 right-4 flex flex-col gap-2 z-30">
-            <button id="recenter-btn" type="button" class="map-ctrl-btn" disabled data-i18n-title="map.recenter"><i class="fa-solid fa-crosshairs text-sm" aria-hidden="true"></i></button>
-            <button id="zoom-in-btn" type="button" class="map-ctrl-btn" disabled data-i18n-title="map.zoom_in"><i class="fa-solid fa-plus text-sm" aria-hidden="true"></i></button>
-            <button id="zoom-out-btn" type="button" class="map-ctrl-btn" disabled data-i18n-title="map.zoom_out"><i class="fa-solid fa-minus text-sm" aria-hidden="true"></i></button>
-            <button id="rotate-left-btn" type="button" class="map-ctrl-btn" disabled data-i18n-title="map.rotate_left"><i class="fa-solid fa-rotate-left text-sm" aria-hidden="true"></i></button>
-            <button id="rotate-right-btn" type="button" class="map-ctrl-btn" disabled data-i18n-title="map.rotate_right"><i class="fa-solid fa-rotate-right text-sm" aria-hidden="true"></i></button>
+            <button id="recenter-btn" type="button" class="map-ctrl-btn" data-i18n-title="map.recenter">
+              <i class="fa-solid fa-crosshairs text-sm" aria-hidden="true"></i>
+            </button>
+            <button id="zoom-in-btn" type="button" class="map-ctrl-btn" data-i18n-title="map.zoom_in">
+              <i class="fa-solid fa-plus text-sm" aria-hidden="true"></i>
+            </button>
+            <button id="zoom-out-btn" type="button" class="map-ctrl-btn" data-i18n-title="map.zoom_out">
+              <i class="fa-solid fa-minus text-sm" aria-hidden="true"></i>
+            </button>
+            <button id="rotate-left-btn" type="button" class="map-ctrl-btn" data-i18n-title="map.rotate_left">
+              <i class="fa-solid fa-rotate-left text-sm" aria-hidden="true"></i>
+            </button>
+            <button id="rotate-right-btn" type="button" class="map-ctrl-btn" data-i18n-title="map.rotate_right">
+              <i class="fa-solid fa-rotate-right text-sm" aria-hidden="true"></i>
+            </button>
           </div>
 
-          <div class="absolute bottom-4 right-4 z-30 hidden md:block">
+          <!-- Bottom-Right Live 2D Minimap -->
+          <div class="hidden sm:block absolute bottom-4 right-4 z-30">
             <div class="glass-panel rounded-xl p-2 shadow-2xl">
-              <div class="flex items-center justify-between gap-3 mb-1.5 px-1">
-                <span class="text-[9px] font-semibold text-slate-500 uppercase tracking-wider" data-i18n="map.minimap"></span>
-                <span class="text-[9px] text-slate-600" data-i18n="common.later"></span>
+              <div class="text-[9px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5 px-1 flex items-center justify-between">
+                <span data-i18n="map.minimap">Minimap</span>
+                
               </div>
-              <div id="minimap" class="w-40 h-28 rounded-lg bg-navy-800 relative overflow-hidden">
-                <div class="absolute inset-0 ground-grid opacity-50"></div>
-                <div class="absolute inset-0 border border-brand/20 rounded-lg pointer-events-none"></div>
-              </div>
+              <canvas
+                id="minimap-canvas"
+                width="176"
+                height="116"
+                class="w-44 h-[116px] rounded-lg bg-navy-800 border border-brand/20 cursor-pointer block"
+              ></canvas>
             </div>
           </div>
 
-          <div id="loading" class="absolute inset-0 bg-navy-900/80 backdrop-blur-sm flex items-center justify-center z-50">
-            <div class="flex flex-col items-center gap-3">
+          <!-- Loading Overlay with Progress -->
+          <div
+            id="loading-overlay"
+            class="absolute inset-0 bg-navy-900/85 backdrop-blur-sm flex items-center justify-center z-50 transition-opacity duration-300"
+          >
+            <div class="flex flex-col items-center gap-3 px-6 py-5 rounded-2xl glass-panel">
               <div class="loader-ring"></div>
-              <div class="text-xs text-slate-400" data-i18n="map.loading"></div>
+              <div class="text-xs font-medium text-slate-200" data-i18n="map.loading">Loading 3D Campus…</div>
+              <div class="w-48 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div id="loading-bar" class="h-full bg-gradient-to-r from-brand to-accent transition-all duration-150" style="width: 12%"></div>
+              </div>
+              <div id="loading-pct" class="text-[10px] text-slate-400 font-mono"></div>
             </div>
           </div>
         </main>
 
-        <!-- Right panel: map controls -->
-        <aside class="w-64 flex-shrink-0 glass-panel border-l border-slate-700/40 hidden xl:flex flex-col z-40 relative">
+        <!-- Right Map Controls Panel -->
+        <aside
+          id="right-panel"
+          class="w-64 max-w-[85vw] flex-shrink-0 glass-panel border-l border-slate-700/40 flex flex-col z-40 absolute inset-y-0 right-0 xl:static transition-transform duration-200 translate-x-full xl:translate-x-0"
+        >
           <div class="p-4 border-b border-slate-700/40 flex items-center gap-2">
             <i class="fa-solid fa-sliders text-brand text-xs" aria-hidden="true"></i>
-            <span class="text-xs font-bold text-white uppercase tracking-wider" data-i18n="map.controls"></span>
+            <span class="text-xs font-bold text-white uppercase tracking-wider" data-i18n="map.controls">
+              Map Controls
+            </span>
           </div>
+
           <div class="flex-1 overflow-y-auto custom-scroll p-4 space-y-5">
+            <!-- Map Layers -->
             <div>
-              <div class="section-label mb-2.5" data-i18n="map.mode"></div>
-              <div class="flex items-center justify-between gap-3">
-                <div class="flex items-center gap-2">
-                  <i class="fa-solid fa-wheelchair text-amber-400 text-[11px] w-4" aria-hidden="true"></i>
-                  <span id="accessible-label" class="text-xs text-slate-300" data-i18n="map.accessible"></span>
-                </div>
-                <button id="accessible-toggle" type="button" role="switch" aria-checked="false" aria-labelledby="accessible-label" class="toggle-switch"></button>
-              </div>
-            </div>
-            <div>
-              <div class="flex items-center justify-between mb-2.5">
-                <span class="section-label" data-i18n="map.layers"></span>
-                <span class="text-[10px] text-slate-600" data-i18n="common.later"></span>
-              </div>
+              <div class="section-label mb-2.5" data-i18n="map.layers">Map Layers</div>
               <div class="space-y-2.5">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs text-slate-400 flex items-center gap-2"><i class="fa-solid fa-tag w-4" aria-hidden="true"></i><span data-i18n="map.labels"></span></span>
-                  <button type="button" role="switch" aria-checked="true" class="toggle-switch" disabled></button>
+                  <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-tag text-slate-400 text-[11px] w-4" aria-hidden="true"></i>
+                    <span class="text-xs text-slate-300" data-i18n="map.labels">Building Labels</span>
+                  </div>
+                  <button type="button" class="toggle-switch active" data-toggle="labels" aria-checked="true"></button>
                 </div>
                 <div class="flex items-center justify-between">
-                  <span class="text-xs text-slate-400 flex items-center gap-2"><i class="fa-solid fa-road w-4" aria-hidden="true"></i><span data-i18n="map.paths"></span></span>
-                  <button type="button" role="switch" aria-checked="true" class="toggle-switch" disabled></button>
+                  <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-road text-slate-400 text-[11px] w-4" aria-hidden="true"></i>
+                    <span class="text-xs text-slate-300" data-i18n="map.paths">Roads & Pathways</span>
+                  </div>
+                  <button type="button" class="toggle-switch active" data-toggle="roads" aria-checked="true"></button>
                 </div>
                 <div class="flex items-center justify-between">
-                  <span class="text-xs text-slate-400 flex items-center gap-2"><i class="fa-solid fa-building w-4" aria-hidden="true"></i><span data-i18n="map.facilities_layer"></span></span>
-                  <button type="button" role="switch" aria-checked="true" class="toggle-switch" disabled></button>
+                  <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-building text-slate-400 text-[11px] w-4" aria-hidden="true"></i>
+                    <span class="text-xs text-slate-300" data-i18n="map.facilities_layer">Important Facilities</span>
+                  </div>
+                  <button type="button" class="toggle-switch active" data-toggle="facilities" aria-checked="true"></button>
                 </div>
                 <div class="flex items-center justify-between">
-                  <span class="text-xs text-slate-400 flex items-center gap-2"><i class="fa-solid fa-route w-4" aria-hidden="true"></i><span data-i18n="map.route_layer"></span></span>
-                  <button type="button" role="switch" aria-checked="true" class="toggle-switch" disabled></button>
+                  <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-route text-slate-400 text-[11px] w-4" aria-hidden="true"></i>
+                    <span class="text-xs text-slate-300" data-i18n="map.route_layer">Navigation Route</span>
+                  </div>
+                  <button type="button" class="toggle-switch active" data-toggle="route" aria-checked="true"></button>
+                </div>
+                <div class="flex items-center justify-between pt-1 border-t border-slate-700/30">
+                  <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-wheelchair text-amber-400 text-[11px] w-4" aria-hidden="true"></i>
+                    <span class="text-xs text-slate-300" data-i18n="map.accessible">Accessible Mode</span>
+                  </div>
+                  <button id="accessible-toggle" type="button" class="toggle-switch" aria-checked="false"></button>
                 </div>
               </div>
             </div>
 
-            <!-- Camera presets (static shell; src/scene/ wires them up) -->
+            <!-- Camera Perspective -->
             <div class="pt-4 border-t border-slate-700/40">
-              <div class="flex items-center justify-between mb-2.5">
-                <span class="section-label" data-i18n="map.camera"></span>
-                <span class="text-[10px] text-slate-600" data-i18n="common.later"></span>
-              </div>
+              <div class="section-label mb-2.5" data-i18n="map.camera">Camera Perspective</div>
               <div class="space-y-2">
-                <button type="button" disabled aria-pressed="true" class="camera-preset w-full flex items-center justify-between px-3 py-2 rounded-lg bg-slate-800/60 border border-brand/40 text-xs text-brand disabled:cursor-not-allowed">
-                  <span class="flex items-center gap-2"><i class="fa-solid fa-cube text-[11px]" aria-hidden="true"></i><span data-i18n="map.cam_iso"></span></span>
-                  <i class="fa-solid fa-check text-[10px]" aria-hidden="true"></i>
+                <button
+                  type="button"
+                  class="camera-preset btn-hover w-full flex items-center justify-between px-3 py-2 rounded-lg bg-slate-800/60 border border-brand/40 text-xs text-brand"
+                  data-preset="isometric"
+                >
+                  <span class="flex items-center gap-2">
+                    <i class="fa-solid fa-cube text-[11px]" aria-hidden="true"></i>
+                    <span data-i18n="map.cam_iso">Isometric</span>
+                  </span>
+                  <i class="fa-solid fa-check preset-check text-brand text-[10px]" aria-hidden="true"></i>
                 </button>
-                <button type="button" disabled aria-pressed="false" class="camera-preset w-full flex items-center justify-between px-3 py-2 rounded-lg bg-slate-800/60 border border-slate-700/50 text-xs text-slate-400 disabled:cursor-not-allowed">
-                  <span class="flex items-center gap-2"><i class="fa-solid fa-map text-[11px]" aria-hidden="true"></i><span data-i18n="map.cam_top"></span></span>
+                <button
+                  type="button"
+                  class="camera-preset btn-hover w-full flex items-center justify-between px-3 py-2 rounded-lg bg-slate-800/60 border border-slate-700/50 text-xs text-slate-300 hover:border-brand/40 hover:text-brand"
+                  data-preset="top"
+                >
+                  <span class="flex items-center gap-2">
+                    <i class="fa-solid fa-map text-[11px]" aria-hidden="true"></i>
+                    <span data-i18n="map.cam_top">Top Down</span>
+                  </span>
                 </button>
-                <button type="button" disabled aria-pressed="false" class="camera-preset w-full flex items-center justify-between px-3 py-2 rounded-lg bg-slate-800/60 border border-slate-700/50 text-xs text-slate-400 disabled:cursor-not-allowed">
-                  <span class="flex items-center gap-2"><i class="fa-solid fa-person text-[11px]" aria-hidden="true"></i><span data-i18n="map.cam_street"></span></span>
+                <button
+                  type="button"
+                  class="camera-preset btn-hover w-full flex items-center justify-between px-3 py-2 rounded-lg bg-slate-800/60 border border-slate-700/50 text-xs text-slate-300 hover:border-brand/40 hover:text-brand"
+                  data-preset="street"
+                >
+                  <span class="flex items-center gap-2">
+                    <i class="fa-solid fa-person text-[11px]" aria-hidden="true"></i>
+                    <span data-i18n="map.cam_street">Street View</span>
+                  </span>
                 </button>
               </div>
             </div>
 
-            <!-- Day / night display mode (static shell) -->
+            <!-- Day / Night Display Mode -->
             <div class="pt-4 border-t border-slate-700/40">
-              <div class="flex items-center justify-between mb-2.5">
-                <span class="section-label" data-i18n="map.display"></span>
-                <span class="text-[10px] text-slate-600" data-i18n="common.later"></span>
-              </div>
+              <div class="section-label mb-2.5" data-i18n="map.display">Display Mode</div>
               <div class="flex items-center justify-between">
-                <span class="text-xs text-slate-400 flex items-center gap-2"><i class="fa-solid fa-sun text-amber-400 w-4" aria-hidden="true"></i><span id="day-mode-label" data-i18n="map.day_mode"></span></span>
-                <button type="button" role="switch" aria-checked="false" aria-labelledby="day-mode-label" class="toggle-switch" disabled></button>
+                <div class="flex items-center gap-2">
+                  <i id="mode-icon" class="fa-solid fa-sun text-amber-400 text-[11px] w-4" aria-hidden="true"></i>
+                  <span id="mode-text" class="text-xs text-slate-300" data-i18n="map.day_mode">Day Mode</span>
+                </div>
+                <button id="day-night-toggle" type="button" class="toggle-switch" data-toggle="daynight" aria-checked="false"></button>
               </div>
             </div>
 
-            <!-- Render quality (static shell) -->
-            <div class="pt-4 border-t border-slate-700/40" role="radiogroup" aria-labelledby="quality-label">
-              <div class="flex items-center justify-between mb-2.5">
-                <span id="quality-label" class="section-label" data-i18n="map.quality"></span>
-                <span class="text-[10px] text-slate-600" data-i18n="common.later"></span>
-              </div>
-              <div class="space-y-1.5 opacity-60">
-                <label class="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-slate-800/60 border border-slate-700/50 cursor-not-allowed">
-                  <input type="radio" name="quality" value="low" disabled class="brand-accent" />
-                  <span class="text-xs text-slate-300" data-i18n="map.q_low"></span>
+            <!-- Map Quality -->
+            <div class="pt-4 border-t border-slate-700/40">
+              <div class="section-label mb-2.5" data-i18n="map.quality">Map Quality</div>
+              <div class="space-y-1.5">
+                <label class="quality-option flex items-center gap-2.5 px-3 py-2 rounded-lg bg-slate-800/60 border border-slate-700/50 cursor-pointer hover:border-brand/40 transition-all">
+                  <input type="radio" name="quality" value="low" class="brand-accent" />
+                  <span class="text-xs text-slate-300" data-i18n="map.q_low">Low</span>
                 </label>
-                <label class="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-slate-800/60 border border-slate-700/50 cursor-not-allowed">
-                  <input type="radio" name="quality" value="medium" disabled class="brand-accent" />
-                  <span class="text-xs text-slate-300" data-i18n="map.q_medium"></span>
+                <label class="quality-option flex items-center gap-2.5 px-3 py-2 rounded-lg bg-slate-800/60 border border-slate-700/50 cursor-pointer hover:border-brand/40 transition-all">
+                  <input type="radio" name="quality" value="medium" class="brand-accent" />
+                  <span class="text-xs text-slate-300" data-i18n="map.q_medium">Medium</span>
                 </label>
-                <label class="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-slate-800/60 border border-brand/40 cursor-not-allowed">
-                  <input type="radio" name="quality" value="high" checked disabled class="brand-accent" />
-                  <span class="text-xs text-slate-300" data-i18n="map.q_high"></span>
+                <label class="quality-option flex items-center gap-2.5 px-3 py-2 rounded-lg bg-slate-800/60 border border-brand/40 cursor-pointer transition-all">
+                  <input type="radio" name="quality" value="high" checked class="brand-accent" />
+                  <span class="text-xs text-slate-300" data-i18n="map.q_high">High</span>
+                  <span class="ml-auto text-[9px] px-1.5 py-0.5 rounded bg-brand/20 text-brand font-medium" data-i18n="map.q_best">Best</span>
                 </label>
               </div>
             </div>
           </div>
 
           <div class="p-4 border-t border-slate-700/40">
-            <button id="reset-view-btn" type="button" disabled
-              class="btn-hover w-full py-2.5 rounded-lg bg-slate-800/70 border border-slate-700/60 text-slate-300 text-xs font-semibold flex items-center justify-center gap-2">
+            <button
+              id="reset-view-btn"
+              type="button"
+              class="btn-hover w-full py-2.5 rounded-lg bg-slate-800/70 border border-slate-700/60 text-slate-300 text-xs font-semibold hover:border-red-500/40 hover:text-red-400 flex items-center justify-center gap-2"
+            >
               <i class="fa-solid fa-rotate-left text-[11px]" aria-hidden="true"></i>
-              <span data-i18n="map.reset_view"></span>
+              <span data-i18n="map.reset_view">Reset Map View</span>
             </button>
           </div>
         </aside>
       </div>
     </div>
+
     <script type="module" src="/src/map-main.js"></script>
   </body>
 </html>

@@ -1,0 +1,20 @@
+{
+  "name": {
+    "zh": "厦门大学马来西亚分校",
+    "en": "Xiamen University Malaysia",
+    "ms": "Universiti Xiamen Malaysia"
+  },
+  "short_name": "XMUM",
+  "logo": null,
+  "primary_color": "#22d3ee",
+  "accent_color": "#3b82f6",
+  "languages": ["zh", "en", "ms"],
+  "default_language": "en",
+  "walking_speed_mps": 1.3,
+  "location": "Sepang, Selangor, Malaysia",
+  "university": {
+    "name": "Xiamen University Malaysia",
+    "country": "Malaysia",
+    "description": "Main 3D campus navigation pack powered by map.glb"
+  }
+}

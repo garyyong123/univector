@@ -7,7 +7,7 @@ const STRINGS = {
     'lang.zh': '中文', 'lang.en': 'English', 'lang.ms': 'Bahasa Melayu', 'lang.label': '语言',
     'common.login': '登录', 'common.logout': '退出登录', 'common.register': '注册', 'common.cancel': '取消',
     'common.username': '用户名', 'common.email': '邮箱', 'common.password': '密码', 'common.loading': '加载中…',
-    'common.retry': '重试', 'common.later': '后续模块', 'common.error': '出错了：{message}',
+    'common.retry': '重试', 'common.later': '后续模块', 'common.error': '出错了：{message}', 'common.clear': '清除',
     'auth.login_title': '登录 {name}', 'auth.register_title': '创建账号',
     'auth.to_register': '没有账号？注册', 'auth.to_login': '已有账号？登录',
     'auth.guest_note': '不登录也可以使用全部导航功能；登录后可保存收藏和最近记录。',
@@ -39,6 +39,15 @@ const STRINGS = {
     'map.camera': '相机视角', 'map.cam_iso': '等轴视角', 'map.cam_top': '俯视', 'map.cam_street': '街景视角',
     'map.display': '显示模式', 'map.day_mode': '日间模式',
     'map.quality': '地图质量', 'map.q_low': '低', 'map.q_medium': '中', 'map.q_high': '高',
+    'nav.quick_search': '快捷搜索', 'map.search_ph': '搜索建筑、教室、餐厅…',
+    'map.swap': '交换起点与终点', 'map.calculating': '正在规划…', 'map.available_routes': '可选路线',
+    'map.routes_count': '{count} 条路线', 'map.route_standard': '标准路线', 'map.route_accessible': '无障碍路线',
+    'map.recommended': '推荐', 'map.via_any': '可走楼梯和台阶', 'map.via_ramp': '仅坡道与电梯',
+    'map.step_start': '从起点出发', 'map.step_arrive': '到达目的地', 'map.night_mode': '夜间模式', 'map.q_best': '最佳',
+    'map.all_floors': '全部', 'map.exit_indoor': '退出室内', 'map.indoor_btn': '查看室内楼层',
+    'map.nav_here': '去这里', 'map.set_start': '设为起点', 'map.need_start': '请先选择起点（搜索、点击建筑或选一个常用起点）。',
+    'map.need_dest': '请先选择目的地。', 'map.same_place': '起点和目的地是同一个地方。', 'map.clarify': '你指的是哪一个？',
+    'map.start_manual': '起点：{name}（手动选择）', 'map.no_accessible': '没有只经坡道和电梯的路线。',
     'map.reset_view': '重置地图视角',
     'admin.title': '管理后台', 'admin.login_title': '管理员登录', 'admin.no_permission': '你没有权限访问管理后台。',
     'admin.campuses': '全部校园（含草稿）', 'admin.slug': '标识', 'admin.name': '名称', 'admin.status': '状态',
@@ -51,7 +60,7 @@ const STRINGS = {
     'lang.zh': '中文', 'lang.en': 'English', 'lang.ms': 'Bahasa Melayu', 'lang.label': 'Language',
     'common.login': 'Log in', 'common.logout': 'Log out', 'common.register': 'Register', 'common.cancel': 'Cancel',
     'common.username': 'Username', 'common.email': 'Email', 'common.password': 'Password', 'common.loading': 'Loading…',
-    'common.retry': 'Retry', 'common.later': 'Later module', 'common.error': 'Something went wrong: {message}',
+    'common.retry': 'Retry', 'common.later': 'Later module', 'common.error': 'Something went wrong: {message}', 'common.clear': 'Clear',
     'auth.login_title': 'Log in to {name}', 'auth.register_title': 'Create an account',
     'auth.to_register': 'No account? Register', 'auth.to_login': 'Have an account? Log in',
     'auth.guest_note': 'Navigation works without an account; log in to keep favourites and recent places.',
@@ -83,6 +92,15 @@ const STRINGS = {
     'map.camera': 'Camera Perspective', 'map.cam_iso': 'Isometric', 'map.cam_top': 'Top down', 'map.cam_street': 'Street view',
     'map.display': 'Display Mode', 'map.day_mode': 'Day mode',
     'map.quality': 'Map Quality', 'map.q_low': 'Low', 'map.q_medium': 'Medium', 'map.q_high': 'High',
+    'nav.quick_search': 'Quick Search', 'map.search_ph': 'Search buildings, rooms, food…',
+    'map.swap': 'Swap start and destination', 'map.calculating': 'Calculating…', 'map.available_routes': 'Available Routes',
+    'map.routes_count': '{count} routes', 'map.route_standard': 'Standard Route', 'map.route_accessible': 'Accessible Route',
+    'map.recommended': 'Recommended', 'map.via_any': 'Stairs and steps allowed', 'map.via_ramp': 'Ramps & lifts only',
+    'map.step_start': 'Start from origin', 'map.step_arrive': 'Arrive at destination', 'map.night_mode': 'Night mode', 'map.q_best': 'Best',
+    'map.all_floors': 'All', 'map.exit_indoor': 'Exit Indoor', 'map.indoor_btn': 'Indoor Floors',
+    'map.nav_here': 'Directions Here', 'map.set_start': 'Set as Start', 'map.need_start': 'Pick a starting point first (search, click a building or choose a common starting point).',
+    'map.need_dest': 'Pick a destination first.', 'map.same_place': 'Start and destination are the same place.', 'map.clarify': 'Which one do you mean?',
+    'map.start_manual': 'Start: {name} (chosen by you)', 'map.no_accessible': 'No route with ramps and lifts only.',
     'map.reset_view': 'Reset Map View',
     'admin.title': 'Admin Console', 'admin.login_title': 'Administrator log in', 'admin.no_permission': 'You do not have permission to use the admin console.',
     'admin.campuses': 'All campuses (drafts included)', 'admin.slug': 'Slug', 'admin.name': 'Name', 'admin.status': 'Status',
@@ -96,7 +114,7 @@ const STRINGS = {
     'lang.zh': '中文', 'lang.en': 'English', 'lang.ms': 'Bahasa Melayu', 'lang.label': 'Bahasa',
     'common.login': 'Log masuk', 'common.logout': 'Log keluar', 'common.register': 'Daftar', 'common.cancel': 'Batal',
     'common.username': 'Nama pengguna', 'common.email': 'E-mel', 'common.password': 'Kata laluan', 'common.loading': 'Memuatkan…',
-    'common.retry': 'Cuba lagi', 'common.later': 'Modul akan datang', 'common.error': 'Ralat: {message}',
+    'common.retry': 'Cuba lagi', 'common.later': 'Modul akan datang', 'common.error': 'Ralat: {message}', 'common.clear': 'Padam',
     'auth.login_title': 'Log masuk ke {name}', 'auth.register_title': 'Cipta akaun',
     'auth.to_register': 'Tiada akaun? Daftar', 'auth.to_login': 'Sudah ada akaun? Log masuk',
     'auth.guest_note': 'Navigasi boleh digunakan tanpa akaun; log masuk untuk simpan kegemaran dan tempat terkini.',
@@ -128,6 +146,15 @@ const STRINGS = {
     'map.camera': 'Perspektif Kamera', 'map.cam_iso': 'Isometrik', 'map.cam_top': 'Pandangan atas', 'map.cam_street': 'Paras jalan',
     'map.display': 'Mod Paparan', 'map.day_mode': 'Mod siang',
     'map.quality': 'Kualiti Peta', 'map.q_low': 'Rendah', 'map.q_medium': 'Sederhana', 'map.q_high': 'Tinggi',
+    'nav.quick_search': 'Carian Pantas', 'map.search_ph': 'Cari bangunan, bilik, makanan…',
+    'map.swap': 'Tukar mula dan destinasi', 'map.calculating': 'Mengira…', 'map.available_routes': 'Laluan Tersedia',
+    'map.routes_count': '{count} laluan', 'map.route_standard': 'Laluan Biasa', 'map.route_accessible': 'Laluan Mesra OKU',
+    'map.recommended': 'Disyorkan', 'map.via_any': 'Tangga dibenarkan', 'map.via_ramp': 'Tanjakan & lif sahaja',
+    'map.step_start': 'Mula dari lokasi asal', 'map.step_arrive': 'Tiba di destinasi', 'map.night_mode': 'Mod malam', 'map.q_best': 'Terbaik',
+    'map.all_floors': 'Semua', 'map.exit_indoor': 'Keluar Dalaman', 'map.indoor_btn': 'Aras Dalaman',
+    'map.nav_here': 'Arah Ke Sini', 'map.set_start': 'Tetapkan Mula', 'map.need_start': 'Pilih titik mula dahulu (cari, klik bangunan atau pilih titik mula biasa).',
+    'map.need_dest': 'Pilih destinasi dahulu.', 'map.same_place': 'Titik mula dan destinasi adalah tempat yang sama.', 'map.clarify': 'Yang mana satu?',
+    'map.start_manual': 'Mula: {name} (dipilih oleh anda)', 'map.no_accessible': 'Tiada laluan dengan tanjakan dan lif sahaja.',
     'map.reset_view': 'Set Semula Paparan',
     'admin.title': 'Konsol Pentadbir', 'admin.login_title': 'Log masuk pentadbir', 'admin.no_permission': 'Anda tiada kebenaran untuk konsol pentadbir.',
     'admin.campuses': 'Semua kampus (termasuk draf)', 'admin.slug': 'Slug', 'admin.name': 'Nama', 'admin.status': 'Status',
@@ -141,14 +168,12 @@ const STRINGS = {
 
 export const LANGUAGES = ['zh', 'en', 'ms'];
 
-// t('landing.title', {name: 'Demo Mini'}) -> string in the current language (falls back to English, then the key).
 export function t(key, vars = {}) {
   const lang = getState().lang;
   const template = STRINGS[lang]?.[key] ?? STRINGS.en[key] ?? key;
   return template.replace(/\{(\w+)\}/g, (_, name) => (name in vars ? String(vars[name]) : `{${name}}`));
 }
 
-// Text of a multilingual {zh, en, ms} object: current language -> campus default -> en -> any.
 export function pickText(obj, lang = getState().lang) {
   if (!obj || typeof obj !== 'object') return typeof obj === 'string' ? obj : '';
   const fallback = getState().campusData?.branding?.default_language;
@@ -158,7 +183,6 @@ export function pickText(obj, lang = getState().lang) {
   return '';
 }
 
-// Fill every [data-i18n] element's text (and [data-i18n-placeholder] / [data-i18n-title]).
 export function applyI18n(root = document) {
   document.documentElement.lang = { zh: 'zh-CN', en: 'en', ms: 'ms' }[getState().lang];
   root.querySelectorAll('[data-i18n]').forEach((node) => {

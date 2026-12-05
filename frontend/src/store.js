@@ -1,6 +1,4 @@
 // Tiny global store: one state object, shallow-merge updates, change listeners.
-// Later modules add keys here (current location, destination, route, step, focused building...).
-
 const LANG_KEY = 'univector.lang';
 const SUPPORTED = ['zh', 'en', 'ms'];
 
@@ -31,6 +29,12 @@ const state = {
   start: null, // node id of the starting point -- always picked by the user (search / building / common start), never GPS
   flow: 'idle', // navigation flow state machine (later modules)
   accessible: false, // accessible mode: lifts and ramps only
+  destinationNodeId: null, // active destination node id
+  activeRoute: null, // active route object
+  activeStepIndex: 0, // highlighted step index
+  focusedBuildingId: null, // selected building id
+  indoorBuildingId: null, // building currently in indoor multi-floor mode
+  indoorFloor: null, // null = all floors, or integer floor
 };
 
 const listeners = new Set();

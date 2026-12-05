@@ -1,0 +1,1765 @@
+{
+  "model": "map.glb",
+  "buildings": [
+    {
+      "id": "A3",
+      "name": {
+        "zh": "A3 颂恩楼（主楼·图书馆）",
+        "en": "Block A3 · Main Library & Hall",
+        "ms": "Blok A3 · Perpustakaan Utama"
+      },
+      "category": "academic",
+      "footprint": [
+        [
+          52,
+          -98
+        ],
+        [
+          112,
+          -98
+        ],
+        [
+          112,
+          -38
+        ],
+        [
+          52,
+          -38
+        ]
+      ],
+      "floors": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "floor_labels": {
+        "0": "G",
+        "1": "L1",
+        "2": "L2",
+        "3": "L3"
+      },
+      "height_m": 36,
+      "has_indoor": true,
+      "model": null,
+      "rotation_deg": 0,
+      "appearance": "Iconic nine-storey central administrative and library building with traditional Kah Kee red roof and grand colonnade."
+    },
+    {
+      "id": "A1",
+      "name": {
+        "zh": "A1 南安楼（计算机与AI学院）",
+        "en": "Block A1 · Computing & AI",
+        "ms": "Blok A1 · Pengkomputeran & AI"
+      },
+      "category": "academic",
+      "footprint": [
+        [
+          -62,
+          -115
+        ],
+        [
+          -14,
+          -115
+        ],
+        [
+          -14,
+          -68
+        ],
+        [
+          -62,
+          -68
+        ]
+      ],
+      "floors": [
+        0,
+        1,
+        2
+      ],
+      "floor_labels": {
+        "0": "G",
+        "1": "L1",
+        "2": "L2"
+      },
+      "height_m": 24,
+      "has_indoor": true,
+      "model": null,
+      "rotation_deg": 0,
+      "appearance": "Five-storey academic wing with curved orange-red roofs housing AI and computer science labs."
+    },
+    {
+      "id": "A2",
+      "name": {
+        "zh": "A2 集美楼（工程学院）",
+        "en": "Block A2 · Engineering Building",
+        "ms": "Blok A2 · Bangunan Kejuruteraan"
+      },
+      "category": "academic",
+      "footprint": [
+        [
+          -5,
+          -95
+        ],
+        [
+          42,
+          -95
+        ],
+        [
+          42,
+          -48
+        ],
+        [
+          -5,
+          -48
+        ]
+      ],
+      "floors": [
+        0,
+        1,
+        2
+      ],
+      "floor_labels": {
+        "0": "G",
+        "1": "L1",
+        "2": "L2"
+      },
+      "height_m": 24,
+      "has_indoor": true,
+      "model": null,
+      "rotation_deg": 0,
+      "appearance": "Academic engineering block west of A3 connected via covered skybridge."
+    },
+    {
+      "id": "A4",
+      "name": {
+        "zh": "A4 同安楼（理学与科研楼）",
+        "en": "Block A4 · Science Hall",
+        "ms": "Blok A4 · Dewan Sains"
+      },
+      "category": "academic",
+      "footprint": [
+        [
+          138,
+          -92
+        ],
+        [
+          186,
+          -92
+        ],
+        [
+          186,
+          -44
+        ],
+        [
+          138,
+          -44
+        ]
+      ],
+      "floors": [
+        0,
+        1,
+        2
+      ],
+      "floor_labels": {
+        "0": "G",
+        "1": "L1",
+        "2": "L2"
+      },
+      "height_m": 24,
+      "has_indoor": true,
+      "model": null,
+      "rotation_deg": 0,
+      "appearance": "Science research laboratories and lecture rooms east of A3."
+    },
+    {
+      "id": "A5",
+      "name": {
+        "zh": "A5 映雪楼（经济与管理学院）",
+        "en": "Block A5 · Business School",
+        "ms": "Blok A5 · Sekolah Perniagaan"
+      },
+      "category": "academic",
+      "footprint": [
+        [
+          198,
+          -96
+        ],
+        [
+          246,
+          -96
+        ],
+        [
+          246,
+          -48
+        ],
+        [
+          198,
+          -48
+        ]
+      ],
+      "floors": [
+        0,
+        1,
+        2
+      ],
+      "floor_labels": {
+        "0": "G",
+        "1": "L1",
+        "2": "L2"
+      },
+      "height_m": 24,
+      "has_indoor": false,
+      "model": null,
+      "rotation_deg": 0,
+      "appearance": "Easternmost wing of the main crescent housing economics, finance and business lecture theatres."
+    },
+    {
+      "id": "AUD",
+      "name": {
+        "zh": "陈华春音乐厅与大礼堂",
+        "en": "Grand Auditorium & Arts Hall",
+        "ms": "Auditorium Utama & Dewan Seni"
+      },
+      "category": "auditorium",
+      "footprint": [
+        [
+          -215,
+          -110
+        ],
+        [
+          -115,
+          -110
+        ],
+        [
+          -115,
+          -60
+        ],
+        [
+          -215,
+          -60
+        ]
+      ],
+      "floors": [
+        0,
+        1
+      ],
+      "floor_labels": {
+        "0": "G",
+        "1": "L1"
+      },
+      "height_m": 20,
+      "has_indoor": false,
+      "model": null,
+      "rotation_deg": 0,
+      "appearance": "Large performance auditorium and music hall at the western end of the main academic crescent."
+    },
+    {
+      "id": "B1",
+      "name": {
+        "zh": "B1 学生活动与综合实验中心",
+        "en": "B1 Student Center & Labs",
+        "ms": "Pusat Pelajar & Makmal B1"
+      },
+      "category": "facilities",
+      "footprint": [
+        [
+          25,
+          175
+        ],
+        [
+          85,
+          175
+        ],
+        [
+          85,
+          255
+        ],
+        [
+          25,
+          255
+        ]
+      ],
+      "floors": [
+        0,
+        1,
+        2
+      ],
+      "floor_labels": {
+        "0": "G",
+        "1": "L1",
+        "2": "L2"
+      },
+      "height_m": 20,
+      "has_indoor": true,
+      "model": null,
+      "rotation_deg": 0,
+      "appearance": "Student activity hub, clinic, clubs, innovation spaces and north campus laboratories overlooking Furong Lake."
+    },
+    {
+      "id": "D6",
+      "name": {
+        "zh": "D6 学生餐厅",
+        "en": "D6 Dining Hall",
+        "ms": "Dewan Makan D6"
+      },
+      "category": "dining",
+      "footprint": [
+        [
+          100,
+          165
+        ],
+        [
+          145,
+          165
+        ],
+        [
+          145,
+          205
+        ],
+        [
+          100,
+          205
+        ]
+      ],
+      "floors": [
+        0,
+        1
+      ],
+      "floor_labels": {
+        "0": "G",
+        "1": "L1"
+      },
+      "height_m": 14,
+      "has_indoor": true,
+      "model": null,
+      "rotation_deg": 0,
+      "appearance": "Two-storey campus dining complex with multi-cuisine stalls, halal food court, bakery and ATMs."
+    },
+    {
+      "id": "STAD",
+      "name": {
+        "zh": "体育中心与田径运动场",
+        "en": "Sports Complex & Stadium",
+        "ms": "Kompleks Sukan & Stadium"
+      },
+      "category": "sports",
+      "footprint": [
+        [
+          318,
+          -210
+        ],
+        [
+          402,
+          -210
+        ],
+        [
+          402,
+          -60
+        ],
+        [
+          318,
+          -60
+        ]
+      ],
+      "floors": [
+        0
+      ],
+      "floor_labels": {
+        "0": "G"
+      },
+      "height_m": 12,
+      "has_indoor": false,
+      "model": null,
+      "rotation_deg": 0,
+      "appearance": "Olympic-standard running track, football pitch, swimming pool and outdoor courts in the southeast sector."
+    },
+    {
+      "id": "RES",
+      "name": {
+        "zh": "西区学生公寓群",
+        "en": "West Student Residence",
+        "ms": "Kolej Kediaman Barat"
+      },
+      "category": "residence",
+      "footprint": [
+        [
+          -370,
+          -45
+        ],
+        [
+          -300,
+          -45
+        ],
+        [
+          -300,
+          15
+        ],
+        [
+          -370,
+          15
+        ]
+      ],
+      "floors": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "floor_labels": {
+        "0": "G",
+        "1": "1",
+        "2": "2",
+        "3": "3",
+        "4": "4",
+        "5": "5"
+      },
+      "height_m": 22,
+      "has_indoor": false,
+      "model": null,
+      "rotation_deg": 0,
+      "appearance": "Tree-lined residential courtyard blocks in the western campus zone with convenience stores and parcel lockers."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "OUT_south_gate",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 98,
+      "y": -232,
+      "name": {
+        "zh": "南门（正门）",
+        "en": "South Gate (Main Entrance)",
+        "ms": "Pintu Selatan (Pintu Utama)"
+      },
+      "aliases": [
+        "south gate",
+        "main gate",
+        "gate",
+        "entrance",
+        "current location",
+        "正门",
+        "南门",
+        "大门",
+        "pintu utama"
+      ],
+      "is_start_point": true
+    },
+    {
+      "id": "OUT_L01",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 92,
+      "y": -162,
+      "landmark_id": "L01",
+      "name": {
+        "zh": "陈嘉庚广场与大草坪",
+        "en": "Tan Kah Kee Lawn Plaza",
+        "ms": "Plaza Padang Tan Kah Kee"
+      },
+      "aliases": [
+        "fountain",
+        "lawn",
+        "padang",
+        "plaza",
+        "statue",
+        "大草坪",
+        "广场",
+        "草坪",
+        "陈嘉庚"
+      ]
+    },
+    {
+      "id": "OUT_west_ramp",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 35,
+      "y": -132,
+      "name": {
+        "zh": "西侧无障碍坡道",
+        "en": "West Accessible Ramp Walk",
+        "ms": "Laluan Tanjakan Barat"
+      }
+    },
+    {
+      "id": "OUT_east_ramp",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 148,
+      "y": -128,
+      "name": {
+        "zh": "东侧无障碍坡道",
+        "en": "East Accessible Ramp Walk",
+        "ms": "Laluan Tanjakan Timur"
+      }
+    },
+    {
+      "id": "OUT_A3_south",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 82,
+      "y": -104,
+      "name": {
+        "zh": "A3 主楼前广场",
+        "en": "A3 Main Forecourt",
+        "ms": "Dataran Hadapan A3"
+      }
+    },
+    {
+      "id": "OUT_A3_north",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 82,
+      "y": -30,
+      "name": {
+        "zh": "A3 北侧湖畔步道",
+        "en": "A3 North Lakeside Walk",
+        "ms": "Laluan Tepi Tasik Utara A3"
+      }
+    },
+    {
+      "id": "OUT_A2_south",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 18,
+      "y": -102,
+      "name": {
+        "zh": "A2 集美楼入口前",
+        "en": "In front of Block A2",
+        "ms": "Di hadapan Blok A2"
+      }
+    },
+    {
+      "id": "OUT_A1_south",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": -38,
+      "y": -122,
+      "name": {
+        "zh": "A1 南安楼入口前",
+        "en": "In front of Block A1",
+        "ms": "Di hadapan Blok A1"
+      }
+    },
+    {
+      "id": "OUT_AUD_front",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": -160,
+      "y": -118,
+      "name": {
+        "zh": "大礼堂广场",
+        "en": "Grand Auditorium Forecourt",
+        "ms": "Dataran Auditorium Utama"
+      },
+      "aliases": [
+        "auditorium",
+        "music hall",
+        "礼堂",
+        "音乐厅",
+        "dewan"
+      ]
+    },
+    {
+      "id": "OUT_A4_south",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 162,
+      "y": -100,
+      "name": {
+        "zh": "A4 同安楼入口前",
+        "en": "In front of Block A4",
+        "ms": "Di hadapan Blok A4"
+      }
+    },
+    {
+      "id": "OUT_A5_south",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 222,
+      "y": -104,
+      "name": {
+        "zh": "A5 映雪楼入口前",
+        "en": "Block A5 Entrance Plaza",
+        "ms": "Plaza Masuk Blok A5"
+      },
+      "aliases": [
+        "A5",
+        "business school",
+        "映雪楼",
+        "经管学院"
+      ]
+    },
+    {
+      "id": "OUT_STAD_gate",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 312,
+      "y": -132,
+      "name": {
+        "zh": "体育场西入口",
+        "en": "Sports Complex West Gate",
+        "ms": "Pintu Barat Kompleks Sukan"
+      },
+      "aliases": [
+        "sports",
+        "sports complex",
+        "stadium",
+        "gym",
+        "track",
+        "体育场",
+        "运动场",
+        "体育馆",
+        "sukan"
+      ]
+    },
+    {
+      "id": "OUT_lake_south",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 35,
+      "y": -12,
+      "name": {
+        "zh": "芙蓉湖南岸步道",
+        "en": "Furong Lake South Promenade",
+        "ms": "Persiaran Selatan Tasik Furong"
+      }
+    },
+    {
+      "id": "OUT_lake_east",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 255,
+      "y": 15,
+      "name": {
+        "zh": "芙蓉湖东岸林荫道",
+        "en": "East Lake Tree Boulevard",
+        "ms": "Persiaran Timur Tasik"
+      }
+    },
+    {
+      "id": "OUT_L02",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 122,
+      "y": 78,
+      "landmark_id": "L02",
+      "name": {
+        "zh": "芙蓉湖景观桥",
+        "en": "Furong Twin-Lake Bridge",
+        "ms": "Jambatan Tasik Berkembar Furong"
+      },
+      "aliases": [
+        "bridge",
+        "furong",
+        "jambatan",
+        "lake",
+        "tasik",
+        "景观桥",
+        "湖桥",
+        "芙蓉湖"
+      ]
+    },
+    {
+      "id": "OUT_L03",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 16,
+      "y": 92,
+      "landmark_id": "L03",
+      "name": {
+        "zh": "湖畔圆形剧场",
+        "en": "Lakeside Amphitheatre",
+        "ms": "Amfiteater Tepi Tasik"
+      },
+      "aliases": [
+        "amphitheatre",
+        "garden",
+        "pavilion",
+        "wakaf",
+        "凉亭",
+        "圆形剧场",
+        "湖畔",
+        "湖畔凉亭"
+      ]
+    },
+    {
+      "id": "OUT_north_plaza",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 62,
+      "y": 155,
+      "name": {
+        "zh": "北区中心广场",
+        "en": "North Campus Plaza",
+        "ms": "Plaza Kampus Utara"
+      }
+    },
+    {
+      "id": "OUT_D6_front",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": 122,
+      "y": 158,
+      "name": {
+        "zh": "D6 餐厅前广场",
+        "en": "D6 Dining Forecourt",
+        "ms": "Dataran Dewan Makan D6"
+      },
+      "is_start_point": true
+    },
+    {
+      "id": "OUT_L04",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": -192,
+      "y": 44,
+      "landmark_id": "L04",
+      "name": {
+        "zh": "西区中心环岛广场",
+        "en": "West Park Roundabout",
+        "ms": "Bulatan Taman Barat"
+      },
+      "aliases": [
+        "bulatan",
+        "roundabout",
+        "west park",
+        "环岛",
+        "西区广场",
+        "西区环岛"
+      ]
+    },
+    {
+      "id": "OUT_RES_front",
+      "type": "outdoor",
+      "building": null,
+      "floor": 0,
+      "x": -292,
+      "y": -15,
+      "name": {
+        "zh": "西区学生公寓入口",
+        "en": "West Residence Gate",
+        "ms": "Pintu Kolej Kediaman Barat"
+      },
+      "aliases": [
+        "dorm",
+        "dormitory",
+        "residence",
+        "hostel",
+        "宿舍",
+        "公寓",
+        "kolej kediaman"
+      ],
+      "is_start_point": true
+    },
+    {
+      "id": "A3_0_ent_south",
+      "type": "entrance",
+      "building": "A3",
+      "floor": 0,
+      "x": 82,
+      "y": -96,
+      "name": {
+        "zh": "A3 主楼正门",
+        "en": "A3 Main South Entrance",
+        "ms": "Pintu Masuk Selatan A3"
+      }
+    },
+    {
+      "id": "A3_0_ent_north",
+      "type": "entrance",
+      "building": "A3",
+      "floor": 0,
+      "x": 82,
+      "y": -40,
+      "name": {
+        "zh": "A3 北门（无障碍）",
+        "en": "A3 North Accessible Entrance",
+        "ms": "Pintu Utara Mesra OKU A3"
+      }
+    },
+    {
+      "id": "A3_0_lobby",
+      "type": "junction",
+      "building": "A3",
+      "floor": 0,
+      "x": 82,
+      "y": -68,
+      "name": {
+        "zh": "A3 中庭大厅",
+        "en": "A3 Atrium Lobby",
+        "ms": "Lobi Atrium A3"
+      }
+    },
+    {
+      "id": "A3_0_service",
+      "type": "room",
+      "building": "A3",
+      "floor": 0,
+      "x": 64,
+      "y": -74,
+      "category": "office",
+      "room_number": "A3-G01",
+      "name": {
+        "zh": "一站式学生服务中心",
+        "en": "One-Stop Student Service Center",
+        "ms": "Pusat Khidmat Pelajar Setempat"
+      },
+      "aliases": [
+        "admissions",
+        "student service",
+        "office",
+        "服务中心",
+        "行政",
+        "pejabat"
+      ],
+      "description": {
+        "zh": "提供注册、签证、成绩单与校园卡服务",
+        "en": "Admissions, student ID, visa and academic enquiries.",
+        "ms": "Perkhidmatan pendaftaran, kad pelajar dan akademik."
+      }
+    },
+    {
+      "id": "A3_0_toilet",
+      "type": "toilet",
+      "building": "A3",
+      "floor": 0,
+      "x": 100,
+      "y": -74,
+      "category": "toilet",
+      "name": {
+        "zh": "A3 底层洗手间",
+        "en": "A3 Ground Floor Restroom",
+        "ms": "Tandas Aras Bawah A3"
+      },
+      "aliases": [
+        "toilet",
+        "restroom",
+        "wc",
+        "洗手间",
+        "厕所",
+        "tandas"
+      ]
+    },
+    {
+      "id": "A3_0_lift",
+      "type": "lift",
+      "building": "A3",
+      "floor": 0,
+      "x": 94,
+      "y": -58,
+      "name": {
+        "zh": "A3 中央电梯",
+        "en": "A3 Central Lift",
+        "ms": "Lif Tengah A3"
+      }
+    },
+    {
+      "id": "A3_0_stairs",
+      "type": "stairs",
+      "building": "A3",
+      "floor": 0,
+      "x": 70,
+      "y": -58,
+      "name": {
+        "zh": "A3 主楼梯",
+        "en": "A3 Main Stairs",
+        "ms": "Tangga Utama A3"
+      }
+    },
+    {
+      "id": "A3_1_lift",
+      "type": "lift",
+      "building": "A3",
+      "floor": 1,
+      "x": 94,
+      "y": -58,
+      "name": {
+        "zh": "A3 一楼电梯厅",
+        "en": "A3 L1 Lift Lobby",
+        "ms": "Lobi Lif Aras 1 A3"
+      }
+    },
+    {
+      "id": "A3_1_stairs",
+      "type": "stairs",
+      "building": "A3",
+      "floor": 1,
+      "x": 70,
+      "y": -58,
+      "name": {
+        "zh": "A3 一楼楼梯",
+        "en": "A3 L1 Stairs",
+        "ms": "Tangga Aras 1 A3"
+      }
+    },
+    {
+      "id": "A3_1_library",
+      "type": "facility",
+      "building": "A3",
+      "floor": 1,
+      "x": 82,
+      "y": -72,
+      "category": "library",
+      "room_number": "A3-101",
+      "name": {
+        "zh": "主图书馆阅览大厅",
+        "en": "Main Library Reading Hall",
+        "ms": "Dewan Bacaan Perpustakaan Utama"
+      },
+      "aliases": [
+        "main library",
+        "library",
+        "study",
+        "books",
+        "图书馆",
+        "主图书馆",
+        "阅览室",
+        "perpustakaan"
+      ],
+      "description": {
+        "zh": "24小时自习区、数字资源检索与讨论室",
+        "en": "Central library with 24/7 study spaces, digital archives and collaborative pods.",
+        "ms": "Perpustakaan pusat dengan ruang belajar 24 jam dan bilik perbincangan."
+      }
+    },
+    {
+      "id": "A3_2_lift",
+      "type": "lift",
+      "building": "A3",
+      "floor": 2,
+      "x": 94,
+      "y": -58,
+      "name": {
+        "zh": "A3 二楼电梯厅",
+        "en": "A3 L2 Lift Lobby",
+        "ms": "Lobi Lif Aras 2 A3"
+      }
+    },
+    {
+      "id": "A3_2_stairs",
+      "type": "stairs",
+      "building": "A3",
+      "floor": 2,
+      "x": 70,
+      "y": -58,
+      "name": {
+        "zh": "A3 二楼楼梯",
+        "en": "A3 L2 Stairs",
+        "ms": "Tangga Aras 2 A3"
+      }
+    },
+    {
+      "id": "A3_2_collab",
+      "type": "room",
+      "building": "A3",
+      "floor": 2,
+      "x": 82,
+      "y": -76,
+      "category": "library",
+      "room_number": "A3-205",
+      "name": {
+        "zh": "图书馆研讨与静音舱",
+        "en": "Library Quiet & Discussion Zone",
+        "ms": "Zon Senyap & Perbincangan Perpustakaan"
+      },
+      "aliases": [
+        "quiet zone",
+        "discussion room",
+        "研讨室",
+        "静音区"
+      ]
+    },
+    {
+      "id": "A1_0_ent",
+      "type": "entrance",
+      "building": "A1",
+      "floor": 0,
+      "x": -38,
+      "y": -113,
+      "name": {
+        "zh": "A1 南安楼正门",
+        "en": "Block A1 Entrance",
+        "ms": "Pintu Masuk Blok A1"
+      }
+    },
+    {
+      "id": "A1_0_hall",
+      "type": "junction",
+      "building": "A1",
+      "floor": 0,
+      "x": -38,
+      "y": -92
+    },
+    {
+      "id": "A1_0_lift",
+      "type": "lift",
+      "building": "A1",
+      "floor": 0,
+      "x": -28,
+      "y": -86,
+      "name": {
+        "zh": "A1 电梯",
+        "en": "A1 Lift",
+        "ms": "Lif A1"
+      }
+    },
+    {
+      "id": "A1_0_stairs",
+      "type": "stairs",
+      "building": "A1",
+      "floor": 0,
+      "x": -48,
+      "y": -86,
+      "name": {
+        "zh": "A1 楼梯",
+        "en": "A1 Stairs",
+        "ms": "Tangga A1"
+      }
+    },
+    {
+      "id": "A1_1_lift",
+      "type": "lift",
+      "building": "A1",
+      "floor": 1,
+      "x": -28,
+      "y": -86,
+      "name": {
+        "zh": "A1 一楼电梯",
+        "en": "A1 L1 Lift",
+        "ms": "Lif Aras 1 A1"
+      }
+    },
+    {
+      "id": "A1_1_stairs",
+      "type": "stairs",
+      "building": "A1",
+      "floor": 1,
+      "x": -48,
+      "y": -86,
+      "name": {
+        "zh": "A1 一楼楼梯",
+        "en": "A1 L1 Stairs",
+        "ms": "Tangga Aras 1 A1"
+      }
+    },
+    {
+      "id": "A1_1_ailab",
+      "type": "room",
+      "building": "A1",
+      "floor": 1,
+      "x": -38,
+      "y": -96,
+      "category": "lab",
+      "room_number": "A1-108",
+      "name": {
+        "zh": "AI 与黑客松创新实验室",
+        "en": "AI & Hackathon Innovation Lab",
+        "ms": "Makmal Inovasi AI & Hackathon"
+      },
+      "aliases": [
+        "ai lab",
+        "computer lab",
+        "hackathon",
+        "A1",
+        "人工智能实验室",
+        "电脑室",
+        "makmal ai"
+      ],
+      "description": {
+        "zh": "配备GPU工作站的人工智能与软件工程实验室",
+        "en": "GPU-equipped AI research, robotics and hackathon collaboration lab.",
+        "ms": "Makmal penyelidikan AI dan kolaborasi hackathon."
+      }
+    },
+    {
+      "id": "A2_0_ent",
+      "type": "entrance",
+      "building": "A2",
+      "floor": 0,
+      "x": 18,
+      "y": -93,
+      "name": {
+        "zh": "A2 集美楼入口",
+        "en": "Block A2 Entrance",
+        "ms": "Pintu Masuk Blok A2"
+      }
+    },
+    {
+      "id": "A2_0_lecture",
+      "type": "room",
+      "building": "A2",
+      "floor": 0,
+      "x": 18,
+      "y": -72,
+      "category": "lecture_hall",
+      "room_number": "A2-G04",
+      "name": {
+        "zh": "工程阶梯大讲堂",
+        "en": "Engineering Lecture Theatre",
+        "ms": "Dewan Kuliah Kejuruteraan"
+      },
+      "aliases": [
+        "engineering",
+        "engineering building",
+        "lecture hall",
+        "A2",
+        "工程学院",
+        "集美楼",
+        "讲堂",
+        "kejuruteraan"
+      ],
+      "description": {
+        "zh": "电子、电气与新能源工程学院阶梯讲堂",
+        "en": "Tiered engineering lecture theatre and prototyping studios.",
+        "ms": "Dewan kuliah kejuruteraan dan studio prototaip."
+      }
+    },
+    {
+      "id": "A4_0_ent",
+      "type": "entrance",
+      "building": "A4",
+      "floor": 0,
+      "x": 162,
+      "y": -90,
+      "name": {
+        "zh": "A4 同安楼入口",
+        "en": "Block A4 Entrance",
+        "ms": "Pintu Masuk Blok A4"
+      }
+    },
+    {
+      "id": "A4_0_scilab",
+      "type": "room",
+      "building": "A4",
+      "floor": 0,
+      "x": 162,
+      "y": -68,
+      "category": "lab",
+      "room_number": "A4-G12",
+      "name": {
+        "zh": "海洋与化学分析实验室",
+        "en": "Science Hall Research Lab",
+        "ms": "Makmal Penyelidikan Dewan Sains"
+      },
+      "aliases": [
+        "science",
+        "science hall",
+        "chemistry",
+        "physics",
+        "A4",
+        "理学楼",
+        "同安楼",
+        "实验室",
+        "sains"
+      ],
+      "description": {
+        "zh": "海洋生物技术、新能源与化学分析实验室",
+        "en": "Advanced research laboratories for marine science, physics and chemistry.",
+        "ms": "Makmal penyelidikan sains marin, fizik dan kimia."
+      }
+    },
+    {
+      "id": "B1_0_ent",
+      "type": "entrance",
+      "building": "B1",
+      "floor": 0,
+      "x": 55,
+      "y": 177,
+      "name": {
+        "zh": "B1 学生活动中心南门",
+        "en": "B1 Student Center Entrance",
+        "ms": "Pintu Masuk Pusat Pelajar B1"
+      }
+    },
+    {
+      "id": "B1_0_hub",
+      "type": "facility",
+      "building": "B1",
+      "floor": 0,
+      "x": 55,
+      "y": 205,
+      "category": "office",
+      "room_number": "B1-G02",
+      "name": {
+        "zh": "学生活动大厅与校医室",
+        "en": "Student Center & Campus Clinic",
+        "ms": "Pusat Pelajar & Klinik Kampus"
+      },
+      "aliases": [
+        "student center",
+        "clinic",
+        "B1",
+        "club",
+        "学生活动中心",
+        "医务室",
+        "诊所",
+        "pusat pelajar",
+        "klinik"
+      ],
+      "description": {
+        "zh": "社团空间、校医室、心理咨询与多用途活动厅",
+        "en": "Student clubs, health clinic, counselling suites and event spaces.",
+        "ms": "Ruang kelab pelajar, klinik kesihatan dan dewan acara."
+      }
+    },
+    {
+      "id": "D6_0_ent",
+      "type": "entrance",
+      "building": "D6",
+      "floor": 0,
+      "x": 122,
+      "y": 167,
+      "name": {
+        "zh": "D6 餐厅正门",
+        "en": "D6 Dining Hall Entrance",
+        "ms": "Pintu Masuk Dewan Makan D6"
+      }
+    },
+    {
+      "id": "D6_0_canteen",
+      "type": "facility",
+      "building": "D6",
+      "floor": 0,
+      "x": 118,
+      "y": 186,
+      "category": "canteen",
+      "name": {
+        "zh": "D6 美食广场",
+        "en": "D6 Main Canteen",
+        "ms": "Kantin Utama D6"
+      },
+      "aliases": [
+        "canteen",
+        "dining",
+        "food",
+        "halal",
+        "coffee",
+        "D6",
+        "食堂",
+        "餐厅",
+        "吃饭",
+        "kantin",
+        "makan"
+      ],
+      "description": {
+        "zh": "汇集中式、马来清真、西式简餐与咖啡烘焙",
+        "en": "Multi-stall campus food court with Chinese, Malay Halal and café options.",
+        "ms": "Medan selera kampus dengan pelbagai pilihan makanan halal dan kafe."
+      }
+    },
+    {
+      "id": "D6_0_atm",
+      "type": "facility",
+      "building": "D6",
+      "floor": 0,
+      "x": 138,
+      "y": 182,
+      "category": "atm",
+      "name": {
+        "zh": "D6 自助银行 ATM",
+        "en": "D6 Campus ATM",
+        "ms": "Mesin ATM D6"
+      },
+      "aliases": [
+        "atm",
+        "bank",
+        "cash",
+        "取款机",
+        "银行",
+        "wang"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "OUT_south_gate",
+      "to": "OUT_L01",
+      "kind": "walk",
+      "length_m": 70,
+      "accessible": true,
+      "hint": {
+        "zh": "沿南门中轴大道直行",
+        "en": "Walk straight north along the South Gate boulevard",
+        "ms": "Jalan terus ke utara sepanjang persiaran Pintu Selatan"
+      }
+    },
+    {
+      "from": "OUT_L01",
+      "to": "OUT_west_ramp",
+      "kind": "walk",
+      "length_m": 64,
+      "accessible": true,
+      "hint": {
+        "zh": "沿西侧无障碍缓坡步道前行",
+        "en": "Take the gentle west accessible ramp path",
+        "ms": "Ikut laluan tanjakan mesra OKU barat"
+      }
+    },
+    {
+      "from": "OUT_west_ramp",
+      "to": "OUT_A2_south",
+      "kind": "walk",
+      "length_m": 35,
+      "accessible": true
+    },
+    {
+      "from": "OUT_A2_south",
+      "to": "OUT_A3_south",
+      "kind": "walk",
+      "length_m": 64,
+      "accessible": true
+    },
+    {
+      "from": "OUT_A2_south",
+      "to": "OUT_A1_south",
+      "kind": "walk",
+      "length_m": 60,
+      "accessible": true
+    },
+    {
+      "from": "OUT_A1_south",
+      "to": "OUT_AUD_front",
+      "kind": "walk",
+      "length_m": 122,
+      "accessible": true
+    },
+    {
+      "from": "OUT_L01",
+      "to": "OUT_east_ramp",
+      "kind": "walk",
+      "length_m": 66,
+      "accessible": true,
+      "hint": {
+        "zh": "沿东侧无障碍坡道前行",
+        "en": "Follow the east accessible ramp walkway",
+        "ms": "Ikut laluan tanjakan timur"
+      }
+    },
+    {
+      "from": "OUT_east_ramp",
+      "to": "OUT_A4_south",
+      "kind": "walk",
+      "length_m": 32,
+      "accessible": true
+    },
+    {
+      "from": "OUT_A3_south",
+      "to": "OUT_A4_south",
+      "kind": "walk",
+      "length_m": 80,
+      "accessible": true
+    },
+    {
+      "from": "OUT_A4_south",
+      "to": "OUT_A5_south",
+      "kind": "walk",
+      "length_m": 60,
+      "accessible": true
+    },
+    {
+      "from": "OUT_A5_south",
+      "to": "OUT_STAD_gate",
+      "kind": "walk",
+      "length_m": 95,
+      "accessible": true,
+      "hint": {
+        "zh": "向东南前往体育场西门",
+        "en": "Continue east to the Sports Complex gate",
+        "ms": "Teruskan ke timur ke pintu Kompleks Sukan"
+      }
+    },
+    {
+      "from": "OUT_A2_south",
+      "to": "OUT_lake_south",
+      "kind": "walk",
+      "length_m": 92,
+      "accessible": true,
+      "hint": {
+        "zh": "穿过连廊前往芙蓉湖南岸",
+        "en": "Pass between A2 and A3 to Furong Lake",
+        "ms": "Laluan antara A2 dan A3 ke Tasik Furong"
+      }
+    },
+    {
+      "from": "OUT_A3_north",
+      "to": "OUT_lake_south",
+      "kind": "walk",
+      "length_m": 50,
+      "accessible": true
+    },
+    {
+      "from": "OUT_lake_south",
+      "to": "OUT_L03",
+      "kind": "walk",
+      "length_m": 106,
+      "accessible": true,
+      "hint": {
+        "zh": "沿西湖花园步道前行",
+        "en": "Stroll along the West Lake garden path",
+        "ms": "Berjalan di laluan taman Tasik Barat"
+      }
+    },
+    {
+      "from": "OUT_lake_south",
+      "to": "OUT_L02",
+      "kind": "walk",
+      "length_m": 125,
+      "accessible": true,
+      "hint": {
+        "zh": "走上芙蓉湖景观桥",
+        "en": "Cross the scenic Furong Twin-Lake Bridge",
+        "ms": "Seberangi Jambatan Tasik Furong"
+      }
+    },
+    {
+      "from": "OUT_L02",
+      "to": "OUT_north_plaza",
+      "kind": "walk",
+      "length_m": 98,
+      "accessible": true
+    },
+    {
+      "from": "OUT_L02",
+      "to": "OUT_D6_front",
+      "kind": "walk",
+      "length_m": 82,
+      "accessible": true
+    },
+    {
+      "from": "OUT_L03",
+      "to": "OUT_north_plaza",
+      "kind": "walk",
+      "length_m": 78,
+      "accessible": true
+    },
+    {
+      "from": "OUT_north_plaza",
+      "to": "OUT_D6_front",
+      "kind": "walk",
+      "length_m": 60,
+      "accessible": true
+    },
+    {
+      "from": "OUT_A5_south",
+      "to": "OUT_lake_east",
+      "kind": "walk",
+      "length_m": 124,
+      "accessible": true
+    },
+    {
+      "from": "OUT_lake_east",
+      "to": "OUT_D6_front",
+      "kind": "walk",
+      "length_m": 195,
+      "accessible": true
+    },
+    {
+      "from": "OUT_AUD_front",
+      "to": "OUT_L04",
+      "kind": "walk",
+      "length_m": 165,
+      "accessible": true
+    },
+    {
+      "from": "OUT_lake_south",
+      "to": "OUT_L04",
+      "kind": "walk",
+      "length_m": 234,
+      "accessible": true
+    },
+    {
+      "from": "OUT_L03",
+      "to": "OUT_L04",
+      "kind": "walk",
+      "length_m": 214,
+      "accessible": true
+    },
+    {
+      "from": "OUT_L04",
+      "to": "OUT_RES_front",
+      "kind": "walk",
+      "length_m": 116,
+      "accessible": true
+    },
+    {
+      "from": "OUT_A3_south",
+      "to": "A3_0_ent_south",
+      "kind": "door",
+      "length_m": 8,
+      "accessible": false,
+      "hint": {
+        "zh": "经正门台阶进入A3大厅",
+        "en": "Enter A3 main atrium via front steps",
+        "ms": "Masuk lobi utama A3 melalui tangga hadapan"
+      }
+    },
+    {
+      "from": "OUT_A3_north",
+      "to": "A3_0_ent_north",
+      "kind": "door",
+      "length_m": 10,
+      "accessible": true,
+      "hint": {
+        "zh": "由北侧平坡无障碍门进入A3",
+        "en": "Step-free entry via A3 north lakeside door",
+        "ms": "Masuk tanpa tangga melalui pintu utara A3"
+      }
+    },
+    {
+      "from": "A3_0_ent_south",
+      "to": "A3_0_lobby",
+      "kind": "walk",
+      "length_m": 28,
+      "accessible": true
+    },
+    {
+      "from": "A3_0_ent_north",
+      "to": "A3_0_lobby",
+      "kind": "walk",
+      "length_m": 28,
+      "accessible": true
+    },
+    {
+      "from": "A3_0_lobby",
+      "to": "A3_0_service",
+      "kind": "walk",
+      "length_m": 19,
+      "accessible": true
+    },
+    {
+      "from": "A3_0_lobby",
+      "to": "A3_0_toilet",
+      "kind": "walk",
+      "length_m": 19,
+      "accessible": true
+    },
+    {
+      "from": "A3_0_lobby",
+      "to": "A3_0_lift",
+      "kind": "walk",
+      "length_m": 16,
+      "accessible": true
+    },
+    {
+      "from": "A3_0_lobby",
+      "to": "A3_0_stairs",
+      "kind": "walk",
+      "length_m": 16,
+      "accessible": true
+    },
+    {
+      "from": "A3_0_lift",
+      "to": "A3_1_lift",
+      "kind": "lift",
+      "length_m": 6,
+      "accessible": true,
+      "hint": {
+        "zh": "乘电梯前往L1图书馆层",
+        "en": "Take central lift to L1 Main Library",
+        "ms": "Naik lif tengah ke Perpustakaan Aras 1"
+      }
+    },
+    {
+      "from": "A3_0_stairs",
+      "to": "A3_1_stairs",
+      "kind": "stairs",
+      "length_m": 10,
+      "accessible": false
+    },
+    {
+      "from": "A3_1_lift",
+      "to": "A3_1_library",
+      "kind": "walk",
+      "length_m": 18,
+      "accessible": true
+    },
+    {
+      "from": "A3_1_stairs",
+      "to": "A3_1_library",
+      "kind": "walk",
+      "length_m": 18,
+      "accessible": true
+    },
+    {
+      "from": "A3_1_lift",
+      "to": "A3_2_lift",
+      "kind": "lift",
+      "length_m": 6,
+      "accessible": true
+    },
+    {
+      "from": "A3_1_stairs",
+      "to": "A3_2_stairs",
+      "kind": "stairs",
+      "length_m": 10,
+      "accessible": false
+    },
+    {
+      "from": "A3_2_lift",
+      "to": "A3_2_collab",
+      "kind": "walk",
+      "length_m": 20,
+      "accessible": true
+    },
+    {
+      "from": "A3_2_stairs",
+      "to": "A3_2_collab",
+      "kind": "walk",
+      "length_m": 20,
+      "accessible": true
+    },
+    {
+      "from": "OUT_A1_south",
+      "to": "A1_0_ent",
+      "kind": "door",
+      "length_m": 9,
+      "accessible": true
+    },
+    {
+      "from": "A1_0_ent",
+      "to": "A1_0_hall",
+      "kind": "walk",
+      "length_m": 21,
+      "accessible": true
+    },
+    {
+      "from": "A1_0_hall",
+      "to": "A1_0_lift",
+      "kind": "walk",
+      "length_m": 12,
+      "accessible": true
+    },
+    {
+      "from": "A1_0_hall",
+      "to": "A1_0_stairs",
+      "kind": "walk",
+      "length_m": 12,
+      "accessible": true
+    },
+    {
+      "from": "A1_0_lift",
+      "to": "A1_1_lift",
+      "kind": "lift",
+      "length_m": 5,
+      "accessible": true
+    },
+    {
+      "from": "A1_0_stairs",
+      "to": "A1_1_stairs",
+      "kind": "stairs",
+      "length_m": 9,
+      "accessible": false
+    },
+    {
+      "from": "A1_1_lift",
+      "to": "A1_1_ailab",
+      "kind": "walk",
+      "length_m": 14,
+      "accessible": true
+    },
+    {
+      "from": "A1_1_stairs",
+      "to": "A1_1_ailab",
+      "kind": "walk",
+      "length_m": 14,
+      "accessible": true
+    },
+    {
+      "from": "OUT_A2_south",
+      "to": "A2_0_ent",
+      "kind": "door",
+      "length_m": 9,
+      "accessible": true
+    },
+    {
+      "from": "A2_0_ent",
+      "to": "A2_0_lecture",
+      "kind": "walk",
+      "length_m": 21,
+      "accessible": true
+    },
+    {
+      "from": "OUT_A4_south",
+      "to": "A4_0_ent",
+      "kind": "door",
+      "length_m": 10,
+      "accessible": true
+    },
+    {
+      "from": "A4_0_ent",
+      "to": "A4_0_scilab",
+      "kind": "walk",
+      "length_m": 22,
+      "accessible": true
+    },
+    {
+      "from": "OUT_north_plaza",
+      "to": "B1_0_ent",
+      "kind": "door",
+      "length_m": 23,
+      "accessible": true
+    },
+    {
+      "from": "B1_0_ent",
+      "to": "B1_0_hub",
+      "kind": "walk",
+      "length_m": 28,
+      "accessible": true
+    },
+    {
+      "from": "OUT_D6_front",
+      "to": "D6_0_ent",
+      "kind": "door",
+      "length_m": 9,
+      "accessible": true
+    },
+    {
+      "from": "D6_0_ent",
+      "to": "D6_0_canteen",
+      "kind": "walk",
+      "length_m": 19,
+      "accessible": true
+    },
+    {
+      "from": "D6_0_ent",
+      "to": "D6_0_atm",
+      "kind": "walk",
+      "length_m": 22,
+      "accessible": true
+    },
+    {
+      "from": "OUT_L01",
+      "to": "OUT_A3_south",
+      "kind": "walk",
+      "length_m": 60,
+      "accessible": false,
+      "hint": {
+        "zh": "登上大草坪中央阶梯到主楼前平台",
+        "en": "Climb the central Grand Lawn steps to the A3 forecourt",
+        "ms": "Naik tangga tengah Padang Utama ke dataran hadapan A3"
+      }
+    }
+  ]
+}

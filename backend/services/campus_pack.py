@@ -144,6 +144,8 @@ def validate_pack(campus: dict, branding: dict) -> list[str]:
     for key in campus:
         if key not in CAMPUS_KEYS:
             errors.append(f"campus.{key}: unknown key (allowed: {', '.join(CAMPUS_KEYS)})")
+    if campus.get("model") is not None and not FILE_NAME_RE.match(str(campus["model"])):
+        errors.append("campus.model: must be a file name in models/ or null")
     if errors and any(e.startswith("campus.") for e in errors):
         return errors
 
