@@ -25,12 +25,14 @@ export function splitCategories(raw) {
     .filter(Boolean);
 }
 
+const GROUP_KEYS = new Set(GROUPS.map((g) => g.key));
+
 export function categoryGroupsFor(campusData, rawCategory) {
   const map = campusData?.category_groups || {};
   const cats = splitCategories(rawCategory);
   const groups = [];
   for (const cat of cats) {
-    const g = map[cat] || 'other';
+    const g = map[cat] || (GROUP_KEYS.has(cat) ? cat : 'other');
     if (!groups.includes(g)) groups.push(g);
   }
   return groups;

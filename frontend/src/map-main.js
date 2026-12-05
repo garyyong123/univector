@@ -466,6 +466,7 @@ function hidePopup() {
   $('#info-popup').classList.add('hidden');
   popupAnchorWorld = null;
   campusLayer?.selectBuilding(null);
+  if (!getState().indoorBuildingId) campusLayer?.setTerrainDimmed(false);
 }
 
 function popupButton(label, iconName, primary, onclick) {
@@ -521,6 +522,7 @@ function openBuildingPopup(buildingId, fly = false) {
   if (!data || !entry) return;
   const b = entry.building;
   campusLayer.selectBuilding(b.id);
+  campusLayer.setTerrainDimmed(true);
   setState({ focusedBuildingId: b.id });
   showPopup({
     title: pickText(b.name),
@@ -541,6 +543,7 @@ function openNodePopup(nodeId, fly = false) {
   const b = node.building ? buildingById(node.building, data) : null;
   if (b) {
     campusLayer.selectBuilding(b.id);
+    campusLayer.setTerrainDimmed(true);
     setState({ focusedBuildingId: b.id });
   }
   const contact = node.contact ? [node.contact.phone, node.contact.email, node.contact.url].filter(Boolean).join(' · ') : '';

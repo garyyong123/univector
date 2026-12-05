@@ -429,7 +429,7 @@ export function createCampusLayer(sceneCtx) {
       for (const m of mats) {
         if (!m) continue;
         m.transparent = dimmed;
-        m.opacity = dimmed ? 0.34 : 1.0;
+        m.opacity = dimmed ? 0.5 : 1.0;
         m.needsUpdate = true;
       }
     }

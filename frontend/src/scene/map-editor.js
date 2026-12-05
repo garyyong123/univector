@@ -21,6 +21,72 @@ function round1(n) {
   return Math.round(n * 10) / 10;
 }
 
+function rotateFootprint(footprint, deg) {
+  if (!deg || !Array.isArray(footprint) || footprint.length < 3) return footprint;
+  const rad = (deg * Math.PI) / 180;
+  const cos = Math.cos(rad);
+  const sin = Math.sin(rad);
+  const c = footprintCentroid(footprint);
+  return footprint.map(([fx, fy]) => {
+    const dx = fx - c.x;
+    const dy = fy - c.y;
+    return [round1(c.x + dx * cos - dy * sin), round1(c.y + dx * sin + dy * cos)];
+  });
+}
+
+function measureFootprintBox(footprint) {
+  if (!Array.isArray(footprint) || footprint.length < 3) {
+    return { width: 34, length: 26, angleDeg: 0 };
+  }
+  if (footprint.length === 4) {
+    const [p0, p1, p2] = footprint;
+    const width = Math.max(4, round1(Math.hypot(p1[0] - p0[0], p1[1] - p0[1])));
+    const length = Math.max(4, round1(Math.hypot(p2[0] - p1[0], p2[1] - p1[1])));
+    const angleDeg = round1((Math.atan2(p1[1] - p0[1], p1[0] - p0[0]) * 180) / Math.PI);
+    return { width, length, angleDeg };
+  }
+  const xs = footprint.map((p) => p[0]);
+  const ys = footprint.map((p) => p[1]);
+  return {
+    width: Math.max(4, round1(Math.max(...xs) - Math.min(...xs))),
+    length: Math.max(4, round1(Math.max(...ys) - Math.min(...ys))),
+    angleDeg: 0,
+  };
+}
+
+function buildBoxFootprint(cx, cy, width, length, angleDeg = 0) {
+  const hw = Math.max(2, Number(width) || 34) / 2;
+  const hl = Math.max(2, Number(length) || 26) / 2;
+  const rad = ((Number(angleDeg) || 0) * Math.PI) / 180;
+  const cos = Math.cos(rad);
+  const sin = Math.sin(rad);
+  const corners = [
+    [-hw, -hl],
+    [hw, -hl],
+    [hw, hl],
+    [-hw, hl],
+  ];
+  return corners.map(([dx, dy]) => [
+    round1(cx + dx * cos - dy * sin),
+    round1(cy + dx * sin + dy * cos),
+  ]);
+}
+
+function buildFloorsSpec(levelsCount, hasBasement = false) {
+  const count = Math.max(1, Math.min(20, Math.round(Number(levelsCount) || 1)));
+  const floors = [];
+  const floor_labels = {};
+  if (hasBasement) {
+    floors.push(-1);
+    floor_labels['-1'] = 'B';
+  }
+  for (let i = 0; i < count; i++) {
+    floors.push(i);
+    floor_labels[String(i)] = i === 0 ? 'G' : `L${i}`;
+  }
+  return { floors, floor_labels };
+}
+
 function polylineLength(pts) {
   let total = 0;
   for (let i = 0; i + 1 < pts.length; i++) {
@@ -95,6 +161,22 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
   let newBuildingPos = null; // { x, y }
   let selectedBuildingId = null;
   let repositioningBuilding = false;
+  let previewBox = null; // { width, length, height, angleDeg, dirty }
+
+  function initPreviewBoxForBuilding(b) {
+    if (!b) {
+      previewBox = null;
+      return;
+    }
+    const m = measureFootprintBox(b.footprint);
+    previewBox = {
+      width: m.width,
+      length: m.length,
+      height: Math.max(3, Number(b.height_m) || 20),
+      angleDeg: m.angleDeg,
+      dirty: false,
+    };
+  }
   let draftRoadPts = []; // [{ x, y, snapNodeId }]
   let draftRoadAccessible = true;
   let selectedEdgeIdx = null;
@@ -250,24 +332,60 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
     if (!data) return;
     const nodesById = new Map((data.nodes || []).map((n) => [n.id, n]));
 
-    // 1. Building footprint outlines (so user sees what is already labeled)
+    // 1. Building footprint outlines (so user sees what is already labeled + live 3D box resize/height/rotation preview)
     for (const b of data.buildings || []) {
       if (!Array.isArray(b.footprint) || b.footprint.length < 3) continue;
       const isSelected = b.id === selectedBuildingId;
-      const verts = [];
-      const fp = b.footprint;
-      for (let i = 0; i < fp.length; i++) {
-        const [x, y] = fp[i];
-        verts.push(new THREE.Vector3(x, campusLayer.getCampusSurfaceY(x, y) + 1.8, -y));
+      const c = footprintCentroid(b.footprint);
+      const fp = isSelected && previewBox?.dirty
+        ? buildBoxFootprint(c.x, c.y, previewBox.width, previewBox.length, previewBox.angleDeg)
+        : b.footprint;
+
+      if (isSelected) {
+        const boxH = Math.max(3, Number(previewBox?.height ?? b.height_m) || 20);
+        const cornerYs = fp.map(([fx, fy]) => campusLayer.getCampusSurfaceY(fx, fy));
+        const baseY = THREE.MathUtils.clamp(Math.min(...cornerYs), -8, 10);
+        const shape = new THREE.Shape();
+        fp.forEach(([fx, fy], idx) => {
+          if (idx === 0) shape.moveTo(fx, fy);
+          else shape.lineTo(fx, fy);
+        });
+        shape.closePath();
+        const extrudeGeom = new THREE.ExtrudeGeometry(shape, { depth: boxH, bevelEnabled: false });
+        extrudeGeom.rotateX(-Math.PI / 2);
+
+        const fillMat = new THREE.MeshBasicMaterial({
+          color: 0xfacc15,
+          transparent: true,
+          opacity: 0.24,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+        });
+        const fillMesh = new THREE.Mesh(extrudeGeom, fillMat);
+        fillMesh.position.y = baseY;
+        footprintsOverlay.add(fillMesh);
+
+        const edgesMesh = new THREE.LineSegments(
+          new THREE.EdgesGeometry(extrudeGeom),
+          new THREE.LineBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 1.0 }),
+        );
+        edgesMesh.position.y = baseY;
+        footprintsOverlay.add(edgesMesh);
+      } else {
+        const verts = [];
+        for (let i = 0; i < fp.length; i++) {
+          const [x, y] = fp[i];
+          verts.push(new THREE.Vector3(x, campusLayer.getCampusSurfaceY(x, y) + 1.8, -y));
+        }
+        verts.push(verts[0].clone());
+        const geom = new THREE.BufferGeometry().setFromPoints(verts);
+        const mat = new THREE.LineBasicMaterial({
+          color: 0x22d3ee,
+          transparent: true,
+          opacity: 0.7,
+        });
+        footprintsOverlay.add(new THREE.Line(geom, mat));
       }
-      verts.push(verts[0].clone());
-      const geom = new THREE.BufferGeometry().setFromPoints(verts);
-      const mat = new THREE.LineBasicMaterial({
-        color: isSelected ? 0xfacc15 : 0x22d3ee,
-        transparent: true,
-        opacity: isSelected ? 1.0 : 0.7,
-      });
-      footprintsOverlay.add(new THREE.Line(geom, mat));
     }
 
     // 2. Outdoor roads/paths + direction cones (all on uniform levelY)
@@ -406,6 +524,8 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
       const bid = campusLayer.resolveBuildingAtHit(hit);
       if (bid) {
         selectedBuildingId = bid;
+        const bObj = (getCampusData()?.buildings || []).find((item) => item.id === bid);
+        initPreviewBoxForBuilding(bObj);
         campusLayer.selectBuilding(bid);
         setStatus(`Selected building ${bid}.`, 'info');
         rebuild3DVisuals();
@@ -476,7 +596,7 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
 
   // ------------------------------------------------------------------ mutation actions
 
-  async function saveNewBuilding({ id, en, zh, ms, category, width, depth, height, autoConnect }) {
+  async function saveNewBuilding({ id, en, zh, ms, category, width, depth, height, floorsCount, autoConnect }) {
     const data = getCampusData();
     if (!data || !newBuildingPos) return;
     const payload = cloneCampusPayload(data);
@@ -500,6 +620,7 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
     const cy = newBuildingPos.y;
     const langs = getLanguages();
     const nameObj = makeMultilingual(en, zh, ms, langs);
+    const { floors, floor_labels } = buildFloorsSpec(floorsCount, false);
 
     // Counter-clockwise rectangular footprint centered on the clicked point
     const footprint = [
@@ -514,10 +635,10 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
       name: nameObj,
       category: category || 'academic',
       footprint,
-      floors: [0],
-      floor_labels: { '0': 'G' },
+      floors,
+      floor_labels,
       height_m: h,
-      has_indoor: false,
+      has_indoor: floors.length > 1,
       model: null,
       rotation_deg: 0,
     });
@@ -595,7 +716,7 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
     }
   }
 
-  async function saveEditedBuilding({ en, zh, ms, category, height }) {
+  async function saveEditedBuilding({ en, zh, ms, category, width, length, height, floorsCount, hasBasement, angleDeg, boxDirty }) {
     const data = getCampusData();
     if (!data || !selectedBuildingId) return;
     if (!en.trim() && !zh.trim() && !ms.trim()) {
@@ -608,9 +729,29 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
     b.name = makeMultilingual(en, zh, ms, getLanguages());
     b.category = category || b.category;
     const h = Number(height);
-    if (Number.isFinite(h) && h > 0) b.height_m = h;
+    if (Number.isFinite(h) && h > 0) b.height_m = round1(h);
 
-    await persistPayload(payload, `Updated building "${pickText(b.name)}".`);
+    // Update floors / levels and keep any existing indoor nodes on valid floors
+    const { floors, floor_labels } = buildFloorsSpec(floorsCount, hasBasement);
+    b.floors = floors;
+    b.floor_labels = floor_labels;
+    if (floors.length > 1) b.has_indoor = true;
+    const floorSet = new Set(floors);
+    for (const n of payload.nodes) {
+      if (n.building === b.id && !floorSet.has(n.floor)) {
+        n.floor = floors.reduce((best, f) => (Math.abs(f - n.floor) < Math.abs(best - n.floor) ? f : best), floors[0]);
+      }
+    }
+
+    // Apply box width, length, and rotation if edited
+    if (boxDirty) {
+      const c = footprintCentroid(b.footprint);
+      b.footprint = buildBoxFootprint(c.x, c.y, width, length, angleDeg);
+      b.rotation_deg = round1(((Number(angleDeg) || 0) % 360 + 360) % 360);
+    }
+
+    initPreviewBoxForBuilding(b);
+    await persistPayload(payload, `Updated building "${pickText(b.name)}" (${floors.length} level${floors.length > 1 ? 's' : ''}).`);
   }
 
   async function moveSelectedBuildingTo(nx, ny) {
@@ -919,6 +1060,7 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
   function setTool(nextTool) {
     tool = nextTool;
     repositioningBuilding = false;
+    previewBox = null;
     redrawingEdge = false;
     redrawPts = [];
     selectedNodeId = null;
@@ -943,6 +1085,7 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
       const wIn = inputField('Width (m)', { id: 'ed-b-w', type: 'number', value: '34', min: '6', max: '200' });
       const dIn = inputField('Depth (m)', { id: 'ed-b-d', type: 'number', value: '26', min: '6', max: '200' });
       const hIn = inputField('Height (m)', { id: 'ed-b-h', type: 'number', value: '20', min: '4', max: '120' });
+      const flIn = inputField('Floors', { id: 'ed-b-fl', type: 'number', value: '1', min: '1', max: '20' });
       const autoConn = el('input', { id: 'ed-b-conn', type: 'checkbox', checked: true, class: 'brand-accent' });
 
       return el('div', { class: 'space-y-2.5' }, [
@@ -957,7 +1100,7 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
         zhIn,
         msIn,
         catPicker.el,
-        el('div', { class: 'grid grid-cols-3 gap-1.5' }, [wIn, dIn, hIn]),
+        el('div', { class: 'grid grid-cols-2 gap-1.5' }, [wIn, dIn, hIn, flIn]),
         el('label', { class: 'flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer pt-1' }, [
           autoConn,
           el('span', { text: 'Auto-connect entrance to nearest road' }),
@@ -979,6 +1122,7 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
                 width: wIn.querySelector('input').value,
                 depth: dIn.querySelector('input').value,
                 height: hIn.querySelector('input').value,
+                floorsCount: flIn.querySelector('input').value,
                 autoConnect: autoConn.checked,
               }),
           },
@@ -998,6 +1142,8 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
           onchange: (e) => {
             selectedBuildingId = e.target.value || null;
             repositioningBuilding = false;
+            const picked = buildings.find((item) => item.id === selectedBuildingId) || null;
+            initPreviewBoxForBuilding(picked);
             if (selectedBuildingId) {
               campusLayer.selectBuilding(selectedBuildingId);
               const entry = campusLayer.getBuildingEntry(selectedBuildingId);
@@ -1026,11 +1172,100 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
         ]);
       }
 
+      if (!previewBox) initPreviewBoxForBuilding(b);
+
       const enIn = inputField('Name (English)', { type: 'text', value: b.name?.en || '' });
       const zhIn = inputField('Name (Chinese)', { type: 'text', value: b.name?.zh || '' });
       const msIn = inputField('Name (Malay)', { type: 'text', value: b.name?.ms || '' });
       const catPicker = categoryPicker(b.category || 'academic');
-      const hIn = inputField('Height (m)', { type: 'number', value: String(b.height_m || 20), min: '4', max: '120' });
+
+      const curFloors = Array.isArray(b.floors) && b.floors.length ? b.floors : [0];
+      const curAbove = Math.max(1, curFloors.filter((f) => f >= 0).length);
+      const curHasB = curFloors.includes(-1);
+      const floorsIn = inputField('Floors (Levels)', { type: 'number', value: String(curAbove), min: '1', max: '20' });
+      const basementCheck = el('input', { type: 'checkbox', checked: curHasB, class: 'brand-accent' });
+      const floorPreview = el('div', { class: 'text-[10px] font-mono text-slate-400 px-1' });
+      const updateFloorPreview = () => {
+        const spec = buildFloorsSpec(floorsIn.querySelector('input').value, basementCheck.checked);
+        floorPreview.textContent = `Levels: ${spec.floors.map((f) => spec.floor_labels[String(f)]).join(' · ')}`;
+      };
+      floorsIn.querySelector('input').addEventListener('input', updateFloorPreview);
+      basementCheck.addEventListener('change', updateFloorPreview);
+      updateFloorPreview();
+
+      // Box Width, Length, Height & Rotation live editor
+      const wIn = inputField('Width (m)', { type: 'number', value: String(previewBox.width), min: '4', max: '300', step: '1' });
+      const lIn = inputField('Length (m)', { type: 'number', value: String(previewBox.length), min: '4', max: '300', step: '1' });
+      wIn.querySelector('input').addEventListener('input', (e) => {
+        const v = Number(e.target.value);
+        if (Number.isFinite(v) && v >= 4) {
+          previewBox.width = v;
+          previewBox.dirty = true;
+          rebuild3DVisuals();
+        }
+      });
+      lIn.querySelector('input').addEventListener('input', (e) => {
+        const v = Number(e.target.value);
+        if (Number.isFinite(v) && v >= 4) {
+          previewBox.length = v;
+          previewBox.dirty = true;
+          rebuild3DVisuals();
+        }
+      });
+
+      const heightLabel = el('span', { class: 'font-mono text-amber-300', text: `${previewBox.height} m` });
+      const heightInput = el('input', {
+        type: 'number',
+        min: '3',
+        max: '150',
+        step: '1',
+        value: String(previewBox.height),
+        class: 'w-16 bg-slate-900/80 border border-slate-700/70 rounded px-1.5 py-0.5 text-[11px] text-white font-mono text-right focus:outline-none focus:border-brand',
+      });
+      const heightSlider = el('input', {
+        type: 'range',
+        min: '3',
+        max: '120',
+        step: '1',
+        value: String(Math.min(120, previewBox.height)),
+        class: 'w-full accent-amber-400 cursor-pointer',
+      });
+      const syncHeight = (val) => {
+        const v = Math.max(3, Math.min(150, Number(val) || 20));
+        previewBox.height = v;
+        heightLabel.textContent = `${v} m`;
+        heightInput.value = String(v);
+        heightSlider.value = String(Math.min(120, v));
+        rebuild3DVisuals();
+      };
+      heightSlider.addEventListener('input', (e) => syncHeight(e.target.value));
+      heightInput.addEventListener('input', (e) => syncHeight(e.target.value));
+
+      const rotLabel = el('span', { class: 'font-mono text-amber-300', text: `${previewBox.angleDeg}°` });
+      const rotSlider = el('input', {
+        type: 'range',
+        min: '-180',
+        max: '180',
+        step: '1',
+        value: String(previewBox.angleDeg),
+        class: 'w-full accent-amber-400 cursor-pointer',
+        oninput: (e) => {
+          previewBox.angleDeg = Number(e.target.value) || 0;
+          previewBox.dirty = true;
+          rotLabel.textContent = `${previewBox.angleDeg}°`;
+          rebuild3DVisuals();
+        },
+      });
+      const bumpRot = (delta) => {
+        let next = round1((previewBox.angleDeg || 0) + delta);
+        if (next > 180) next -= 360;
+        if (next < -180) next += 360;
+        previewBox.angleDeg = next;
+        previewBox.dirty = true;
+        rotSlider.value = String(next);
+        rotLabel.textContent = `${next}°`;
+        rebuild3DVisuals();
+      };
 
       return el('div', { class: 'space-y-2.5' }, [
         selector,
@@ -1038,7 +1273,40 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
         zhIn,
         msIn,
         catPicker.el,
-        hIn,
+        floorsIn,
+        el('label', { class: 'flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer px-0.5' }, [
+          basementCheck,
+          el('span', { text: 'Include Basement (B)' }),
+        ]),
+        floorPreview,
+        el('div', { class: 'p-2.5 rounded-lg bg-slate-800/60 border border-slate-700/50 space-y-2' }, [
+          el('div', { class: 'flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-amber-300 font-bold' }, [
+            icon('cube', 'text-[10px]'),
+            el('span', { text: 'Box Size & Rotation' }),
+          ]),
+          el('div', { class: 'grid grid-cols-2 gap-2' }, [wIn, lIn]),
+          el('div', { class: 'space-y-1 pt-0.5' }, [
+            el('div', { class: 'flex items-center justify-between text-[11px] text-slate-300' }, [
+              el('span', { text: 'Box Height' }),
+              el('div', { class: 'flex items-center gap-1.5' }, [heightLabel, heightInput]),
+            ]),
+            heightSlider,
+          ]),
+          el('div', { class: 'space-y-1 pt-0.5 border-t border-slate-700/40' }, [
+            el('div', { class: 'flex items-center justify-between text-[11px] text-slate-300' }, [
+              el('span', { class: 'flex items-center gap-1.5' }, [icon('rotate', 'text-amber-400 text-[10px]'), el('span', { text: 'Rotate Box' })]),
+              rotLabel,
+            ]),
+            rotSlider,
+            el('div', { class: 'grid grid-cols-5 gap-1' }, [
+              el('button', { type: 'button', class: 'py-1 rounded bg-slate-800 border border-slate-700/60 text-[10px] text-slate-300 hover:text-white', onclick: () => bumpRot(-15) }, [el('span', { text: '-15°' })]),
+              el('button', { type: 'button', class: 'py-1 rounded bg-slate-800 border border-slate-700/60 text-[10px] text-slate-300 hover:text-white', onclick: () => bumpRot(-5) }, [el('span', { text: '-5°' })]),
+              el('button', { type: 'button', class: 'py-1 rounded bg-slate-800 border border-slate-700/60 text-[10px] text-slate-300 hover:text-amber-300', onclick: () => bumpRot(-previewBox.angleDeg) }, [el('span', { text: '0°' })]),
+              el('button', { type: 'button', class: 'py-1 rounded bg-slate-800 border border-slate-700/60 text-[10px] text-slate-300 hover:text-white', onclick: () => bumpRot(5) }, [el('span', { text: '+5°' })]),
+              el('button', { type: 'button', class: 'py-1 rounded bg-slate-800 border border-slate-700/60 text-[10px] text-slate-300 hover:text-white', onclick: () => bumpRot(15) }, [el('span', { text: '+15°' })]),
+            ]),
+          ]),
+        ]),
         el(
           'button',
           {
@@ -1052,7 +1320,13 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
                 zh: zhIn.querySelector('input').value,
                 ms: msIn.querySelector('input').value,
                 category: catPicker.getValue(),
-                height: hIn.querySelector('input').value,
+                width: previewBox.width,
+                length: previewBox.length,
+                height: previewBox.height,
+                floorsCount: floorsIn.querySelector('input').value,
+                hasBasement: basementCheck.checked,
+                angleDeg: previewBox.angleDeg,
+                boxDirty: previewBox.dirty,
               }),
           },
           [icon('floppy-disk'), el('span', { text: 'Save Building' })],
@@ -1615,6 +1889,8 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
       }
       tool = 'edit-building';
       repositioningBuilding = false;
+      const bObj = (getCampusData()?.buildings || []).find((item) => item.id === bid);
+      initPreviewBoxForBuilding(bObj);
       campusLayer.selectBuilding(bid);
       setStatus(`Selected building ${bid}.`, 'info');
       rebuild3DVisuals();

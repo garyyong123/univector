@@ -4,86 +4,102 @@
     {
       "id": "A1",
       "name": {
-        "zh": "A1 南安楼（计算机与AI学院）",
-        "en": "A1 · Computing & AI",
-        "ms": "Blok A1 · Pengkomputeran & AI"
+        "zh": "A1",
+        "en": "A1",
+        "ms": "A1"
       },
       "category": "academic",
       "footprint": [
         [
-          -61.9,
-          -140.4
+          -46.1,
+          -150.1
         ],
         [
-          -13.9,
-          -140.4
+          -2.9,
+          -129.1
         ],
         [
-          -13.9,
-          -93.4
+          -23.5,
+          -86.9
         ],
         [
-          -61.9,
-          -93.4
+          -66.7,
+          -107.9
         ]
       ],
       "floors": [
+        -1,
         0,
         1,
-        2
+        2,
+        3,
+        4,
+        5
       ],
       "floor_labels": {
         "0": "G",
         "1": "L1",
-        "2": "L2"
+        "2": "L2",
+        "3": "L3",
+        "4": "L4",
+        "5": "L5",
+        "-1": "B"
       },
-      "height_m": 24,
+      "height_m": 39,
       "has_indoor": true,
       "model": null,
-      "rotation_deg": 0,
+      "rotation_deg": 26,
       "appearance": "Five-storey academic wing with curved orange-red roofs housing AI and computer science labs.",
       "description": null
     },
     {
       "id": "A2",
       "name": {
-        "zh": "A2 集美楼（工程学院）",
-        "en": "A2 Engineering Building",
-        "ms": "Blok A2 · Bangunan Kejuruteraan"
+        "zh": "A2",
+        "en": "A2",
+        "ms": "A2"
       },
       "category": "academic",
       "footprint": [
         [
-          -5,
-          -120.6
+          2.4,
+          -126.2
         ],
         [
-          42,
-          -120.6
+          47.6,
+          -113.2
         ],
         [
-          42,
-          -73.6
+          34.6,
+          -68
         ],
         [
-          -5,
-          -73.6
+          -10.6,
+          -81
         ]
       ],
       "floors": [
+        -1,
         0,
         1,
-        2
+        2,
+        3,
+        4,
+        5
       ],
       "floor_labels": {
         "0": "G",
         "1": "L1",
-        "2": "L2"
+        "2": "L2",
+        "3": "L3",
+        "4": "L4",
+        "5": "L5",
+        "-1": "B"
       },
       "height_m": 24,
       "has_indoor": true,
       "model": null,
-      "rotation_deg": 0,
+      "rotation_deg": 16,
       "appearance": "Academic engineering block west of A3 connected via covered skybridge.",
       "description": null
     },
@@ -94,7 +110,7 @@
         "en": "D6 Dining Hall",
         "ms": "Dewan Makan D6"
       },
-      "category": "dining",
+      "category": "food_beverage",
       "footprint": [
         [
           315.6,
@@ -115,11 +131,13 @@
       ],
       "floors": [
         0,
-        1
+        1,
+        2
       ],
       "floor_labels": {
         "0": "G",
-        "1": "L1"
+        "1": "L1",
+        "2": "L2"
       },
       "height_m": 20,
       "has_indoor": true,
@@ -174,7 +192,7 @@
         "en": "D2 Hostel",
         "ms": "Asrama D2"
       },
-      "category": "residence",
+      "category": "accommodation",
       "footprint": [
         [
           373.6,
@@ -194,13 +212,23 @@
         ]
       ],
       "floors": [
-        0
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
       ],
       "floor_labels": {
-        "0": "G"
+        "0": "G",
+        "1": "L1",
+        "2": "L2",
+        "3": "L3",
+        "4": "L4",
+        "5": "L5"
       },
       "height_m": 20,
-      "has_indoor": false,
+      "has_indoor": true,
       "model": null,
       "rotation_deg": 0,
       "appearance": null,
@@ -213,7 +241,7 @@
         "en": "D1 Hostel",
         "ms": "Asrama D1"
       },
-      "category": "residence",
+      "category": "accommodation",
       "footprint": [
         [
           380.5,
@@ -233,13 +261,23 @@
         ]
       ],
       "floors": [
-        0
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
       ],
       "floor_labels": {
-        "0": "G"
+        "0": "G",
+        "1": "L1",
+        "2": "L2",
+        "3": "L3",
+        "4": "L4",
+        "5": "L5"
       },
       "height_m": 20,
-      "has_indoor": false,
+      "has_indoor": true,
       "model": null,
       "rotation_deg": 0,
       "appearance": null,
@@ -252,7 +290,7 @@
         "en": "D3 Hostel",
         "ms": "Asrama D3"
       },
-      "category": "residence",
+      "category": "accommodation",
       "footprint": [
         [
           307.6,
@@ -272,13 +310,23 @@
         ]
       ],
       "floors": [
-        0
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
       ],
       "floor_labels": {
-        "0": "G"
+        "0": "G",
+        "1": "L1",
+        "2": "L2",
+        "3": "L3",
+        "4": "L4",
+        "5": "L5"
       },
       "height_m": 20,
-      "has_indoor": false,
+      "has_indoor": true,
       "model": null,
       "rotation_deg": 0,
       "appearance": null,
@@ -291,7 +339,7 @@
         "en": "D4 Hostel",
         "ms": "Asrama D4"
       },
-      "category": "residence",
+      "category": "accommodation",
       "footprint": [
         [
           247.3,
@@ -311,13 +359,23 @@
         ]
       ],
       "floors": [
-        0
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
       ],
       "floor_labels": {
-        "0": "G"
+        "0": "G",
+        "1": "L1",
+        "2": "L2",
+        "3": "L3",
+        "4": "L4",
+        "5": "L5"
       },
       "height_m": 20,
-      "has_indoor": false,
+      "has_indoor": true,
       "model": null,
       "rotation_deg": 0,
       "appearance": null,
@@ -330,7 +388,7 @@
         "en": "D5 Hostel",
         "ms": "Asrama D5"
       },
-      "category": "residence",
+      "category": "accommodation",
       "footprint": [
         [
           242.1,
@@ -350,13 +408,23 @@
         ]
       ],
       "floors": [
-        0
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
       ],
       "floor_labels": {
-        "0": "G"
+        "0": "G",
+        "1": "L1",
+        "2": "L2",
+        "3": "L3",
+        "4": "L4",
+        "5": "L5"
       },
       "height_m": 20,
-      "has_indoor": false,
+      "has_indoor": true,
       "model": null,
       "rotation_deg": 0,
       "appearance": null,
@@ -443,11 +511,11 @@
     {
       "id": "LY 1",
       "name": {
-        "zh": "LY1 宿舍",
+        "zh": "LY1 宿舍楼",
         "en": "LY1 Hostel",
         "ms": "Asrama LY1"
       },
-      "category": "residence",
+      "category": "accommodation",
       "footprint": [
         [
           -68.8,
@@ -482,11 +550,11 @@
     {
       "id": "LY2",
       "name": {
-        "zh": "LY2 宿舍",
+        "zh": "LY2 宿舍楼",
         "en": "LY2 Hostel",
         "ms": "Asrama LY2"
       },
-      "category": "residence",
+      "category": "accommodation",
       "footprint": [
         [
           -16,
@@ -521,11 +589,11 @@
     {
       "id": "LY4",
       "name": {
-        "zh": "LY4 宿舍",
+        "zh": "LY4 宿舍楼",
         "en": "LY4 Hostel",
         "ms": "Asrama LY4"
       },
-      "category": "residence",
+      "category": "accommodation",
       "footprint": [
         [
           104.2,
@@ -560,11 +628,11 @@
     {
       "id": "LY5",
       "name": {
-        "zh": "LY5 宿舍",
+        "zh": "LY5 宿舍楼",
         "en": "LY5 Hostel",
         "ms": "Asrama LY5"
       },
-      "category": "residence",
+      "category": "accommodation",
       "footprint": [
         [
           163.4,
@@ -599,11 +667,11 @@
     {
       "id": "LY6",
       "name": {
-        "zh": "LY6 宿舍",
+        "zh": "LY6 宿舍楼",
         "en": "LY6 Hostel",
         "ms": "Asrama LY6"
       },
-      "category": "residence",
+      "category": "accommodation",
       "footprint": [
         [
           -88.6,
@@ -638,11 +706,11 @@
     {
       "id": "LY7",
       "name": {
-        "zh": "LY7",
+        "zh": "LY7 宿舍楼",
         "en": "LY7",
         "ms": "LY7"
       },
-      "category": "residence",
+      "category": "accommodation",
       "footprint": [
         [
           -28.3,
@@ -677,11 +745,11 @@
     {
       "id": "LY8",
       "name": {
-        "zh": "LY8",
-        "en": "LY8",
-        "ms": "LY8"
+        "zh": "LY8 宿舍楼",
+        "en": "LY8 Hostel",
+        "ms": "Asrama LY8"
       },
-      "category": "residence",
+      "category": "accommodation",
       "footprint": [
         [
           100.6,
@@ -716,11 +784,11 @@
     {
       "id": "LY9",
       "name": {
-        "zh": "LY9",
-        "en": "LY9",
+        "zh": "LY9 宿舍楼",
+        "en": "LY9 Hostel",
         "ms": "LY9"
       },
-      "category": "residence",
+      "category": "accommodation",
       "footprint": [
         [
           171.2,
@@ -759,7 +827,7 @@
         "en": "International Academic Exchange Centre",
         "ms": "International Academic Exchange Centre"
       },
-      "category": "administration",
+      "category": "administration,food_beverage",
       "footprint": [
         [
           -206.9,
@@ -837,35 +905,51 @@
         "en": "The Great Hall",
         "ms": "A3"
       },
-      "category": "other,library,academic,administration",
+      "category": "library,academic,administration",
       "footprint": [
         [
-          72.2,
-          -91.4
+          63.1,
+          -118
         ],
         [
-          106.2,
-          -91.4
+          126.3,
+          -108
         ],
         [
-          106.2,
-          -65.4
+          115.3,
+          -38.8
         ],
         [
-          72.2,
-          -65.4
+          52.1,
+          -48.8
         ]
       ],
       "floors": [
-        0
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
       ],
       "floor_labels": {
-        "0": "G"
+        "0": "G",
+        "1": "L1",
+        "2": "L2",
+        "3": "L3",
+        "4": "L4",
+        "5": "L5",
+        "6": "L6",
+        "7": "L7",
+        "-1": "B"
       },
-      "height_m": 30,
-      "has_indoor": false,
+      "height_m": 40,
+      "has_indoor": true,
       "model": null,
-      "rotation_deg": 0,
+      "rotation_deg": 9,
       "appearance": null,
       "description": null
     },
@@ -879,32 +963,44 @@
       "category": "academic",
       "footprint": [
         [
-          150,
-          -90.8
+          144.5,
+          -102.9
         ],
         [
-          184,
-          -90.8
+          187.5,
+          -103.7
         ],
         [
-          184,
-          -64.8
+          188.3,
+          -56.7
         ],
         [
-          150,
-          -64.8
+          145.3,
+          -55.9
         ]
       ],
       "floors": [
-        0
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
       ],
       "floor_labels": {
-        "0": "G"
+        "0": "G",
+        "1": "L1",
+        "2": "L2",
+        "3": "L3",
+        "4": "L4",
+        "5": "L5",
+        "-1": "B"
       },
-      "height_m": 20,
-      "has_indoor": false,
+      "height_m": 40,
+      "has_indoor": true,
       "model": null,
-      "rotation_deg": 0,
+      "rotation_deg": 359,
       "appearance": null,
       "description": null
     },
@@ -918,32 +1014,44 @@
       "category": "academic",
       "footprint": [
         [
-          208.4,
-          -98.5
+          198.5,
+          -108.1
         ],
         [
-          242.4,
-          -98.5
+          244,
+          -115.3
         ],
         [
-          242.4,
-          -72.5
+          252.3,
+          -62.9
         ],
         [
-          208.4,
-          -72.5
+          206.8,
+          -55.7
         ]
       ],
       "floors": [
-        0
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
       ],
       "floor_labels": {
-        "0": "G"
+        "0": "G",
+        "1": "L1",
+        "2": "L2",
+        "3": "L3",
+        "4": "L4",
+        "5": "L5",
+        "-1": "B"
       },
-      "height_m": 20,
-      "has_indoor": false,
+      "height_m": 45,
+      "has_indoor": true,
       "model": null,
-      "rotation_deg": 0,
+      "rotation_deg": 351,
       "appearance": null,
       "description": null
     },
@@ -996,20 +1104,20 @@
       "category": "academic,facilities",
       "footprint": [
         [
-          -91.2,
-          -151.9
+          -85.5,
+          -168
         ],
         [
-          -57.2,
-          -151.9
+          -43.5,
+          -144.8
         ],
         [
-          -57.2,
-          -125.9
+          -62.9,
+          -109.8
         ],
         [
-          -91.2,
-          -125.9
+          -104.9,
+          -133
         ]
       ],
       "floors": [
@@ -1018,10 +1126,10 @@
       "floor_labels": {
         "0": "G"
       },
-      "height_m": 20,
+      "height_m": 39,
       "has_indoor": false,
       "model": null,
-      "rotation_deg": 0,
+      "rotation_deg": 29,
       "appearance": null,
       "description": null
     },
@@ -1099,7 +1207,9 @@
       "height_m": 20,
       "has_indoor": false,
       "model": null,
-      "rotation_deg": 0
+      "rotation_deg": 0,
+      "appearance": null,
+      "description": null
     }
   ],
   "nodes": [
@@ -1238,19 +1348,6 @@
       }
     },
     {
-      "id": "OUT_lake_east",
-      "type": "outdoor",
-      "building": null,
-      "floor": 0,
-      "x": 255,
-      "y": 15,
-      "name": {
-        "zh": "芙蓉湖东岸林荫道",
-        "en": "East Lake Tree Boulevard",
-        "ms": "Persiaran Timur Tasik"
-      }
-    },
-    {
       "id": "OUT_L02",
       "type": "outdoor",
       "building": null,
@@ -1337,8 +1434,8 @@
       "type": "entrance",
       "building": "A1",
       "floor": 0,
-      "x": -37.9,
-      "y": -138.4,
+      "x": -34.8,
+      "y": -140,
       "name": {
         "zh": "A1 南安楼正门",
         "en": "Block A1 Entrance",
@@ -1350,16 +1447,16 @@
       "type": "junction",
       "building": "A1",
       "floor": 0,
-      "x": -37.9,
-      "y": -117.4
+      "x": -34.8,
+      "y": -119
     },
     {
       "id": "A1_0_lift",
       "type": "lift",
       "building": "A1",
       "floor": 0,
-      "x": -27.9,
-      "y": -111.4,
+      "x": -24.8,
+      "y": -113,
       "name": {
         "zh": "A1 电梯",
         "en": "A1 Lift",
@@ -1371,8 +1468,8 @@
       "type": "stairs",
       "building": "A1",
       "floor": 0,
-      "x": -47.9,
-      "y": -111.4,
+      "x": -44.8,
+      "y": -113,
       "name": {
         "zh": "A1 楼梯",
         "en": "A1 Stairs",
@@ -1384,8 +1481,8 @@
       "type": "lift",
       "building": "A1",
       "floor": 1,
-      "x": -27.9,
-      "y": -111.4,
+      "x": -24.8,
+      "y": -113,
       "name": {
         "zh": "A1 一楼电梯",
         "en": "A1 L1 Lift",
@@ -1397,8 +1494,8 @@
       "type": "stairs",
       "building": "A1",
       "floor": 1,
-      "x": -47.9,
-      "y": -111.4,
+      "x": -44.8,
+      "y": -113,
       "name": {
         "zh": "A1 一楼楼梯",
         "en": "A1 L1 Stairs",
@@ -1410,8 +1507,8 @@
       "type": "room",
       "building": "A1",
       "floor": 1,
-      "x": -37.9,
-      "y": -121.4,
+      "x": -34.8,
+      "y": -123,
       "name": {
         "zh": "AI 与黑客松创新实验室",
         "en": "AI & Hackathon Innovation Lab",
@@ -1919,8 +2016,8 @@
       "type": "entrance",
       "building": "A4",
       "floor": 0,
-      "x": 167,
-      "y": -90.8,
+      "x": 166.4,
+      "y": -92.8,
       "name": {
         "zh": "A4 入口",
         "en": "A4 Entrance",
@@ -2487,9 +2584,9 @@
     },
     {
       "from": "D6_0_ent",
-      "to": "OUT_D2_1",
+      "to": "OUT_pt_12",
       "kind": "door",
-      "length_m": 51.7,
+      "length_m": 16.0,
       "accessible": true
     },
     {
@@ -2959,6 +3056,48 @@
       "to": "OUT_south_gate",
       "kind": "walk",
       "length_m": 11.4,
+      "accessible": true
+    },
+    {
+      "from": "OUT_D4_1",
+      "to": "OUT_pt_11",
+      "kind": "walk",
+      "length_m": 45.6,
+      "accessible": true
+    },
+    {
+      "from": "OUT_pt_11",
+      "to": "OUT_D3_1",
+      "kind": "walk",
+      "length_m": 40.9,
+      "accessible": true
+    },
+    {
+      "from": "OUT_D2_1",
+      "to": "OUT_D3_1",
+      "kind": "walk",
+      "length_m": 73.9,
+      "accessible": true
+    },
+    {
+      "from": "OUT_D1_1",
+      "to": "OUT_D3_1",
+      "kind": "walk",
+      "length_m": 79.9,
+      "accessible": true
+    },
+    {
+      "from": "OUT_D4_1",
+      "to": "OUT_pt_15",
+      "kind": "walk",
+      "length_m": 57.5,
+      "accessible": true
+    },
+    {
+      "from": "OUT_D4_1",
+      "to": "OUT_pt_9",
+      "kind": "walk",
+      "length_m": 60.8,
       "accessible": true
     }
   ]
