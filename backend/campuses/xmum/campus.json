@@ -2248,6 +2248,36 @@
       "floor": 0,
       "x": 106.5,
       "y": -248.6
+    },
+    {
+      "id": "A2_-1_rm_1",
+      "type": "room",
+      "building": "A2",
+      "floor": -1,
+      "x": 18.5,
+      "y": -97.1,
+      "name": {
+        "zh": "A3-101",
+        "en": "A3-101",
+        "ms": "A3-101"
+      },
+      "category": "classroom",
+      "room_number": "101"
+    },
+    {
+      "id": "A2_2_rm_1",
+      "type": "room",
+      "building": "A2",
+      "floor": 2,
+      "x": 7,
+      "y": -119.6,
+      "name": {
+        "zh": "A3-201",
+        "en": "A3-201",
+        "ms": "A3-201"
+      },
+      "category": "classroom",
+      "room_number": "201"
     }
   ],
   "edges": [
@@ -2586,7 +2616,7 @@
       "from": "D6_0_ent",
       "to": "OUT_pt_12",
       "kind": "door",
-      "length_m": 16.0,
+      "length_m": 16,
       "accessible": true
     },
     {
@@ -3098,6 +3128,20 @@
       "to": "OUT_pt_9",
       "kind": "walk",
       "length_m": 60.8,
+      "accessible": true
+    },
+    {
+      "from": "A2_-1_rm_1",
+      "to": "A2_0_ent",
+      "kind": "lift",
+      "length_m": 25.5,
+      "accessible": true
+    },
+    {
+      "from": "A2_2_rm_1",
+      "to": "A2_0_ent",
+      "kind": "lift",
+      "length_m": 19,
       "accessible": true
     }
   ]

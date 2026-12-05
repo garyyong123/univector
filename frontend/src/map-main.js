@@ -1126,9 +1126,13 @@ async function init() {
   applyI18n();
 
   sceneCtx = createCampusScene($('#campus-map'), {
-    onPick: (hit) => {
+    onPick: (hit, ray) => {
       if (mapEditor?.isActive()) {
-        mapEditor.handlePick(hit);
+        mapEditor.handlePick(hit, ray);
+        return;
+      }
+      if (!hit) {
+        hidePopup();
         return;
       }
       const buildingId = campusLayer.resolveBuildingAtHit(hit);
@@ -1146,6 +1150,7 @@ async function init() {
   mapEditor = createMapEditor({
     sceneCtx,
     campusLayer,
+    indoorLayer,
     panelContainer: $('#editor-panel'),
     onDataSaved: (saved) => {
       setState({ campusData: saved });

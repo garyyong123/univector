@@ -518,6 +518,13 @@ export function createCampusLayer(sceneCtx) {
     getSelectedBuilding: () => selectedBuildingId,
     resolveBuildingAtHit,
     setTerrainDimmed,
+    setCampusVisible(visible) {
+      const show = !!visible;
+      glbGroup.visible = show;
+      buildingsGroup.visible = show;
+      pathwaysGroup.visible = show;
+      maintenanceGroup.visible = show;
+    },
     setPathwaysVisible(visible) {
       pathwaysGroup.visible = !!visible;
     },

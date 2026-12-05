@@ -319,7 +319,9 @@ export function createCampusScene(container, { onPick, onCameraChange } = {}) {
     raycaster.setFromCamera(pointer, camera);
     const hits = raycaster.intersectObjects(pickTargets, true);
     if (hits.length > 0) {
-      onPick(hits[0]);
+      onPick(hits[0], raycaster.ray.clone());
+    } else {
+      onPick(null, raycaster.ray.clone());
     }
   });
 

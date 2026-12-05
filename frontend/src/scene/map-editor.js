@@ -139,7 +139,7 @@ function cloneCampusPayload(data) {
   };
 }
 
-export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataSaved, onActiveChange }) {
+export function createMapEditor({ sceneCtx, campusLayer, indoorLayer, panelContainer, onDataSaved, onActiveChange }) {
   const editorGroup = new THREE.Group();
   editorGroup.name = 'map-editor-layer';
   editorGroup.visible = false;
@@ -186,6 +186,12 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
   let movingSelectedNode = false;
   let quickDeletePoints = false;
   let levelY = null; // uniform elevation Y for all outdoor points & roads
+  let selectedFloor = 0;
+  let selectedRoomId = null;
+  let movingRoomBox = false;
+  let newRoomPos = null; // { x, y } on active floor slab
+  let newRoomRotDeg = 0;
+  let previewRoomRotDeg = null; // live rotation override for selectedRoomId
 
   function computeAutoLevelY() {
     const data = getCampusData();
@@ -478,6 +484,51 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
         }
       }
     }
+
+    if (tool === 'classrooms' && indoorLayer) {
+      const b = (data.buildings || []).find((item) => item.id === selectedBuildingId) || null;
+      if (b) {
+        // Hide 3D building exterior / terrain & outdoor overlays so only the clean floor plan is visible
+        clearGroup(footprintsOverlay);
+        clearGroup(roadsOverlay);
+        clearGroup(nodesOverlay);
+        campusLayer.setCampusVisible?.(false);
+
+        const floors = Array.isArray(b.floors) && b.floors.length ? b.floors : [0];
+        if (!floors.includes(selectedFloor)) selectedFloor = floors[0];
+        const roomRotationsOverride =
+          selectedRoomId && previewRoomRotDeg !== null ? { [selectedRoomId]: previewRoomRotDeg } : undefined;
+        indoorLayer.render(b, data, {
+          floor: selectedFloor,
+          exploded: true,
+          selectedNodeId: selectedRoomId,
+          roomRotationsOverride,
+        });
+        if (newRoomPos) {
+          const fy = indoorLayer.floorWorldY(b.id, selectedFloor);
+          const boxGeom = new THREE.BoxGeometry(8, 2.6, 6.5);
+          const previewBoxMesh = new THREE.Mesh(
+            boxGeom,
+            new THREE.MeshStandardMaterial({
+              color: 0x34d399,
+              emissive: 0x10b981,
+              emissiveIntensity: 0.8,
+              transparent: true,
+              opacity: 0.85,
+            }),
+          );
+          previewBoxMesh.position.set(newRoomPos.x, fy + 1.75, -newRoomPos.y);
+          previewBoxMesh.rotation.y = ((Number(newRoomRotDeg) || 0) * Math.PI) / 180;
+          draftOverlay.add(previewBoxMesh);
+        }
+      } else {
+        campusLayer.setCampusVisible?.(true);
+        indoorLayer.clear();
+      }
+    } else if (indoorLayer && active) {
+      campusLayer.setCampusVisible?.(true);
+      indoorLayer.clear();
+    }
   }
 
   // ------------------------------------------------------------------ persist helper
@@ -503,8 +554,84 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
 
   // ------------------------------------------------------------------ 3D click handler
 
-  function handlePick(hit) {
-    if (!active || !hit || busy) return false;
+  function handlePick(hit, ray) {
+    if (!active || busy) return false;
+
+    if (tool === 'classrooms') {
+      const data = getCampusData();
+      const b = (data?.buildings || []).find((item) => item.id === selectedBuildingId);
+      if (!b || !indoorLayer) {
+        if (hit) {
+          const bid = campusLayer.resolveBuildingAtHit(hit);
+          if (bid) {
+            selectedBuildingId = bid;
+            selectedRoomId = null;
+            movingRoomBox = false;
+            newRoomPos = null;
+            const bObj = (data?.buildings || []).find((item) => item.id === bid);
+            selectedFloor = bObj?.floors?.[0] ?? 0;
+            rebuild3DVisuals();
+            renderPanel();
+          }
+        }
+        return true;
+      }
+      // Intersect ray with the exact horizontal plane of the exploded floor slab
+      const fy = indoorLayer.floorWorldY(b.id, selectedFloor) + 0.5;
+      let rx = null;
+      let ry = null;
+      if (ray) {
+        const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -fy);
+        const pt = new THREE.Vector3();
+        if (ray.intersectPlane(plane, pt)) {
+          rx = round1(pt.x);
+          ry = round1(-pt.z);
+        }
+      }
+      if (rx === null && hit) {
+        const c = worldToCampus(hit.point);
+        rx = round1(c.x);
+        ry = round1(c.y);
+      }
+      if (rx === null) return true;
+
+      if (movingRoomBox && selectedRoomId) {
+        moveClassroomTo(selectedRoomId, rx, ry);
+        return true;
+      }
+
+      // Check if clicking an existing classroom box on this floor
+      const floorRooms = (data.nodes || []).filter(
+        (n) => n.building === b.id && n.floor === selectedFloor && n.type === 'room',
+      );
+      let hitRoom = null;
+      let bestD = 7;
+      for (const r of floorRooms) {
+        const d = Math.hypot(r.x - rx, r.y - ry);
+        if (d < bestD) {
+          bestD = d;
+          hitRoom = r;
+        }
+      }
+      if (hitRoom) {
+        selectedRoomId = hitRoom.id;
+        previewRoomRotDeg = Number(data.branding?.room_rotations?.[hitRoom.id]) || 0;
+        movingRoomBox = false;
+        newRoomPos = null;
+        setStatus(`Selected classroom "${pickText(hitRoom.name) || hitRoom.id}".`, 'info');
+        rebuild3DVisuals();
+      } else {
+        newRoomPos = { x: rx, y: ry };
+        selectedRoomId = null;
+        previewRoomRotDeg = null;
+        movingRoomBox = false;
+        setStatus(`Floor position (${rx}, ${ry}) picked. Enter classroom name and click Add Classroom.`, 'info');
+        rebuild3DVisuals();
+      }
+      return true;
+    }
+
+    if (!hit) return false;
     const { x, y } = worldToCampus(hit.point);
     const rx = round1(x);
     const ry = round1(y);
@@ -998,6 +1125,133 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
     await persistPayload(payload, `Deleted point ${nodeId} and its connected edges.`);
   }
 
+  // ------------------------------------------------------------------ classroom actions
+
+  async function addClassroom({ nameText, roomNumber, category }) {
+    const data = getCampusData();
+    const b = (data?.buildings || []).find((item) => item.id === selectedBuildingId);
+    if (!data || !b) return;
+    if (!nameText.trim()) {
+      setStatus('Please enter a classroom name.', 'err');
+      return;
+    }
+    const payload = cloneCampusPayload(data);
+    const pb = payload.buildings.find((item) => item.id === b.id);
+    if (!pb) return;
+    pb.has_indoor = true;
+    if (!pb.floors.includes(selectedFloor)) {
+      pb.floors.push(selectedFloor);
+      pb.floors.sort((a, c) => a - c);
+      pb.floor_labels[String(selectedFloor)] = selectedFloor < 0 ? `B${Math.abs(selectedFloor)}` : selectedFloor === 0 ? 'G' : `L${selectedFloor}`;
+    }
+
+    const existingNIds = new Set(payload.nodes.map((n) => n.id));
+    const roomId = uniqueId(`${pb.id}_${selectedFloor}_rm_`, existingNIds);
+    const c = footprintCentroid(pb.footprint);
+    const rx = newRoomPos ? newRoomPos.x : round1(c.x);
+    const ry = newRoomPos ? newRoomPos.y : round1(c.y);
+
+    const newNode = {
+      id: roomId,
+      type: 'room',
+      building: pb.id,
+      floor: selectedFloor,
+      x: rx,
+      y: ry,
+      name: makeMultilingual(nameText, nameText, nameText, getLanguages()),
+      category: category || 'classroom',
+    };
+    if (roomNumber.trim()) newNode.room_number = roomNumber.trim();
+    payload.nodes.push(newNode);
+
+    // Connect to nearest node on the same floor, else connect via lift to another floor node (e.g. entrance)
+    const sameFloor = payload.nodes.filter((n) => n.building === pb.id && n.floor === selectedFloor && n.id !== roomId);
+    if (sameFloor.length) {
+      const nearest = sameFloor.reduce((best, n) =>
+        Math.hypot(n.x - rx, n.y - ry) < Math.hypot(best.x - rx, best.y - ry) ? n : best,
+      );
+      payload.edges.push({
+        from: roomId,
+        to: nearest.id,
+        kind: 'walk',
+        length_m: Math.max(2, round1(Math.hypot(nearest.x - rx, nearest.y - ry))),
+        accessible: true,
+      });
+    } else {
+      const otherFloor = payload.nodes.filter((n) => n.building === pb.id && n.id !== roomId);
+      if (otherFloor.length) {
+        const anchor = otherFloor.find((n) => n.type === 'entrance') || otherFloor[0];
+        const dist = Math.max(4, round1(Math.hypot(anchor.x - rx, anchor.y - ry) + Math.abs(anchor.floor - selectedFloor) * 4));
+        payload.edges.push({
+          from: roomId,
+          to: anchor.id,
+          kind: 'lift',
+          length_m: dist,
+          accessible: true,
+        });
+      }
+    }
+
+    if (newRoomRotDeg) {
+      payload.room_rotations = { ...(data.branding?.room_rotations || {}), [roomId]: round1(newRoomRotDeg) };
+    }
+
+    const ok = await persistPayload(payload, `Added classroom "${nameText.trim()}" on floor ${pb.floor_labels[String(selectedFloor)] || selectedFloor}.`);
+    if (ok) {
+      newRoomPos = null;
+      selectedRoomId = roomId;
+      previewRoomRotDeg = round1(newRoomRotDeg);
+      rebuild3DVisuals();
+      renderPanel();
+    }
+  }
+
+  async function moveClassroomTo(roomId, nx, ny) {
+    const data = getCampusData();
+    if (!data || !roomId) return;
+    const payload = cloneCampusPayload(data);
+    const node = payload.nodes.find((n) => n.id === roomId);
+    if (!node) return;
+    node.x = round1(nx);
+    node.y = round1(ny);
+    const nodesById = new Map(payload.nodes.map((n) => [n.id, n]));
+    for (const e of payload.edges) {
+      if (e.from === roomId || e.to === roomId) {
+        const a = nodesById.get(e.from);
+        const b = nodesById.get(e.to);
+        if (a && b) e.length_m = Math.max(1, round1(Math.hypot(a.x - b.x, a.y - b.y) + Math.abs(a.floor - b.floor) * 4));
+      }
+    }
+    movingRoomBox = false;
+    await persistPayload(payload, `Moved classroom box to (${node.x}, ${node.y}).`);
+  }
+
+  async function renameClassroom(roomId, newName, newRoomNum, rotDeg) {
+    const data = getCampusData();
+    if (!data || !roomId || !newName.trim()) return;
+    const payload = cloneCampusPayload(data);
+    const node = payload.nodes.find((n) => n.id === roomId);
+    if (!node) return;
+    node.name = makeMultilingual(newName, newName, newName, getLanguages());
+    if (newRoomNum.trim()) node.room_number = newRoomNum.trim();
+    else delete node.room_number;
+    if (rotDeg !== undefined && rotDeg !== null) {
+      payload.room_rotations = { ...(data.branding?.room_rotations || {}), [roomId]: round1(Number(rotDeg) || 0) };
+    }
+    await persistPayload(payload, `Saved classroom "${newName.trim()}".`);
+  }
+
+  async function deleteClassroom(roomId) {
+    const data = getCampusData();
+    if (!data || !roomId) return;
+    const payload = cloneCampusPayload(data);
+    payload.nodes = payload.nodes.filter((n) => n.id !== roomId);
+    payload.edges = payload.edges.filter((e) => e.from !== roomId && e.to !== roomId);
+    if (selectedRoomId === roomId) selectedRoomId = null;
+    movingRoomBox = false;
+    await persistPayload(payload, `Deleted classroom ${roomId}.`);
+  }
+
   // ------------------------------------------------------------------ UI Panel
 
   function inputField(labelText, attrs = {}) {
@@ -1065,6 +1319,17 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
     redrawPts = [];
     selectedNodeId = null;
     movingSelectedNode = false;
+    movingRoomBox = false;
+    newRoomPos = null;
+    if (tool === 'classrooms' && selectedBuildingId) {
+      const b = (getCampusData()?.buildings || []).find((item) => item.id === selectedBuildingId);
+      if (b) {
+        const floors = Array.isArray(b.floors) && b.floors.length ? b.floors : [0];
+        if (!floors.includes(selectedFloor)) selectedFloor = floors[0];
+        const entry = campusLayer.getBuildingEntry(b.id);
+        if (entry) sceneCtx.focusWorldPoint(new THREE.Vector3(entry.centroid.x, entry.baseY + 12, -entry.centroid.y), 110);
+      }
+    }
     statusMsg = '';
     rebuild3DVisuals();
     renderPanel();
@@ -1626,6 +1891,285 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
       ]);
     }
 
+    if (tool === 'classrooms') {
+      const buildings = data.buildings || [];
+      const b = buildings.find((item) => item.id === selectedBuildingId) || null;
+      const bSelect = el(
+        'select',
+        {
+          class:
+            'w-full bg-slate-800/80 border border-slate-700/70 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-brand',
+          onchange: (e) => {
+            selectedBuildingId = e.target.value || null;
+            selectedRoomId = null;
+            movingRoomBox = false;
+            newRoomPos = null;
+            const picked = buildings.find((item) => item.id === selectedBuildingId);
+            if (picked) {
+              selectedFloor = picked.floors?.[0] ?? 0;
+              const entry = campusLayer.getBuildingEntry(picked.id);
+              if (entry) sceneCtx.focusWorldPoint(new THREE.Vector3(entry.centroid.x, entry.baseY + 12, -entry.centroid.y), 110);
+            }
+            rebuild3DVisuals();
+            renderPanel();
+          },
+        },
+        [
+          el('option', { value: '', text: '— Select a building —', selected: !b }),
+          ...buildings.map((item) =>
+            el('option', {
+              value: item.id,
+              text: `${item.id} · ${pickText(item.name)}`,
+              selected: item.id === selectedBuildingId,
+            }),
+          ),
+        ],
+      );
+
+      if (!b) {
+        return el('div', { class: 'space-y-2.5' }, [
+          el('p', { class: 'text-[11px] text-slate-300', text: 'Select a building (or click it on the map) to manage its floors and classrooms:' }),
+          bSelect,
+        ]);
+      }
+
+      const floors = Array.isArray(b.floors) && b.floors.length ? b.floors : [0];
+      if (!floors.includes(selectedFloor)) selectedFloor = floors[0];
+      const floorRooms = (data.nodes || []).filter(
+        (n) => n.building === b.id && n.floor === selectedFloor && n.type === 'room',
+      );
+      const selRoom = floorRooms.find((r) => r.id === selectedRoomId) || null;
+
+      const roomNameIn = inputField('Classroom Name', { type: 'text', placeholder: 'e.g. A3-101 · Lecture Hall' });
+      const roomNumIn = inputField('Room No. (Optional)', { type: 'text', placeholder: 'e.g. 101' });
+      const roomCatSel = el(
+        'select',
+        {
+          class:
+            'w-full bg-slate-800/80 border border-slate-700/70 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-brand',
+        },
+        ['classroom', 'lecture_hall', 'lab', 'study_room', 'office', 'library', 'toilet'].map((c) =>
+          el('option', { value: c, text: c }),
+        ),
+      );
+
+      const selRoomSection = (() => {
+        if (!selRoom) return null;
+        const editNameIn = inputField('Rename Classroom', { type: 'text', value: pickText(selRoom.name) || '' });
+        const editNumIn = inputField('Room No.', { type: 'text', value: selRoom.room_number || '' });
+        if (previewRoomRotDeg === null) {
+          previewRoomRotDeg = Number(data.branding?.room_rotations?.[selRoom.id]) || 0;
+        }
+        const curRotLabel = el('span', { class: 'font-mono text-amber-300', text: `${previewRoomRotDeg}°` });
+        const curRotSlider = el('input', {
+          type: 'range',
+          min: '-180',
+          max: '180',
+          step: '1',
+          value: String(previewRoomRotDeg),
+          class: 'w-full accent-amber-400 cursor-pointer',
+          oninput: (e) => {
+            previewRoomRotDeg = Number(e.target.value) || 0;
+            curRotLabel.textContent = `${previewRoomRotDeg}°`;
+            rebuild3DVisuals();
+          },
+        });
+        const bumpRoomRot = (delta) => {
+          let next = round1((previewRoomRotDeg || 0) + delta);
+          if (next > 180) next -= 360;
+          if (next < -180) next += 360;
+          previewRoomRotDeg = next;
+          curRotSlider.value = String(next);
+          curRotLabel.textContent = `${next}°`;
+          rebuild3DVisuals();
+        };
+        const nudge = (dx, dy) => moveClassroomTo(selRoom.id, selRoom.x + dx, selRoom.y + dy);
+        return el('div', { class: 'p-2.5 rounded-lg bg-amber-400/10 border border-amber-400/40 space-y-2' }, [
+          el('div', { class: 'flex items-center justify-between text-[11px]' }, [
+            el('span', { class: 'font-bold text-amber-200 truncate', text: pickText(selRoom.name) || selRoom.id }),
+            el('span', { class: 'font-mono text-[10px] text-slate-400', text: `(${selRoom.x}, ${selRoom.y})` }),
+          ]),
+          el(
+            'button',
+            {
+              type: 'button',
+              disabled: busy,
+              class: `btn-hover w-full py-1.5 rounded-lg text-[11px] font-semibold border flex items-center justify-center gap-1.5 ${
+                movingRoomBox
+                  ? 'bg-amber-400/25 border-amber-400 text-amber-100'
+                  : 'bg-slate-800/80 border-slate-700/60 text-slate-200 hover:border-amber-400/60'
+              }`,
+              onclick: () => {
+                movingRoomBox = !movingRoomBox;
+                setStatus(movingRoomBox ? 'Click anywhere on the floor slab to move this classroom box.' : '', 'info');
+              },
+            },
+            [icon('up-down-left-right', 'text-[10px]'), el('span', { text: movingRoomBox ? 'Click Floor Slab…' : 'Move Box on Floor' })],
+          ),
+          el('div', { class: 'grid grid-cols-4 gap-1' }, [
+            el('button', { type: 'button', disabled: busy, class: 'py-1 rounded bg-slate-800 border border-slate-700/60 text-[10px] text-slate-200 hover:text-white', onclick: () => nudge(-3, 0) }, [el('span', { text: '← 3m' })]),
+            el('button', { type: 'button', disabled: busy, class: 'py-1 rounded bg-slate-800 border border-slate-700/60 text-[10px] text-slate-200 hover:text-white', onclick: () => nudge(0, 3) }, [el('span', { text: '↑ 3m' })]),
+            el('button', { type: 'button', disabled: busy, class: 'py-1 rounded bg-slate-800 border border-slate-700/60 text-[10px] text-slate-200 hover:text-white', onclick: () => nudge(0, -3) }, [el('span', { text: '↓ 3m' })]),
+            el('button', { type: 'button', disabled: busy, class: 'py-1 rounded bg-slate-800 border border-slate-700/60 text-[10px] text-slate-200 hover:text-white', onclick: () => nudge(3, 0) }, [el('span', { text: '→ 3m' })]),
+          ]),
+          el('div', { class: 'space-y-1 pt-1 border-t border-amber-400/20' }, [
+            el('div', { class: 'flex items-center justify-between text-[11px] text-slate-300' }, [
+              el('span', { class: 'flex items-center gap-1' }, [icon('rotate', 'text-amber-400 text-[10px]'), el('span', { text: 'Rotate Classroom' })]),
+              curRotLabel,
+            ]),
+            curRotSlider,
+            el('div', { class: 'grid grid-cols-5 gap-1' }, [
+              el('button', { type: 'button', class: 'py-1 rounded bg-slate-800 border border-slate-700/60 text-[10px] text-slate-300 hover:text-white', onclick: () => bumpRoomRot(-15) }, [el('span', { text: '-15°' })]),
+              el('button', { type: 'button', class: 'py-1 rounded bg-slate-800 border border-slate-700/60 text-[10px] text-slate-300 hover:text-white', onclick: () => bumpRoomRot(-5) }, [el('span', { text: '-5°' })]),
+              el('button', { type: 'button', class: 'py-1 rounded bg-slate-800 border border-slate-700/60 text-[10px] text-slate-300 hover:text-amber-300', onclick: () => bumpRoomRot(-previewRoomRotDeg) }, [el('span', { text: '0°' })]),
+              el('button', { type: 'button', class: 'py-1 rounded bg-slate-800 border border-slate-700/60 text-[10px] text-slate-300 hover:text-white', onclick: () => bumpRoomRot(5) }, [el('span', { text: '+5°' })]),
+              el('button', { type: 'button', class: 'py-1 rounded bg-slate-800 border border-slate-700/60 text-[10px] text-slate-300 hover:text-white', onclick: () => bumpRoomRot(15) }, [el('span', { text: '+15°' })]),
+            ]),
+          ]),
+          editNameIn,
+          editNumIn,
+          el('div', { class: 'grid grid-cols-2 gap-1.5' }, [
+            el(
+              'button',
+              {
+                type: 'button',
+                disabled: busy,
+                class: 'btn-hover py-1.5 rounded-lg bg-brand/90 text-slate-950 text-[11px] font-bold',
+                onclick: () => renameClassroom(selRoom.id, editNameIn.querySelector('input').value, editNumIn.querySelector('input').value, previewRoomRotDeg),
+              },
+              [el('span', { text: 'Save Changes' })],
+            ),
+            el(
+              'button',
+              {
+                type: 'button',
+                disabled: busy,
+                class: 'btn-hover py-1.5 rounded-lg bg-red-500/15 border border-red-500/40 text-red-300 text-[11px] font-semibold',
+                onclick: () => deleteClassroom(selRoom.id),
+              },
+              [el('span', { text: 'Delete' })],
+            ),
+          ]),
+        ]);
+      })();
+
+      return el('div', { class: 'space-y-2.5' }, [
+        bSelect,
+        el('div', { class: 'space-y-1' }, [
+          el('span', { class: 'text-[10px] uppercase tracking-wider text-slate-400 font-semibold block', text: 'Select Floor' }),
+          el(
+            'div',
+            { class: 'flex flex-wrap gap-1' },
+            floors.map((fl) =>
+              el(
+                'button',
+                {
+                  type: 'button',
+                  class: `px-2.5 py-1 rounded-md text-[11px] font-semibold border transition-all ${
+                    fl === selectedFloor
+                      ? 'bg-brand/25 border-brand text-brand'
+                      : 'bg-slate-800/70 border-slate-700/60 text-slate-300 hover:text-white'
+                  }`,
+                  onclick: () => {
+                    selectedFloor = fl;
+                    selectedRoomId = null;
+                    movingRoomBox = false;
+                    newRoomPos = null;
+                    rebuild3DVisuals();
+                    renderPanel();
+                  },
+                },
+                [el('span', { text: b.floor_labels?.[String(fl)] || String(fl) })],
+              ),
+            ),
+          ),
+        ]),
+        selRoomSection,
+        el('div', { class: 'p-2.5 rounded-lg bg-slate-800/60 border border-slate-700/50 space-y-2' }, [
+          el('div', { class: 'text-[10px] uppercase tracking-wider text-emerald-300 font-bold', text: 'Add Classroom on This Floor' }),
+          el('div', {
+            class: 'text-[10px] text-slate-400',
+            text: newRoomPos
+              ? `Position picked: (${newRoomPos.x}, ${newRoomPos.y})`
+              : 'Click on the floor slab to choose spot (or add at center).',
+          }),
+          roomNameIn,
+          el('div', { class: 'grid grid-cols-2 gap-1.5' }, [roomNumIn, el('label', { class: 'block space-y-1' }, [el('span', { class: 'text-[10px] uppercase tracking-wider text-slate-400 font-semibold', text: 'Type' }), roomCatSel])]),
+          (() => {
+            const newRotLabel = el('span', { class: 'font-mono text-emerald-300', text: `${newRoomRotDeg}°` });
+            return el('div', { class: 'space-y-1' }, [
+              el('div', { class: 'flex items-center justify-between text-[10px] text-slate-300' }, [
+                el('span', { text: 'Angle' }),
+                newRotLabel,
+              ]),
+              el('input', {
+                type: 'range',
+                min: '-180',
+                max: '180',
+                step: '5',
+                value: String(newRoomRotDeg),
+                class: 'w-full accent-emerald-400 cursor-pointer',
+                oninput: (e) => {
+                  newRoomRotDeg = Number(e.target.value) || 0;
+                  newRotLabel.textContent = `${newRoomRotDeg}°`;
+                  rebuild3DVisuals();
+                },
+              }),
+            ]);
+          })(),
+          el(
+            'button',
+            {
+              type: 'button',
+              disabled: busy,
+              class: 'btn-hover w-full py-2 rounded-lg bg-emerald-500/90 hover:bg-emerald-500 disabled:opacity-40 text-white text-xs font-semibold flex items-center justify-center gap-1.5',
+              onclick: () =>
+                addClassroom({
+                  nameText: roomNameIn.querySelector('input').value,
+                  roomNumber: roomNumIn.querySelector('input').value,
+                  category: roomCatSel.value,
+                }),
+            },
+            [icon('plus'), el('span', { text: 'Add Classroom' })],
+          ),
+        ]),
+        el('div', { class: 'space-y-1' }, [
+          el('span', { class: 'text-[10px] uppercase tracking-wider text-slate-400 font-semibold block', text: `Classrooms on ${b.floor_labels?.[String(selectedFloor)] || selectedFloor} (${floorRooms.length})` }),
+          floorRooms.length
+            ? el(
+                'div',
+                { class: 'space-y-1 max-h-36 overflow-y-auto custom-scroll' },
+                floorRooms.map((r) =>
+                  el(
+                    'button',
+                    {
+                      type: 'button',
+                      class: `w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] border flex items-center justify-between ${
+                        r.id === selectedRoomId
+                          ? 'bg-amber-400/20 border-amber-400 text-amber-200'
+                          : 'bg-slate-800/60 border-slate-700/50 text-slate-300 hover:border-brand/40'
+                      }`,
+                      onclick: () => {
+                        selectedRoomId = r.id;
+                        previewRoomRotDeg = Number(data.branding?.room_rotations?.[r.id]) || 0;
+                        movingRoomBox = false;
+                        newRoomPos = null;
+                        rebuild3DVisuals();
+                        renderPanel();
+                      },
+                    },
+                    [
+                      el('span', { class: 'truncate', text: pickText(r.name) || r.id }),
+                      el('span', { class: 'text-[9px] text-slate-400 font-mono', text: r.room_number || '' }),
+                    ],
+                  ),
+                ),
+              )
+            : el('p', { class: 'text-[11px] text-slate-500', text: 'No classrooms on this floor yet.' }),
+        ]),
+      ]);
+    }
+
     // move-node (Edit / Delete green & cyan points)
     const outdoorNodes = (data.nodes || []).filter((n) => n.building === null);
     const selNode = outdoorNodes.find((n) => n.id === selectedNodeId) || null;
@@ -1739,6 +2283,7 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
     const tools = [
       { id: 'add-building', label: 'Add Label', ic: 'plus' },
       { id: 'edit-building', label: 'Edit Label', ic: 'pen' },
+      { id: 'classrooms', label: 'Classrooms', ic: 'chalkboard-user' },
       { id: 'draw-road', label: 'Draw Road', ic: 'road' },
       { id: 'edit-road', label: 'Edit Path', ic: 'bezier-curve' },
       { id: 'move-node', label: 'Edit / Del Pt', ic: 'location-dot' },
@@ -1861,11 +2406,17 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
       redrawingEdge = false;
       redrawPts = [];
       selectedNodeId = null;
+      selectedRoomId = null;
+      previewRoomRotDeg = null;
+      movingRoomBox = false;
+      newRoomPos = null;
       statusMsg = '';
       clearGroup(footprintsOverlay);
       clearGroup(roadsOverlay);
       clearGroup(nodesOverlay);
       clearGroup(draftOverlay);
+      campusLayer.setCampusVisible?.(true);
+      indoorLayer?.clear();
     } else {
       rebuild3DVisuals();
     }

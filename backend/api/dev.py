@@ -44,7 +44,7 @@ def save_campus_data():
         "nodes": body.get("nodes"),
         "edges": body.get("edges"),
     }
-    extra_keys = [k for k in body if k not in CAMPUS_KEYS]
+    extra_keys = [k for k in body if k not in CAMPUS_KEYS and k != "room_rotations"]
     if extra_keys:
         raise ApiError("bad_request", f"Unknown keys: {', '.join(extra_keys)}", 400)
 
@@ -57,6 +57,16 @@ def save_campus_data():
 
     # Keep branding.highlights consistent if a highlighted node was deleted in the map editor.
     branding_changed = False
+    if isinstance(body.get("room_rotations"), dict):
+        valid_ids = {n.get("id") for n in (campus_payload.get("nodes") or []) if isinstance(n, dict) and n.get("id")}
+        cleaned_rots = {
+            str(k): round(float(v), 1)
+            for k, v in body["room_rotations"].items()
+            if k in valid_ids and isinstance(v, (int, float))
+        }
+        if branding.get("room_rotations") != cleaned_rots:
+            branding["room_rotations"] = cleaned_rots
+            branding_changed = True
     if isinstance(branding.get("highlights"), list) and isinstance(campus_payload.get("nodes"), list):
         valid_named = {
             n.get("id") for n in campus_payload["nodes"]
