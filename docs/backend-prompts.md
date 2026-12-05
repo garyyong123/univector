@@ -21,10 +21,12 @@ The whole frontend belongs to the teammate: `frontend/`, the pages, the 3D scene
 
 | slug | What it is | Used for |
 |---|---|---|
-| `xmum` | Teammate's pack: real campus layout, `models/map.glb` (56 MB, committed on purpose, will not change), about 50 nodes, few indoor rooms | What the audience sees: the outdoor main flow on the real 3D campus |
-| `xmum-demo` | Generated from `specs/xmum-demo.yaml`: invented layout, 321 nodes, indoor floors, ramps, 50 facilities, extruded boxes (no model) | Tests, evaluation datasets, indoor / accessible / LLM acceptance, default campus during development |
+| `xmum` | Teammate's pack: real campus layout, `models/map.glb` (56 MB, committed on purpose, will not change), about 50 nodes, few indoor rooms | What the audience sees: the outdoor main flow on the real 3D campus. **The only published campus and the default** |
+| `xmum-demo` | Generated from `specs/xmum-demo.yaml`: invented layout, 321 nodes, indoor floors, ramps, 50 facilities, extruded boxes (no model) | Tests, evaluation datasets, indoor / accessible / LLM acceptance. Imported as **draft** (not on the landing page); reach it with `?campus=xmum-demo` as a logged-in admin |
 | `sample-uni` | Generated second school (en + ms) | The "any school works" moment: uploaded live through the admin console |
 | `demo-mini` | Hand-written test data | Tests only; never change it |
+
+Database state: `xmum` published + default; `xmum-demo` and `demo-mini` draft; `sample-uni` not imported (it is uploaded live in the demo). Keep it this way after every re-import: import xmum with `--publish --default`, xmum-demo without flags (a re-import keeps its draft status). Tests use their own SQLite database and import whatever they need. A draft campus answers `404 unknown_campus` to guests, so every curl check on xmum-demo below first logs in as admin and keeps the cookie (`curl -c cookies.txt` on `/api/auth/login`, then `-b cookies.txt`).
 
 If Prompt X is done, `xmum` has the full data too and the demo uses only `xmum`.
 
@@ -143,7 +145,7 @@ Read CLAUDE.md and docs/design/db-schema-campus3d.md (the teammate's database de
   - Give xmum-demo a name that differs from xmum on the landing page, e.g. en "XMUM Demo Data", zh "厦门大学马来西亚分校（演示数据）", ms "XMUM Data Demo", short_name "XMUM Demo". Change only the names, never ids.
   - Add pathway_type counts to campus_summary.md.
 - Regenerate and validate xmum-demo and sample-uni. sample-uni: regenerate only, do not import.
-- Re-import after init_db: xmum-demo (published, default) and xmum (published, not default). xmum is hand-made (not generated): import it as it is; if new validation rules reject it, fix backend/campuses/xmum/campus.json by hand, list every change, and never touch models/map.glb.
+- Re-import after init_db: xmum (published, default) and xmum-demo (draft, not default; it must stay off the landing page). xmum is hand-made (not generated): import it as it is; if new validation rules reject it, fix backend/campuses/xmum/campus.json by hand, list every change, and never touch models/map.glb.
 
 ## 4. Routing
 - The current routing respects is_bidirectional and is_active; add tests.
@@ -465,7 +467,7 @@ Read CLAUDE.md and docs/api.md first. Implement all backend endpoints for the ad
 - Contract tests cover every admin endpoint
 
 ## Acceptance criteria
-- With curl: log in as admin -> upload the sample-uni pack -> publish -> set as default -> it appears in /api/campuses and /api/route works, with no restart and no code change; then set xmum-demo back as default
+- With curl: log in as admin -> upload the sample-uni pack -> publish -> set as default -> it appears in /api/campuses and /api/route works, with no restart and no code change; then set xmum back as default
 - The Admin section of docs/api.md is complete with a real example per endpoint
 
 ## Do not
@@ -498,7 +500,7 @@ Read CLAUDE.md, backend/campuses/xmum/ (campus.json, branding.json; do not open 
 ## Replacing the pack
 - Generate into a temp folder first, validate, then compare with the current xmum pack: every building, start point and named outdoor place must still exist (same id, or list the mapping)
 - Only then replace backend/campuses/xmum/campus.json, branding.json and campus_summary.md; never touch models/map.glb
-- Re-import xmum (published, not default)
+- Re-import xmum (published, default)
 
 ## Acceptance criteria
 - validate_campus.py xmum passes; at least 250 nodes; at least 5 start points
