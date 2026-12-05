@@ -112,6 +112,43 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
   let redrawingEdge = false;
   let redrawPts = []; // [[x, y], ...]
   let selectedNodeId = null;
+  let movingSelectedNode = false;
+  let quickDeletePoints = false;
+  let levelY = null; // uniform elevation Y for all outdoor points & roads
+
+  function computeAutoLevelY() {
+    const data = getCampusData();
+    const ys = [];
+    for (const n of data?.nodes || []) {
+      if (n.building !== null) continue;
+      ys.push(campusLayer.getCampusSurfaceY(n.x, n.y));
+    }
+    if (!ys.length) return 2.0;
+    ys.sort((a, b) => a - b);
+    const med = ys[Math.floor(ys.length / 2)];
+    return Math.round((THREE.MathUtils.clamp(med, -10, 20) + 1.5) * 2) / 2;
+  }
+
+  function getLevelY() {
+    if (levelY === null) {
+      const saved = Number(localStorage.getItem('univector_editor_level_y'));
+      levelY = Number.isFinite(saved) && localStorage.getItem('univector_editor_level_y') !== null
+        ? saved
+        : computeAutoLevelY();
+    }
+    return levelY;
+  }
+
+  function setLevelY(val) {
+    const clamped = Math.round(THREE.MathUtils.clamp(Number(val) || 0, -30, 60) * 2) / 2;
+    levelY = clamped;
+    try {
+      localStorage.setItem('univector_editor_level_y', String(clamped));
+    } catch {
+      // ignore storage errors
+    }
+    rebuild3DVisuals();
+  }
 
   function clearGroup(g) {
     while (g.children.length) {
@@ -185,18 +222,19 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
 
   // ------------------------------------------------------------------ 3D visuals
 
-  function makeDrapedTube(pts2d, color, radius = 1.1, yOffset = 1.15) {
+  function makeDrapedTube(pts2d, color, radius = 1.1, yOffset = 0) {
+    const baseY = getLevelY() + yOffset;
     const worldPts = [];
     for (let k = 0; k + 1 < pts2d.length; k++) {
       const [ax, ay] = pts2d[k];
       const [bx, by] = pts2d[k + 1];
       const segLen = Math.hypot(bx - ax, by - ay);
-      const subs = Math.max(1, Math.ceil(segLen / 8));
+      const subs = Math.max(1, Math.ceil(segLen / 12));
       for (let s = k === 0 ? 0 : 1; s <= subs; s++) {
         const t = s / subs;
         const x = THREE.MathUtils.lerp(ax, bx, t);
         const y = THREE.MathUtils.lerp(ay, by, t);
-        worldPts.push(new THREE.Vector3(x, campusLayer.getCampusSurfaceY(x, y) + yOffset, -y));
+        worldPts.push(new THREE.Vector3(x, baseY, -y));
       }
     }
     if (worldPts.length < 2) return null;
@@ -243,7 +281,7 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
       footprintsOverlay.add(new THREE.Line(geom, mat));
     }
 
-    // 2. Outdoor roads/paths + direction cones
+    // 2. Outdoor roads/paths + direction cones (all on uniform levelY)
     (data.edges || []).forEach((e, idx) => {
       if (e.kind !== 'walk') return;
       const a = nodesById.get(e.from);
@@ -252,7 +290,7 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
       const pts = [[a.x, a.y], ...(e.points || []), [b.x, b.y]];
       const isSelected = idx === selectedEdgeIdx;
       const color = isSelected ? 0xfacc15 : e.accessible ? 0x38bdf8 : 0xf97316;
-      const built = makeDrapedTube(pts, color, isSelected ? 1.55 : 0.95, isSelected ? 1.55 : 1.05);
+      const built = makeDrapedTube(pts, color, isSelected ? 1.55 : 0.95, isSelected ? 0.35 : 0);
       if (built) {
         roadsOverlay.add(built.mesh);
         // Midpoint directional arrow showing edge from -> to direction
@@ -271,7 +309,8 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
       }
     });
 
-    // 3. Outdoor junction node spheres
+    // 3. Outdoor junction node spheres (all on uniform adjustable levelY)
+    const ptY = getLevelY() + 0.4;
     const sphereGeom = new THREE.SphereGeometry(2.1, 12, 12);
     for (const n of data.nodes || []) {
       if (n.building !== null) continue;
@@ -283,8 +322,7 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
         emissiveIntensity: isSelected ? 1.0 : 0.55,
       });
       const mesh = new THREE.Mesh(sphereGeom.clone(), mat);
-      const sy = campusLayer.getCampusSurfaceY(n.x, n.y);
-      mesh.position.set(n.x, sy + 1.8, -n.y);
+      mesh.position.set(n.x, ptY, -n.y);
       nodesOverlay.add(mesh);
     }
 
@@ -302,7 +340,7 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
     if (tool === 'draw-road' && draftRoadPts.length > 0) {
       const pts2d = draftRoadPts.map((p) => [p.x, p.y]);
       if (pts2d.length >= 2) {
-        const built = makeDrapedTube(pts2d, 0x34d399, 1.45, 1.65);
+        const built = makeDrapedTube(pts2d, 0x34d399, 1.45, 0.5);
         if (built) draftOverlay.add(built.mesh);
       }
       for (const p of draftRoadPts) {
@@ -310,7 +348,7 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
           new THREE.SphereGeometry(2.2, 12, 12),
           new THREE.MeshBasicMaterial({ color: p.snapNodeId ? 0xfacc15 : 0xffffff }),
         );
-        dot.position.set(p.x, campusLayer.getCampusSurfaceY(p.x, p.y) + 2.2, -p.y);
+        dot.position.set(p.x, getLevelY() + 0.8, -p.y);
         draftOverlay.add(dot);
       }
     }
@@ -321,14 +359,14 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
       const b = edge ? nodesById.get(edge.to) : null;
       if (a && b) {
         const preview = [[a.x, a.y], ...redrawPts, [b.x, b.y]];
-        const built = makeDrapedTube(preview, 0x34d399, 1.6, 1.85);
+        const built = makeDrapedTube(preview, 0x34d399, 1.6, 0.6);
         if (built) draftOverlay.add(built.mesh);
         for (const [wx, wy] of redrawPts) {
           const dot = new THREE.Mesh(
             new THREE.SphereGeometry(2.1, 12, 12),
             new THREE.MeshBasicMaterial({ color: 0xffffff }),
           );
-          dot.position.set(wx, campusLayer.getCampusSurfaceY(wx, wy) + 2.2, -wy);
+          dot.position.set(wx, getLevelY() + 0.8, -wy);
           draftOverlay.add(dot);
         }
       }
@@ -424,17 +462,22 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
     }
 
     if (tool === 'move-node') {
-      if (!selectedNodeId) {
-        const nearest = findNearestOutdoorNode(rx, ry, 18);
-        if (nearest) {
-          selectedNodeId = nearest.id;
-          setStatus(`Selected junction ${nearest.id}. Now click its new location on the map.`, 'info');
-          rebuild3DVisuals();
+      if (movingSelectedNode && selectedNodeId) {
+        moveSelectedNodeTo(rx, ry);
+        return true;
+      }
+      const nearest = findNearestOutdoorNode(rx, ry, 20);
+      if (nearest) {
+        if (quickDeletePoints) {
+          deleteOutdoorNode(nearest.id);
         } else {
-          setStatus('Click on a green junction dot first.', 'info');
+          selectedNodeId = nearest.id;
+          movingSelectedNode = false;
+          setStatus(`Selected point ${nearest.id}. Click Move or Delete below.`, 'info');
+          rebuild3DVisuals();
         }
       } else {
-        moveSelectedNodeTo(rx, ry);
+        setStatus('Click closer to a green dot (or pick one from the list).', 'info');
       }
       return true;
     }
@@ -732,6 +775,35 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
     await persistPayload(payload, `Deleted path ${removed.from} → ${removed.to}.`);
   }
 
+  async function deleteAllOutdoorRoads() {
+    const data = getCampusData();
+    if (!data) return;
+    const payload = cloneCampusPayload(data);
+    const nodesById = new Map(payload.nodes.map((n) => [n.id, n]));
+    const keptEdges = payload.edges.filter((e) => {
+      if (e.kind !== 'walk') return true;
+      const a = nodesById.get(e.from);
+      const b = nodesById.get(e.to);
+      return !(a && b && a.building === null && b.building === null);
+    });
+    const usedNodes = new Set();
+    for (const e of keptEdges) {
+      usedNodes.add(e.from);
+      usedNodes.add(e.to);
+    }
+    const keptNodes = payload.nodes.filter(
+      (n) => n.building !== null || Boolean(n.name) || usedNodes.has(n.id),
+    );
+    const removedCount = payload.edges.length - keptEdges.length;
+    payload.edges = keptEdges;
+    payload.nodes = keptNodes;
+    selectedEdgeIdx = null;
+    redrawingEdge = false;
+    redrawPts = [];
+    selectedNodeId = null;
+    await persistPayload(payload, `Cleared ${removedCount} outdoor road(s). Ready to draw new roads.`);
+  }
+
   async function moveSelectedNodeTo(nx, ny) {
     const data = getCampusData();
     if (!data || !selectedNodeId) return;
@@ -749,7 +821,51 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
     }
     const movedId = selectedNodeId;
     selectedNodeId = null;
-    await persistPayload(payload, `Moved junction ${movedId} to (${nx}, ${ny}).`);
+    movingSelectedNode = false;
+    await persistPayload(payload, `Moved point ${movedId} to (${nx}, ${ny}).`);
+  }
+
+  async function deleteOutdoorNode(nodeId) {
+    const data = getCampusData();
+    if (!data || !nodeId) return;
+    const payload = cloneCampusPayload(data);
+    // Find any building entrance nodes that only connected outdoors through this node
+    const orphanedEntrances = [];
+    for (const e of payload.edges) {
+      if (e.kind !== 'door') continue;
+      if (e.from === nodeId) orphanedEntrances.push(e.to);
+      else if (e.to === nodeId) orphanedEntrances.push(e.from);
+    }
+    payload.nodes = payload.nodes.filter((n) => n.id !== nodeId);
+    payload.edges = payload.edges.filter((e) => e.from !== nodeId && e.to !== nodeId);
+    // Re-attach orphaned building entrances to the nearest remaining outdoor node so routing still works
+    const remainingOut = payload.nodes.filter((n) => n.building === null);
+    const nodesById = new Map(payload.nodes.map((n) => [n.id, n]));
+    for (const entId of orphanedEntrances) {
+      const ent = nodesById.get(entId);
+      if (!ent || !remainingOut.length) continue;
+      const alreadyHasDoor = payload.edges.some((e) => e.kind === 'door' && (e.from === entId || e.to === entId));
+      if (alreadyHasDoor) continue;
+      let nearest = remainingOut[0];
+      let bestD = Math.hypot(nearest.x - ent.x, nearest.y - ent.y);
+      for (const o of remainingOut) {
+        const d = Math.hypot(o.x - ent.x, o.y - ent.y);
+        if (d < bestD) {
+          bestD = d;
+          nearest = o;
+        }
+      }
+      payload.edges.push({
+        from: entId,
+        to: nearest.id,
+        kind: 'door',
+        length_m: Math.max(1, round1(bestD)),
+        accessible: true,
+      });
+    }
+    if (selectedNodeId === nodeId) selectedNodeId = null;
+    movingSelectedNode = false;
+    await persistPayload(payload, `Deleted point ${nodeId} and its connected edges.`);
   }
 
   // ------------------------------------------------------------------ UI Panel
@@ -786,6 +902,7 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
     redrawingEdge = false;
     redrawPts = [];
     selectedNodeId = null;
+    movingSelectedNode = false;
     statusMsg = '';
     rebuild3DVisuals();
     renderPanel();
@@ -1063,6 +1180,22 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
       );
 
       const edge = selectedEdgeIdx !== null ? data.edges?.[selectedEdgeIdx] : null;
+      const clearAllBtn = el(
+        'button',
+        {
+          type: 'button',
+          disabled: !outdoorEdges.length || busy,
+          class:
+            'btn-hover w-full py-1.5 rounded-lg bg-red-500/15 border border-red-500/40 text-red-300 hover:bg-red-500/25 disabled:opacity-40 text-[11px] font-semibold flex items-center justify-center gap-1.5',
+          onclick: () => {
+            if (confirm(`Delete all ${outdoorEdges.length} outdoor road(s) and start fresh? (Buildings and entrances are kept.)`)) {
+              deleteAllOutdoorRoads();
+            }
+          },
+        },
+        [icon('trash', 'text-[10px]'), el('span', { text: `Clear All Roads (${outdoorEdges.length})` })],
+      );
+
       if (!edge) {
         return el('div', { class: 'space-y-2.5' }, [
           el('p', {
@@ -1070,6 +1203,7 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
             text: 'Click any cyan/orange road on the 3D map (or pick one below) to change its direction, redraw its curve, or delete it.',
           }),
           edgeSelect,
+          clearAllBtn,
         ]);
       }
 
@@ -1197,28 +1331,107 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
       ]);
     }
 
-    // move-node
+    // move-node (Edit / Delete green & cyan points)
+    const outdoorNodes = (data.nodes || []).filter((n) => n.building === null);
+    const selNode = outdoorNodes.find((n) => n.id === selectedNodeId) || null;
+    const connectedCount = selNode
+      ? (data.edges || []).filter((e) => e.from === selNode.id || e.to === selNode.id).length
+      : 0;
+
+    const nodeSelect = el(
+      'select',
+      {
+        class:
+          'w-full bg-slate-800/80 border border-slate-700/70 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-brand',
+        onchange: (e) => {
+          selectedNodeId = e.target.value || null;
+          movingSelectedNode = false;
+          rebuild3DVisuals();
+          renderPanel();
+        },
+      },
+      [
+        el('option', { value: '', text: '— Click a green dot or select —', selected: !selNode }),
+        ...outdoorNodes.map((n) =>
+          el('option', {
+            value: n.id,
+            text: n.name ? `${n.id} · ${pickText(n.name)}` : `${n.id} (${n.x}, ${n.y})`,
+            selected: n.id === selectedNodeId,
+          }),
+        ),
+      ],
+    );
+
+    const quickDelCheck = el('input', {
+      type: 'checkbox',
+      checked: quickDeletePoints,
+      class: 'brand-accent',
+      onchange: (e) => {
+        quickDeletePoints = e.target.checked;
+        movingSelectedNode = false;
+        setStatus(
+          quickDeletePoints
+            ? 'Quick Delete ON: click any green dot (or cyan pin) to delete it.'
+            : 'Quick Delete OFF.',
+          'info',
+        );
+      },
+    });
+
     return el('div', { class: 'space-y-2.5' }, [
       el('div', {
         class: 'text-[11px] text-slate-300 bg-slate-800/60 border border-slate-700/50 rounded-lg p-2.5 leading-relaxed',
-        text: selectedNodeId
-          ? `Junction ${selectedNodeId} selected. Click its new position on the 3D map.`
-          : 'Click any green road junction dot on the map, then click where you want to move it.',
+        text: 'Click any green dot to move or delete it. Click any cyan building pin to edit or delete that building.',
       }),
-      selectedNodeId
-        ? el(
-            'button',
-            {
-              type: 'button',
-              class: 'w-full py-1.5 rounded-lg bg-slate-800/70 border border-slate-700/60 text-slate-300 text-xs',
-              onclick: () => {
-                selectedNodeId = null;
-                rebuild3DVisuals();
-                renderPanel();
-              },
-            },
-            [el('span', { text: 'Cancel Selection' })],
-          )
+      el('label', { class: 'flex items-center gap-2 text-[11px] text-red-300 cursor-pointer px-1' }, [
+        quickDelCheck,
+        el('span', { text: 'Quick Delete: 1-click green/cyan point' }),
+      ]),
+      nodeSelect,
+      selNode
+        ? el('div', { class: 'space-y-2 pt-1' }, [
+            el('div', { class: 'text-[11px] text-slate-300 bg-slate-800/60 border border-slate-700/50 rounded-lg p-2.5 space-y-1' }, [
+              el('div', { class: 'font-mono text-white', text: selNode.id }),
+              selNode.name ? el('div', { class: 'text-slate-200', text: pickText(selNode.name) }) : null,
+              el('div', {
+                class: 'text-slate-400',
+                text: `Coords: (${selNode.x}, ${selNode.y}) · Connected edges: ${connectedCount}`,
+              }),
+            ]),
+            el('div', { class: 'grid grid-cols-2 gap-2' }, [
+              el(
+                'button',
+                {
+                  type: 'button',
+                  disabled: busy,
+                  class: `btn-hover py-1.5 rounded-lg text-[11px] font-semibold border flex items-center justify-center gap-1 ${
+                    movingSelectedNode
+                      ? 'bg-amber-500/25 border-amber-400 text-amber-200'
+                      : 'bg-slate-800/70 border-slate-700/60 text-slate-200 hover:border-brand/40'
+                  }`,
+                  onclick: () => {
+                    movingSelectedNode = !movingSelectedNode;
+                    setStatus(
+                      movingSelectedNode ? `Click the new location on the map for ${selNode.id}.` : '',
+                      'info',
+                    );
+                  },
+                },
+                [icon('up-down-left-right', 'text-[10px]'), el('span', { text: movingSelectedNode ? 'Click Map…' : 'Move Point' })],
+              ),
+              el(
+                'button',
+                {
+                  type: 'button',
+                  disabled: busy,
+                  class:
+                    'btn-hover py-1.5 rounded-lg bg-red-500/15 border border-red-500/40 text-red-300 hover:bg-red-500/25 text-[11px] font-semibold flex items-center justify-center gap-1',
+                  onclick: () => deleteOutdoorNode(selNode.id),
+                },
+                [icon('trash', 'text-[10px]'), el('span', { text: 'Delete Point' })],
+              ),
+            ]),
+          ])
         : null,
     ]);
   }
@@ -1233,8 +1446,28 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
       { id: 'edit-building', label: 'Edit Label', ic: 'pen' },
       { id: 'draw-road', label: 'Draw Road', ic: 'road' },
       { id: 'edit-road', label: 'Edit Path', ic: 'bezier-curve' },
-      { id: 'move-node', label: 'Move Node', ic: 'up-down-left-right' },
+      { id: 'move-node', label: 'Edit / Del Pt', ic: 'location-dot' },
     ];
+
+    const curLevel = getLevelY();
+    const levelLabel = el('span', { class: 'font-mono text-brand', text: `${curLevel.toFixed(1)} m` });
+    const levelSlider = el('input', {
+      type: 'range',
+      min: '-25',
+      max: '45',
+      step: '0.5',
+      value: String(curLevel),
+      class: 'w-full accent-cyan-400 cursor-pointer',
+      oninput: (e) => {
+        setLevelY(e.target.value);
+        levelLabel.textContent = `${getLevelY().toFixed(1)} m`;
+      },
+    });
+    const bumpLevel = (delta) => {
+      setLevelY(getLevelY() + delta);
+      levelSlider.value = String(getLevelY());
+      levelLabel.textContent = `${getLevelY().toFixed(1)} m`;
+    };
 
     const statusStyle =
       statusKind === 'ok'
@@ -1276,6 +1509,46 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
           ),
         ),
       ),
+      el('div', { class: 'px-3.5 py-2.5 border-b border-slate-700/40 bg-slate-900/40 space-y-1.5' }, [
+        el('div', { class: 'flex items-center justify-between text-[11px] text-slate-300' }, [
+          el('span', { text: 'Points & Roads Level (Y)' }),
+          levelLabel,
+        ]),
+        levelSlider,
+        el('div', { class: 'flex items-center gap-1.5' }, [
+          el(
+            'button',
+            {
+              type: 'button',
+              class: 'flex-1 py-1 rounded bg-slate-800/80 border border-slate-700/60 text-[10px] text-slate-300 hover:text-white',
+              onclick: () => bumpLevel(-1),
+            },
+            [el('span', { text: '-1 m' })],
+          ),
+          el(
+            'button',
+            {
+              type: 'button',
+              class: 'flex-1 py-1 rounded bg-slate-800/80 border border-slate-700/60 text-[10px] text-slate-300 hover:text-white',
+              onclick: () => bumpLevel(1),
+            },
+            [el('span', { text: '+1 m' })],
+          ),
+          el(
+            'button',
+            {
+              type: 'button',
+              class: 'flex-1 py-1 rounded bg-slate-800/80 border border-slate-700/60 text-[10px] text-slate-300 hover:text-brand',
+              onclick: () => {
+                setLevelY(computeAutoLevelY());
+                levelSlider.value = String(getLevelY());
+                levelLabel.textContent = `${getLevelY().toFixed(1)} m`;
+              },
+            },
+            [el('span', { text: 'Auto' })],
+          ),
+        ]),
+      ]),
       el('div', { class: 'flex-1 overflow-y-auto custom-scroll p-3.5 space-y-3 select-text' }, [
         statusMsg ? el('div', { class: `text-[11px] rounded-lg border p-2 leading-snug ${statusStyle}`, text: statusMsg }) : null,
         renderToolBody(),
@@ -1312,8 +1585,14 @@ export function createMapEditor({ sceneCtx, campusLayer, panelContainer, onDataS
     handlePick,
     selectBuilding: (bid) => {
       if (!active || !bid) return;
-      tool = 'edit-building';
       selectedBuildingId = bid;
+      if (tool === 'move-node' && quickDeletePoints) {
+        if (confirm(`Delete cyan building pin "${bid}" and its label?`)) {
+          deleteSelectedBuilding();
+        }
+        return;
+      }
+      tool = 'edit-building';
       repositioningBuilding = false;
       campusLayer.selectBuilding(bid);
       setStatus(`Selected building ${bid}.`, 'info');
