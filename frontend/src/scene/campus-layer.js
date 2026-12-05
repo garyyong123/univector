@@ -56,6 +56,7 @@ export function createCampusLayer(sceneCtx) {
   let surfaceCache = new Map();
   let buildingEntries = new Map(); // buildingId -> { building, centroid, mesh, outline, topY }
   let selectedBuildingId = null;
+  let currentHasMainGlb = false;
   let glbCacheUrl = null;
   let cachedGlbObject = null;
 
@@ -425,6 +426,7 @@ export function createCampusLayer(sceneCtx) {
       hasMainGlb = false;
     }
 
+    currentHasMainGlb = hasMainGlb;
     buildBuildingZones(campusData?.buildings || [], hasMainGlb);
     buildPathwaysOverlay(campusData);
 
@@ -439,6 +441,11 @@ export function createCampusLayer(sceneCtx) {
 
   return {
     loadCampus,
+    refreshCampusOverlays(campusData) {
+      buildBuildingZones(campusData?.buildings || [], currentHasMainGlb);
+      buildPathwaysOverlay(campusData);
+      sceneCtx.setPickTargets([...terrainMeshes, ...buildingsGroup.children.filter((c) => c.isMesh)]);
+    },
     getSurfaceY,
     getCampusSurfaceY,
     getBuildingEntry: (id) => buildingEntries.get(id) || null,

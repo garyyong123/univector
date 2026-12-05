@@ -34,7 +34,14 @@ export function createRouteLayer(sceneCtx, campusLayer, indoorLayer) {
     return new THREE.Vector3(node.x, groundY + 1.45, -node.y);
   }
 
-  function buildRoutePoints(nodeIds, nodesById) {
+  function findEdge(edges, fromId, toId) {
+    for (const e of edges || []) {
+      if ((e.from === fromId && e.to === toId) || (e.from === toId && e.to === fromId)) return e;
+    }
+    return null;
+  }
+
+  function buildRoutePoints(nodeIds, nodesById, edges) {
     const pts = [];
     for (let i = 0; i < nodeIds.length; i++) {
       const curr = nodesById.get(nodeIds[i]);
@@ -48,15 +55,24 @@ export function createRouteLayer(sceneCtx, campusLayer, indoorLayer) {
         pts.push(nodeWorldPosition(curr));
         continue;
       }
-      // Subdivide outdoor segments so the tube hugs hills, steps and bridges of map.glb
+      // Subdivide outdoor segments (following edge.points when present) so the tube hugs roads & hills
       if (!prev.building && !curr.building) {
-        const dist = Math.hypot(curr.x - prev.x, curr.y - prev.y);
-        const subs = Math.max(1, Math.ceil(dist / 7));
-        for (let s = 1; s <= subs; s++) {
-          const t = s / subs;
-          const x = THREE.MathUtils.lerp(prev.x, curr.x, t);
-          const y = THREE.MathUtils.lerp(prev.y, curr.y, t);
-          pts.push(new THREE.Vector3(x, campusLayer.getCampusSurfaceY(x, y) + 1.45, -y));
+        const edge = findEdge(edges, prev.id, curr.id);
+        const mid = Array.isArray(edge?.points) && edge.points.length
+          ? (edge.from === prev.id ? edge.points : [...edge.points].reverse())
+          : [];
+        const poly = [[prev.x, prev.y], ...mid, [curr.x, curr.y]];
+        for (let k = 0; k + 1 < poly.length; k++) {
+          const [ax, ay] = poly[k];
+          const [bx, by] = poly[k + 1];
+          const dist = Math.hypot(bx - ax, by - ay);
+          const subs = Math.max(1, Math.ceil(dist / 7));
+          for (let s = 1; s <= subs; s++) {
+            const t = s / subs;
+            const x = THREE.MathUtils.lerp(ax, bx, t);
+            const y = THREE.MathUtils.lerp(ay, by, t);
+            pts.push(new THREE.Vector3(x, campusLayer.getCampusSurfaceY(x, y) + 1.45, -y));
+          }
         }
       } else {
         pts.push(nodeWorldPosition(curr));
@@ -70,7 +86,7 @@ export function createRouteLayer(sceneCtx, campusLayer, indoorLayer) {
     if (!routeData?.node_ids || routeData.node_ids.length < 2 || !campusData) return;
 
     const nodesById = new Map((campusData.nodes || []).map((n) => [n.id, n]));
-    const pts = buildRoutePoints(routeData.node_ids, nodesById);
+    const pts = buildRoutePoints(routeData.node_ids, nodesById, campusData.edges);
     if (pts.length < 2) return;
 
     const curve = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.18);

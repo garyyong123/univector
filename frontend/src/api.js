@@ -106,6 +106,8 @@ export const getRecent = () => request('/me/recent');
 export const adminCampuses = () => request('/admin/campuses', { campus: false });
 
 // ---- dev tools (DEV_MODE or admin)
+export const devStatus = () => request('/dev/status', { campus: false });
+export const saveCampusData = (payload) => request('/dev/campus_data', { method: 'PUT', json: payload });
 export function uploadCover(file) {
   const form = new FormData();
   form.append('image', file);

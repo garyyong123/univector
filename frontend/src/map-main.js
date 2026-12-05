@@ -13,6 +13,7 @@ import { GROUPS, groupIcon, groupLabel, placesByGroup } from './categories.js';
 import { applyI18n, pickText, t } from './i18n.js';
 import { createCampusLayer } from './scene/campus-layer.js';
 import { createIndoorLayer } from './scene/indoor-layer.js';
+import { createMapEditor } from './scene/map-editor.js';
 import { createRouteLayer } from './scene/route-layer.js';
 import { createCampusScene } from './scene/scene.js';
 import { getState, setState, subscribe } from './store.js';
@@ -30,6 +31,7 @@ let sceneCtx = null;
 let campusLayer = null;
 let indoorLayer = null;
 let routeLayer = null;
+let mapEditor = null;
 let selectedGroup = null; // explore mode: the category group whose places are listed
 let destCategory = null; // destination given as a category ("nearest toilet"); the route picks the node
 
@@ -358,6 +360,10 @@ function rebuildOverlays() {
         title: pickText(b.name),
         onclick: (e) => {
           e.stopPropagation();
+          if (mapEditor?.isActive()) {
+            mapEditor.selectBuilding(b.id);
+            return;
+          }
           openBuildingPopup(b.id, true);
         },
       },
@@ -839,6 +845,7 @@ async function loadCampusAndScene() {
     renderRouteCards();
     renderSteps();
     drawMinimap();
+    mapEditor?.refresh();
   } catch (err) {
     pct.textContent = t('common.error', { message: err.message });
     throw err;
@@ -1051,6 +1058,25 @@ function wireUiEvents() {
     sceneCtx.resetView();
     syncViewButtons('3d');
   });
+
+  $('#edit-map-btn')?.addEventListener('click', () => {
+    mapEditor?.toggle();
+  });
+}
+
+async function syncEditAccess() {
+  const btn = $('#edit-map-btn');
+  if (!btn) return;
+  try {
+    const res = await api.devStatus();
+    const ok = Boolean(res?.can_edit);
+    btn.classList.toggle('hidden', !ok);
+    btn.classList.toggle('flex', ok);
+    if (!ok && mapEditor?.isActive()) mapEditor.setActive(false);
+  } catch {
+    btn.classList.add('hidden');
+    btn.classList.remove('flex');
+  }
 }
 
 async function init() {
@@ -1058,6 +1084,10 @@ async function init() {
 
   sceneCtx = createCampusScene($('#campus-map'), {
     onPick: (hit) => {
+      if (mapEditor?.isActive()) {
+        mapEditor.handlePick(hit);
+        return;
+      }
       const buildingId = campusLayer.resolveBuildingAtHit(hit);
       if (buildingId) openBuildingPopup(buildingId, true);
       else hidePopup();
@@ -1070,6 +1100,34 @@ async function init() {
   campusLayer = createCampusLayer(sceneCtx);
   indoorLayer = createIndoorLayer(sceneCtx, campusLayer);
   routeLayer = createRouteLayer(sceneCtx, campusLayer, indoorLayer);
+  mapEditor = createMapEditor({
+    sceneCtx,
+    campusLayer,
+    panelContainer: $('#editor-panel'),
+    onDataSaved: (saved) => {
+      setState({ campusData: saved });
+      campusLayer.refreshCampusOverlays(saved);
+      renderCategories();
+      renderStart();
+      rebuildOverlays();
+      drawMinimap();
+      if (getState().activeRoute) routeLayer.drawRoute(getState().activeRoute, saved);
+    },
+    onActiveChange: (isEditing) => {
+      $('#controls-panel').classList.toggle('hidden', isEditing);
+      $('#editor-panel').classList.toggle('hidden', !isEditing);
+      const btn = $('#edit-map-btn');
+      if (btn) {
+        btn.classList.toggle('bg-amber-400/25', isEditing);
+        btn.classList.toggle('border-amber-400', isEditing);
+      }
+      if (isEditing) {
+        hidePopup();
+        exitIndoorBuilding();
+        $('#right-panel').classList.remove('translate-x-full');
+      }
+    },
+  });
 
   wireUiEvents();
   renderMode();
@@ -1087,7 +1145,10 @@ async function init() {
       renderIndoorBar();
       $('#mode-text').textContent = t(sceneCtx.isNightMode() ? 'map.night_mode' : 'map.day_mode');
     }
-    if (changed.includes('user')) renderUserArea($('#user-slot'));
+    if (changed.includes('user')) {
+      renderUserArea($('#user-slot'));
+      syncEditAccess();
+    }
     if (changed.includes('accessible')) renderAccessibleToggle();
     if (changed.includes('mode')) renderMode();
     if (changed.includes('start')) {
@@ -1109,6 +1170,7 @@ async function init() {
     const chosen = campuses.find((c) => c.slug === wanted) || campuses.find((c) => c.default) || campuses[0];
     setState({ campus: chosen.slug });
     await loadCampusAndScene();
+    syncEditAccess();
     if (user) await loadUserPreferences();
 
     // Links from the campus overview: ?from=<common starting point> / ?to=<popular destination> / ?q=<text>
