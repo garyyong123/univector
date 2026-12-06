@@ -30,9 +30,9 @@ function card(c) {
     href: overviewUrl(c.slug),
     class: 'group glass-dark rounded-2xl overflow-hidden border border-white/10 hover:border-brand/50 transition-all no-underline flex flex-col',
   }, [
-    el('div', { class: 'h-32 relative overflow-hidden' }, [
-      cover,
-      el('div', { class: 'absolute left-4 -bottom-5' }, [logoNode(c.logo_url, name, 'w-12 h-12 shadow-xl')]),
+    el('div', { class: 'h-32 relative' }, [
+      el('div', { class: 'w-full h-full overflow-hidden' }, [cover]),
+      el('div', { class: 'absolute left-4 -bottom-5 z-20' }, [logoNode(c.logo_url, name, 'w-12 h-12 shadow-xl ring-2 ring-slate-900/90')]),
     ]),
     el('div', { class: 'p-4 pt-7 flex-1 flex flex-col gap-1' }, [
       el('h3', { class: 'text-white font-semibold leading-snug', text: name }),

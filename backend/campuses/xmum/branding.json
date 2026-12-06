@@ -6,6 +6,7 @@
   },
   "short_name": "XMUM",
   "logo": "logo.png",
+  "cover_image": "cover.jpg",
   "primary_color": "#22d3ee",
   "accent_color": "#3b82f6",
   "languages": [
