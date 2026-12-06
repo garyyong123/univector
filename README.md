@@ -112,3 +112,12 @@ Easiest: write `backend/tools/specs/<slug>.yaml` (copy `sample-uni.yaml`), then 
 - Chinese shows as `???` — the database was created without utf8mb4; drop it and run `init_db.py` again.
 - The page says "No published campus yet" — run the `import_campus.py ... --publish` step, then restart Flask.
 - Login says "Too many failed logins" — wait 5 minutes (or restart Flask, the counter is in memory).
+
+## License & Copyright
+
+Copyright © 2026 Team ECT. All rights reserved.
+
+UniVector was developed by Team ECT for the ATOX × Watcha × TAMAPUSC AI Hackathon.
+
+The source code, designs, and original project materials may not be copied, modified, redistributed, or commercially used without prior permission from Team ECT.
+
