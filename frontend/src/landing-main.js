@@ -51,8 +51,7 @@ function card(c) {
 function render() {
   document.title = 'UniVector';
   clear($('#brand')).append(
-    logoNode(null, 'UniVector', 'w-10 h-10'),
-    el('span', { class: 'text-white text-xl font-bold', text: 'UniVector' }),
+    el('img', { src: '/logo.png', alt: 'UniVector', class: 'h-10 w-auto object-contain' }),
   );
   $('#title').textContent = t('landing.title');
   $('#lang-code').textContent = getState().lang;
