@@ -472,9 +472,16 @@ function renderBuildingPreview(buildingId) {
     card.classList.add('hidden');
     return;
   }
-  const url = `/api/campus/images/${rel}?campus=${encodeURIComponent(data.slug)}`;
+  const cdnUrl = `/campus-assets/${encodeURIComponent(data.slug)}/${rel}`;
+  const apiUrl = `/api/campus/images/${rel}?campus=${encodeURIComponent(data.slug)}`;
   const img = $('#building-preview-img');
-  img.src = url;
+  img.onerror = () => {
+    if (img.src !== location.origin + apiUrl) {
+      img.onerror = null;
+      img.src = apiUrl;
+    }
+  };
+  img.src = cdnUrl;
   img.alt = pickText(b.name);
   $('#building-preview-title').textContent = pickText(b.name);
   $('#building-preview-sub').textContent = `${t('map.floors')}: ${b.floors.map((f) => floorLabel(b, f)).join(' · ')}`;

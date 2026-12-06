@@ -1,4 +1,5 @@
 """Campus data and campus files: /api/health, /api/campuses, /api/campus, /api/campus/overview, file endpoints."""
+import os
 from pathlib import Path
 from typing import Optional
 
@@ -41,7 +42,11 @@ def send_pack_file(pack_dir: Path, rel: Path):
 def _pack_file_url(campus, key: str, kind: str) -> Optional[str]:
     """URL of branding[key] (logo / cover_image) when that file exists in the pack, else None."""
     name = campus.branding.get(key)
-    if name and (campus.pack_dir / name).is_file():
+    if not name:
+        return None
+    if os.environ.get("VERCEL"):
+        return f"/campus-assets/{campus.slug}/{name}"
+    if (campus.pack_dir / name).is_file():
         return campus_file_url(campus, kind)
     return None
 

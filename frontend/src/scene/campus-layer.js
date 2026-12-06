@@ -467,10 +467,10 @@ export function createCampusLayer(sceneCtx) {
     surfaceCache.clear();
     selectedBuildingId = null;
 
-    // The campus-wide GLB (campus.json "model") is served by Flask: /api/campus/models/<model>?campus=<slug>.
-    // Without one (or when it fails to load) every building footprint is extruded instead.
+    // Try static CDN asset first (used on Vercel for large >4.5MB GLBs), then Flask API fallback.
     const urls = [];
     if (campusData?.model && campusData?.slug) {
+      urls.push(`/campus-assets/${encodeURIComponent(campusData.slug)}/models/${encodeURIComponent(campusData.model)}`);
       urls.push(`/api/campus/models/${encodeURIComponent(campusData.model)}?campus=${encodeURIComponent(campusData.slug)}`);
     }
 
