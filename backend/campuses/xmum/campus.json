@@ -1549,12 +1549,12 @@
       "type": "room",
       "building": "A2",
       "floor": 0,
-      "x": 18,
-      "y": -97.6,
+      "x": 36.3,
+      "y": -109.5,
       "name": {
-        "zh": "工程阶梯大讲堂",
-        "en": "Engineering Lecture Theatre",
-        "ms": "Dewan Kuliah Kejuruteraan"
+        "zh": "A2-G04",
+        "en": "A2-G04",
+        "ms": "A2-G04"
       },
       "aliases": [
         "engineering",
@@ -1567,7 +1567,7 @@
         "kejuruteraan"
       ],
       "category": "lecture_hall",
-      "room_number": "A2-G04",
+      "room_number": "G04",
       "description": {
         "zh": "电子、电气与新能源工程学院阶梯讲堂",
         "en": "Tiered engineering lecture theatre and prototyping studios.",
@@ -2278,6 +2278,111 @@
       },
       "category": "classroom",
       "room_number": "201"
+    },
+    {
+      "id": "A2_0_rm_1",
+      "type": "room",
+      "building": "A2",
+      "floor": 0,
+      "x": 30.5,
+      "y": -79.1,
+      "name": {
+        "zh": "A2-G01",
+        "en": "A2-G01",
+        "ms": "A2-G01"
+      },
+      "category": "classroom",
+      "room_number": "G01"
+    },
+    {
+      "id": "A2_0_rm_2",
+      "type": "room",
+      "building": "A2",
+      "floor": 0,
+      "x": -0.4,
+      "y": -85.1,
+      "name": {
+        "zh": "A2-G02",
+        "en": "A2-G02",
+        "ms": "A2-G02"
+      },
+      "category": "classroom",
+      "room_number": "G02"
+    },
+    {
+      "id": "A2_0_rm_3",
+      "type": "room",
+      "building": "A2",
+      "floor": 0,
+      "x": 9.5,
+      "y": -118.1,
+      "name": {
+        "zh": "A2-G03",
+        "en": "A2-G03",
+        "ms": "A2-G03"
+      },
+      "category": "classroom",
+      "room_number": "G03"
+    },
+    {
+      "id": "A2_1_rm_1",
+      "type": "room",
+      "building": "A2",
+      "floor": 1,
+      "x": 1,
+      "y": -86,
+      "name": {
+        "zh": "A2-101",
+        "en": "A2-101",
+        "ms": "A2-101"
+      },
+      "category": "classroom",
+      "room_number": "101"
+    },
+    {
+      "id": "A2_1_rm_2",
+      "type": "room",
+      "building": "A2",
+      "floor": 1,
+      "x": 28,
+      "y": -78.4,
+      "name": {
+        "zh": "A2-102",
+        "en": "A2-102",
+        "ms": "A2-102"
+      },
+      "category": "classroom",
+      "room_number": "102"
+    },
+    {
+      "id": "A2_1_rm_3",
+      "type": "room",
+      "building": "A2",
+      "floor": 1,
+      "x": 36,
+      "y": -107.1,
+      "name": {
+        "zh": "A2-103",
+        "en": "A2-103",
+        "ms": "A2-103"
+      },
+      "category": "classroom",
+      "room_number": "103"
+    },
+    {
+      "id": "A2_1_rm_4",
+      "type": "room",
+      "building": "A2",
+      "floor": 1,
+      "x": 11,
+      "y": -115.3,
+      "name": {
+        "zh": "A2-104",
+        "en": "A2-104",
+        "ms": "A2-104"
+      },
+      "category": "classroom",
+      "room_number": "104"
     }
   ],
   "edges": [
@@ -2348,7 +2453,7 @@
       "from": "A2_0_ent",
       "to": "A2_0_lecture",
       "kind": "walk",
-      "length_m": 21,
+      "length_m": 20.4,
       "accessible": true
     },
     {
@@ -3142,6 +3247,55 @@
       "to": "A2_0_ent",
       "kind": "lift",
       "length_m": 19,
+      "accessible": true
+    },
+    {
+      "from": "A2_0_rm_1",
+      "to": "A2_0_ent",
+      "kind": "walk",
+      "length_m": 41.4,
+      "accessible": true
+    },
+    {
+      "from": "A2_0_rm_2",
+      "to": "A2_0_rm_1",
+      "kind": "walk",
+      "length_m": 31.5,
+      "accessible": true
+    },
+    {
+      "from": "A2_0_rm_3",
+      "to": "A2_0_ent",
+      "kind": "walk",
+      "length_m": 8.5,
+      "accessible": true
+    },
+    {
+      "from": "A2_1_rm_1",
+      "to": "A2_0_ent",
+      "kind": "lift",
+      "length_m": 40.8,
+      "accessible": true
+    },
+    {
+      "from": "A2_1_rm_2",
+      "to": "A2_1_rm_1",
+      "kind": "walk",
+      "length_m": 28,
+      "accessible": true
+    },
+    {
+      "from": "A2_1_rm_3",
+      "to": "A2_1_rm_2",
+      "kind": "walk",
+      "length_m": 29.8,
+      "accessible": true
+    },
+    {
+      "from": "A2_1_rm_4",
+      "to": "A2_1_rm_3",
+      "kind": "walk",
+      "length_m": 26.3,
       "accessible": true
     }
   ]

@@ -1175,6 +1175,10 @@ async function init() {
         $('#right-panel').classList.remove('translate-x-full');
       }
     },
+    onFloorPlanMode: (onlyFloorPlan) => {
+      $('#labels-layer').style.display = onlyFloorPlan ? 'none' : (layerFlags.labels ? 'block' : 'none');
+      $('#markers-layer').style.display = onlyFloorPlan ? 'none' : (layerFlags.facilities ? 'block' : 'none');
+    },
   });
 
   wireUiEvents();

@@ -139,7 +139,7 @@ function cloneCampusPayload(data) {
   };
 }
 
-export function createMapEditor({ sceneCtx, campusLayer, indoorLayer, panelContainer, onDataSaved, onActiveChange }) {
+export function createMapEditor({ sceneCtx, campusLayer, indoorLayer, panelContainer, onDataSaved, onActiveChange, onFloorPlanMode }) {
   const editorGroup = new THREE.Group();
   editorGroup.name = 'map-editor-layer';
   editorGroup.visible = false;
@@ -493,6 +493,7 @@ export function createMapEditor({ sceneCtx, campusLayer, indoorLayer, panelConta
         clearGroup(roadsOverlay);
         clearGroup(nodesOverlay);
         campusLayer.setCampusVisible?.(false);
+        onFloorPlanMode?.(true);
 
         const floors = Array.isArray(b.floors) && b.floors.length ? b.floors : [0];
         if (!floors.includes(selectedFloor)) selectedFloor = floors[0];
@@ -523,10 +524,12 @@ export function createMapEditor({ sceneCtx, campusLayer, indoorLayer, panelConta
         }
       } else {
         campusLayer.setCampusVisible?.(true);
+        onFloorPlanMode?.(false);
         indoorLayer.clear();
       }
     } else if (indoorLayer && active) {
       campusLayer.setCampusVisible?.(true);
+      onFloorPlanMode?.(false);
       indoorLayer.clear();
     }
   }
@@ -2416,6 +2419,7 @@ export function createMapEditor({ sceneCtx, campusLayer, indoorLayer, panelConta
       clearGroup(nodesOverlay);
       clearGroup(draftOverlay);
       campusLayer.setCampusVisible?.(true);
+      onFloorPlanMode?.(false);
       indoorLayer?.clear();
     } else {
       rebuild3DVisuals();
