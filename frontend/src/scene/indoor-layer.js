@@ -54,8 +54,8 @@ export function createIndoorLayer(sceneCtx, campusLayer) {
     exploded = options.exploded !== undefined ? options.exploded : true;
     selectedNodeId = options.selectedNodeId !== undefined ? options.selectedNodeId : null;
 
-    // Ghost map.glb slightly so indoor slabs, lifts, rooms and routes shine clearly
-    campusLayer.setTerrainDimmed(true);
+    // Fade map.glb to 5% opacity so every indoor floor slab & classroom box stands out clearly
+    campusLayer.setTerrainDimmed(true, 0.05);
 
     const shape = new THREE.Shape();
     building.footprint.forEach(([fx, fy], idx) => {
@@ -75,27 +75,30 @@ export function createIndoorLayer(sceneCtx, campusLayer) {
       const slab = new THREE.Mesh(
         slabGeom,
         new THREE.MeshStandardMaterial({
-          color: focused ? 0x0f2942 : 0x0f172a,
-          emissive: focused ? 0x0e7490 : 0x000000,
-          emissiveIntensity: focused ? 0.22 : 0,
-          roughness: 0.4,
+          color: focused ? 0x0f2942 : 0x1e293b,
+          emissive: focused ? 0x0e7490 : 0x0f172a,
+          emissiveIntensity: focused ? 0.35 : 0.1,
+          roughness: 0.35,
           metalness: 0.1,
-          transparent: true,
-          opacity: focused ? 0.78 : 0.18,
+          transparent: !focused,
+          opacity: focused ? 1.0 : 0.2,
+          depthWrite: focused,
         }),
       );
       slab.position.y = y;
+      slab.renderOrder = focused ? 3 : 2;
       group.add(slab);
 
       const border = new THREE.LineSegments(
         edgeGeom,
         new THREE.LineBasicMaterial({
-          color: focused ? 0x22d3ee : 0x475569,
+          color: focused ? 0x22d3ee : 0x64748b,
           transparent: true,
-          opacity: focused ? 0.85 : 0.2,
+          opacity: focused ? 1.0 : 0.25,
         }),
       );
       border.position.y = y;
+      border.renderOrder = focused ? 4 : 2;
       group.add(border);
     }
 
@@ -107,6 +110,10 @@ export function createIndoorLayer(sceneCtx, campusLayer) {
       ...(options.roomRotationsOverride || {}),
     };
 
+    const hasSelectedRoom = Boolean(
+      selectedNodeId && bNodes.some((n) => n.id === selectedNodeId && n.type === 'room'),
+    );
+
     for (const n of bNodes) {
       const focused = activeFloor === null || activeFloor === n.floor;
       const isSelected = n.id === selectedNodeId;
@@ -114,19 +121,21 @@ export function createIndoorLayer(sceneCtx, campusLayer) {
       const color = isSelected ? 0xfacc15 : (NODE_COLORS[n.type] ?? 0x22d3ee);
 
       if (n.type === 'room') {
+        const dimmedOther = hasSelectedRoom && !isSelected;
         const boxGeom = new THREE.BoxGeometry(8, 2.6, 6.5);
         const boxMat = new THREE.MeshStandardMaterial({
-          color,
-          emissive: color,
-          emissiveIntensity: isSelected ? 0.85 : focused ? 0.4 : 0.1,
+          color: dimmedOther ? 0x1e3a5f : color,
+          emissive: dimmedOther ? 0x0f172a : color,
+          emissiveIntensity: isSelected ? 1.15 : dimmedOther ? 0.04 : focused ? 0.55 : 0.2,
           transparent: true,
-          opacity: isSelected ? 0.92 : focused ? 0.78 : 0.18,
-          roughness: 0.35,
+          opacity: isSelected ? 0.98 : dimmedOther ? 0.16 : focused ? 0.88 : 0.38,
+          roughness: 0.3,
         });
         const box = new THREE.Mesh(boxGeom, boxMat);
         box.position.set(n.x, baseFloorY + 1.75, -n.y);
         const rotRad = ((Number(roomRotations[n.id]) || 0) * Math.PI) / 180;
         box.rotation.y = rotRad;
+        box.renderOrder = isSelected ? 6 : 4;
         group.add(box);
 
         const outline = new THREE.LineSegments(
@@ -134,11 +143,12 @@ export function createIndoorLayer(sceneCtx, campusLayer) {
           new THREE.LineBasicMaterial({
             color: isSelected ? 0xffffff : 0x67e8f9,
             transparent: true,
-            opacity: focused ? 0.95 : 0.2,
+            opacity: isSelected ? 1.0 : dimmedOther ? 0.18 : focused ? 1.0 : 0.45,
           }),
         );
         outline.position.copy(box.position);
         outline.rotation.y = rotRad;
+        outline.renderOrder = isSelected ? 7 : 5;
         group.add(outline);
       } else {
         const y = baseFloorY + 1.1;

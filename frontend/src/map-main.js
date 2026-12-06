@@ -462,11 +462,33 @@ function updateOverlayProjections() {
   }
 }
 
+function renderBuildingPreview(buildingId) {
+  const card = $('#building-preview-card');
+  if (!card) return;
+  const data = getState().campusData;
+  const b = buildingId ? buildingById(buildingId, data) : null;
+  const rel = b ? data?.branding?.building_images?.[b.id] : null;
+  if (!b || !rel) {
+    card.classList.add('hidden');
+    return;
+  }
+  const url = `/api/campus/images/${rel}?campus=${encodeURIComponent(data.slug)}`;
+  const img = $('#building-preview-img');
+  img.src = url;
+  img.alt = pickText(b.name);
+  $('#building-preview-title').textContent = pickText(b.name);
+  $('#building-preview-sub').textContent = `${t('map.floors')}: ${b.floors.map((f) => floorLabel(b, f)).join(' · ')}`;
+  card.classList.remove('hidden');
+}
+
 function hidePopup() {
   $('#info-popup').classList.add('hidden');
   popupAnchorWorld = null;
   campusLayer?.selectBuilding(null);
-  if (!getState().indoorBuildingId) campusLayer?.setTerrainDimmed(false);
+  if (!getState().indoorBuildingId) {
+    campusLayer?.setTerrainDimmed(false);
+    renderBuildingPreview(null);
+  }
 }
 
 function popupButton(label, iconName, primary, onclick) {
@@ -524,6 +546,7 @@ function openBuildingPopup(buildingId, fly = false) {
   campusLayer.selectBuilding(b.id);
   campusLayer.setTerrainDimmed(true);
   setState({ focusedBuildingId: b.id });
+  renderBuildingPreview(b.id);
   showPopup({
     title: pickText(b.name),
     subtitle: `${t('map.floors')}: ${b.floors.map((f) => floorLabel(b, f)).join(' · ')}`,
@@ -545,6 +568,7 @@ function openNodePopup(nodeId, fly = false) {
     campusLayer.selectBuilding(b.id);
     campusLayer.setTerrainDimmed(true);
     setState({ focusedBuildingId: b.id });
+    renderBuildingPreview(b.id);
   }
   const contact = node.contact ? [node.contact.phone, node.contact.email, node.contact.url].filter(Boolean).join(' · ') : '';
   showPopup({
@@ -566,12 +590,21 @@ function redrawRoute() {
   if (route && getState().campusData) routeLayer.drawRoute(route, getState().campusData, { color: routeColorForIndex(selectedRouteIdx) });
 }
 
+function activeTargetRoomId(buildingId) {
+  const targetId = getState().activeRoute?.to || getState().destinationNodeId;
+  if (!targetId) return null;
+  const node = nodesByIdMap().get(targetId);
+  return node && node.building === buildingId && node.type === 'room' ? node.id : null;
+}
+
 function enterIndoorBuilding(buildingId, floor = null) {
   const data = getState().campusData;
   const b = buildingById(buildingId, data);
   if (!b || !b.has_indoor) return;
+  campusLayer.selectBuilding(null);
   setState({ indoorBuildingId: b.id, indoorFloor: floor });
-  indoorLayer.render(b, data, { floor, exploded: true });
+  renderBuildingPreview(b.id);
+  indoorLayer.render(b, data, { floor, exploded: true, selectedNodeId: activeTargetRoomId(b.id) });
   redrawRoute();
   rebuildOverlays();
   renderIndoorBar();
@@ -582,6 +615,7 @@ function enterIndoorBuilding(buildingId, floor = null) {
 function exitIndoorBuilding() {
   setState({ indoorBuildingId: null, indoorFloor: null });
   indoorLayer.clear();
+  renderBuildingPreview(null);
   redrawRoute();
   rebuildOverlays();
   renderIndoorBar();
@@ -673,13 +707,14 @@ function applySelectedRoute(idx, autoIndoor = false) {
   selectedRouteIdx = idx;
   setState({ activeRoute: variant.data, activeStepIndex: 0 });
 
-  // Reveal the exploded indoor floors when the destination is inside a building above / below ground
+  // Reveal the exploded indoor floors focused on the destination floor (100% opacity, others 20%)
   const destNode = nodesByIdMap().get(variant.data.to);
-  if (autoIndoor && destNode?.building && destNode.floor !== 0) {
+  if (autoIndoor && destNode?.building && (destNode.floor !== 0 || destNode.type === 'room')) {
     const b = buildingById(destNode.building, data);
     if (b?.has_indoor) {
-      setState({ indoorBuildingId: b.id, indoorFloor: null });
-      indoorLayer.render(b, data, { floor: null, exploded: true });
+      campusLayer.selectBuilding(null);
+      setState({ indoorBuildingId: b.id, indoorFloor: destNode.floor });
+      indoorLayer.render(b, data, { floor: destNode.floor, exploded: true, selectedNodeId: destNode.id });
       renderIndoorBar();
     }
   }
@@ -697,6 +732,10 @@ function clearRoute() {
   setState({ activeRoute: null, destinationNodeId: null });
   $('#end-input').value = '';
   routeLayer.clear();
+  const indoorBld = indoorLayer.getBuilding();
+  if (indoorBld && getState().campusData) {
+    indoorLayer.render(indoorBld, getState().campusData, { floor: getState().indoorFloor, exploded: true, selectedNodeId: null });
+  }
   renderRouteCards();
   renderSteps();
   drawMinimap();
@@ -987,6 +1026,7 @@ function wireUiEvents() {
   });
   $('#clear-route-btn').addEventListener('click', clearRoute);
   $('#popup-close').addEventListener('click', hidePopup);
+  $('#building-preview-close')?.addEventListener('click', () => renderBuildingPreview(null));
 
   // Camera toolbar
   $('#recenter-btn').addEventListener('click', () => {

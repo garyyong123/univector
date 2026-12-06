@@ -21,6 +21,12 @@
     "country": "Malaysia",
     "description": "Main 3D campus navigation pack powered by map.glb"
   },
+  "building_images": {
+    "D6": "plots/d6.png",
+    "A3": "plots/a3.png",
+    "The Light House": "plots/lighthouse.png",
+    "Lakeside Cafe": "plots/lakeside_cafe.png"
+  },
   "maintenance_zones": [
     {
       "id": "west_residence_maintenance",
@@ -201,6 +207,7 @@
     "A5_5_rm_1": -9.0,
     "A5_5_rm_2": -9.0,
     "A5_5_rm_3": -9.0,
-    "A5_5_rm_4": -9.0
+    "A5_5_rm_4": -9.0,
+    "A2_-1_rm_1": 0.0
   }
 }

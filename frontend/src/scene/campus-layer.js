@@ -423,13 +423,14 @@ export function createCampusLayer(sceneCtx) {
     }
   }
 
-  function setTerrainDimmed(dimmed) {
+  function setTerrainDimmed(dimmed, opacity = 0.5) {
     for (const mesh of terrainMeshes) {
       const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
       for (const m of mats) {
         if (!m) continue;
         m.transparent = dimmed;
-        m.opacity = dimmed ? 0.5 : 1.0;
+        m.opacity = dimmed ? opacity : 1.0;
+        m.depthWrite = !(dimmed && opacity <= 0.15);
         m.needsUpdate = true;
       }
     }

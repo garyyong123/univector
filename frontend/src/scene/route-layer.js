@@ -10,6 +10,27 @@ export function createRouteLayer(sceneCtx, campusLayer, indoorLayer) {
   const flowArrows = [];
   let startPulseMesh = null;
   let stepFocusMesh = null;
+  let cachedOutdoorY = 2.0;
+
+  function computeOutdoorY(campusData) {
+    try {
+      const saved = localStorage.getItem('univector_editor_level_y');
+      if (saved !== null && Number.isFinite(Number(saved))) {
+        return Number(saved) + 0.3;
+      }
+    } catch {
+      // ignore storage errors
+    }
+    const ys = [];
+    for (const n of campusData?.nodes || []) {
+      if (n.building !== null) continue;
+      ys.push(campusLayer.getCampusSurfaceY(n.x, n.y));
+    }
+    if (!ys.length) return 2.0;
+    ys.sort((a, b) => a - b);
+    const med = ys[Math.floor(ys.length / 2)];
+    return THREE.MathUtils.clamp(med, -10, 20) + 1.8;
+  }
 
   function clear() {
     while (group.children.length) {
@@ -30,8 +51,7 @@ export function createRouteLayer(sceneCtx, campusLayer, indoorLayer) {
       const base = entry ? entry.baseY : 0;
       return new THREE.Vector3(node.x, base + node.floor * 4 + 1.6, -node.y);
     }
-    const groundY = campusLayer.getCampusSurfaceY(node.x, node.y);
-    return new THREE.Vector3(node.x, groundY + 1.45, -node.y);
+    return new THREE.Vector3(node.x, cachedOutdoorY, -node.y);
   }
 
   function findEdge(edges, fromId, toId) {
@@ -41,7 +61,7 @@ export function createRouteLayer(sceneCtx, campusLayer, indoorLayer) {
     return null;
   }
 
-  function buildRoutePoints(nodeIds, nodesById, edges) {
+  function buildRoutePoints(nodeIds, nodesById, edges, outdoorY) {
     const pts = [];
     for (let i = 0; i < nodeIds.length; i++) {
       const curr = nodesById.get(nodeIds[i]);
@@ -55,7 +75,7 @@ export function createRouteLayer(sceneCtx, campusLayer, indoorLayer) {
         pts.push(nodeWorldPosition(curr));
         continue;
       }
-      // Subdivide outdoor segments (following edge.points when present) so the tube hugs roads & hills
+      // Keep all outdoor path segments on a single uniform flat height (following edge.points when present)
       if (!prev.building && !curr.building) {
         const edge = findEdge(edges, prev.id, curr.id);
         const mid = Array.isArray(edge?.points) && edge.points.length
@@ -66,12 +86,12 @@ export function createRouteLayer(sceneCtx, campusLayer, indoorLayer) {
           const [ax, ay] = poly[k];
           const [bx, by] = poly[k + 1];
           const dist = Math.hypot(bx - ax, by - ay);
-          const subs = Math.max(1, Math.ceil(dist / 7));
+          const subs = Math.max(1, Math.ceil(dist / 12));
           for (let s = 1; s <= subs; s++) {
             const t = s / subs;
             const x = THREE.MathUtils.lerp(ax, bx, t);
             const y = THREE.MathUtils.lerp(ay, by, t);
-            pts.push(new THREE.Vector3(x, campusLayer.getCampusSurfaceY(x, y) + 1.45, -y));
+            pts.push(new THREE.Vector3(x, outdoorY, -y));
           }
         }
       } else {
@@ -85,8 +105,9 @@ export function createRouteLayer(sceneCtx, campusLayer, indoorLayer) {
     clear();
     if (!routeData?.node_ids || routeData.node_ids.length < 2 || !campusData) return;
 
+    cachedOutdoorY = computeOutdoorY(campusData);
     const nodesById = new Map((campusData.nodes || []).map((n) => [n.id, n]));
-    const pts = buildRoutePoints(routeData.node_ids, nodesById, campusData.edges);
+    const pts = buildRoutePoints(routeData.node_ids, nodesById, campusData.edges, cachedOutdoorY);
     if (pts.length < 2) return;
 
     const curve = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.18);
