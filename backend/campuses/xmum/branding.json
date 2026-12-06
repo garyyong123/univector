@@ -16,5 +16,35 @@
     "name": "Xiamen University Malaysia",
     "country": "Malaysia",
     "description": "Main 3D campus navigation pack powered by map.glb"
-  }
+  },
+  "maintenance_zones": [
+    {
+      "id": "west_residence_maintenance",
+      "label": {
+        "en": "Under Maintenance",
+        "zh": "维护中",
+        "ms": "Dalam Penyelenggaraan"
+      },
+      "center": [-335, -15],
+      "polygon": [
+        [-435, 165],
+        [-380, 175],
+        [-330, 162],
+        [-312, 115],
+        [-295, 65],
+        [-255, 35],
+        [-232, -10],
+        [-222, -75],
+        [-220, -150],
+        [-225, -220],
+        [-285, -210],
+        [-355, -185],
+        [-420, -145],
+        [-460, -105],
+        [-470, -55],
+        [-465, 25],
+        [-455, 110]
+      ]
+    }
+  ]
 }

@@ -201,3 +201,10 @@
   .fade-up { animation: fadeUp 0.35s ease-out; }
   @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 }
+
+/* Automatically fade out the inline pre-CSS boot spinner once style.css is ready */
+#boot-loader {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}

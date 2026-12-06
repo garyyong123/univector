@@ -1,12 +1,10 @@
-"""Route planning -- MOCK implementation.
+"""Route planning using Dijkstra's shortest-path algorithm (minimizing total length_m).
 
-find_path(): breadth-first search (fewest edges). The routing module replaces it with
-weighted A*/Dijkstra; build_route() (path -> segments / steps) can be kept or improved.
 With accessible=True every edge with accessible=false (steps, stairs) is skipped.
 Steps refer to places by building names, room names and edge hints (the scene has only buildings);
 an unnamed outdoor point is described by the next named place or building further along the route.
 """
-from collections import deque
+import heapq
 from typing import Optional
 
 from api import ApiError
@@ -21,20 +19,27 @@ def _edge_ok(edge: dict, accessible: bool) -> bool:
 
 
 def find_path(campus: Campus, start: str, targets: set[str], accessible: bool) -> Optional[list[str]]:
-    """BFS from start to the first reached node in `targets`; returns node ids or None."""
+    """Dijkstra shortest path (by length_m) from start to the nearest node in `targets`."""
+    dist: dict[str, float] = {start: 0.0}
     parent: dict[str, Optional[str]] = {start: None}
-    queue = deque([start])
-    while queue:
-        node = queue.popleft()
+    heap: list[tuple[float, str]] = [(0.0, start)]
+    while heap:
+        cur_d, node = heapq.heappop(heap)
+        if cur_d > dist.get(node, float("inf")):
+            continue
         if node in targets:
             path = [node]
             while parent[path[-1]] is not None:
                 path.append(parent[path[-1]])
             return path[::-1]
         for nxt, edge in campus.adj.get(node, []):
-            if nxt not in parent and _edge_ok(edge, accessible):
+            if not _edge_ok(edge, accessible):
+                continue
+            nd = cur_d + float(edge.get("length_m", 0.0))
+            if nd < dist.get(nxt, float("inf")):
+                dist[nxt] = nd
                 parent[nxt] = node
-                queue.append(nxt)
+                heapq.heappush(heap, (nd, nxt))
     return None
 
 

@@ -22,6 +22,7 @@ export function createIndoorLayer(sceneCtx, campusLayer) {
   let currentBuilding = null;
   let activeFloor = null; // null = all floors exploded
   let exploded = true;
+  let selectedNodeId = null;
 
   function clear() {
     while (group.children.length) {
@@ -51,6 +52,7 @@ export function createIndoorLayer(sceneCtx, campusLayer) {
     currentBuilding = building;
     activeFloor = options.floor !== undefined ? options.floor : null;
     exploded = options.exploded !== undefined ? options.exploded : true;
+    selectedNodeId = options.selectedNodeId !== undefined ? options.selectedNodeId : null;
 
     // Ghost map.glb slightly so indoor slabs, lifts, rooms and routes shine clearly
     campusLayer.setTerrainDimmed(true);
@@ -100,27 +102,62 @@ export function createIndoorLayer(sceneCtx, campusLayer) {
     // Indoor nodes (rooms, lifts, stairs, entrances, toilets)
     const bNodes = (campusData?.nodes || []).filter((n) => n.building === building.id);
     const nodeById = new Map(bNodes.map((n) => [n.id, n]));
+    const roomRotations = {
+      ...(campusData?.branding?.room_rotations || {}),
+      ...(options.roomRotationsOverride || {}),
+    };
 
     for (const n of bNodes) {
       const focused = activeFloor === null || activeFloor === n.floor;
-      const y = floorWorldY(building.id, n.floor) + 1.1;
-      const color = NODE_COLORS[n.type] ?? 0x22d3ee;
-      const radius = n.type === 'junction' ? 0.9 : 1.7;
+      const isSelected = n.id === selectedNodeId;
+      const baseFloorY = floorWorldY(building.id, n.floor);
+      const color = isSelected ? 0xfacc15 : (NODE_COLORS[n.type] ?? 0x22d3ee);
 
-      const marker = new THREE.Mesh(
-        n.type === 'lift' || n.type === 'stairs'
-          ? new THREE.CylinderGeometry(radius, radius, 1.8, 16)
-          : new THREE.SphereGeometry(radius, 18, 18),
-        new THREE.MeshStandardMaterial({
+      if (n.type === 'room') {
+        const boxGeom = new THREE.BoxGeometry(8, 2.6, 6.5);
+        const boxMat = new THREE.MeshStandardMaterial({
           color,
           emissive: color,
-          emissiveIntensity: focused ? 0.55 : 0.15,
+          emissiveIntensity: isSelected ? 0.85 : focused ? 0.4 : 0.1,
           transparent: true,
-          opacity: focused ? 0.95 : 0.22,
-        }),
-      );
-      marker.position.set(n.x, y, -n.y);
-      group.add(marker);
+          opacity: isSelected ? 0.92 : focused ? 0.78 : 0.18,
+          roughness: 0.35,
+        });
+        const box = new THREE.Mesh(boxGeom, boxMat);
+        box.position.set(n.x, baseFloorY + 1.75, -n.y);
+        const rotRad = ((Number(roomRotations[n.id]) || 0) * Math.PI) / 180;
+        box.rotation.y = rotRad;
+        group.add(box);
+
+        const outline = new THREE.LineSegments(
+          new THREE.EdgesGeometry(boxGeom),
+          new THREE.LineBasicMaterial({
+            color: isSelected ? 0xffffff : 0x67e8f9,
+            transparent: true,
+            opacity: focused ? 0.95 : 0.2,
+          }),
+        );
+        outline.position.copy(box.position);
+        outline.rotation.y = rotRad;
+        group.add(outline);
+      } else {
+        const y = baseFloorY + 1.1;
+        const radius = n.type === 'junction' ? 0.9 : 1.7;
+        const marker = new THREE.Mesh(
+          n.type === 'lift' || n.type === 'stairs'
+            ? new THREE.CylinderGeometry(radius, radius, 1.8, 16)
+            : new THREE.SphereGeometry(radius, 18, 18),
+          new THREE.MeshStandardMaterial({
+            color,
+            emissive: color,
+            emissiveIntensity: isSelected ? 0.9 : focused ? 0.55 : 0.15,
+            transparent: true,
+            opacity: focused ? 0.95 : 0.22,
+          }),
+        );
+        marker.position.set(n.x, y, -n.y);
+        group.add(marker);
+      }
     }
 
     // Indoor corridor / lift / stair edges

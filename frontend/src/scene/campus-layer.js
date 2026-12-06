@@ -45,7 +45,8 @@ export function createCampusLayer(sceneCtx) {
   const buildingsGroup = new THREE.Group();
   const pathwaysGroup = new THREE.Group();
   const landscapeGroup = new THREE.Group();
-  root.add(glbGroup, buildingsGroup, pathwaysGroup, landscapeGroup);
+  const maintenanceGroup = new THREE.Group();
+  root.add(glbGroup, buildingsGroup, pathwaysGroup, landscapeGroup, maintenanceGroup);
 
   const loader = new GLTFLoader();
   const downRay = new THREE.Raycaster();
@@ -55,6 +56,7 @@ export function createCampusLayer(sceneCtx) {
   let terrainMeshes = [];
   let surfaceCache = new Map();
   let buildingEntries = new Map(); // buildingId -> { building, centroid, mesh, outline, topY }
+  let maintenanceZones = []; // [{ id, label, worldPos }]
   let selectedBuildingId = null;
   let currentHasMainGlb = false;
   let glbCacheUrl = null;
@@ -347,6 +349,65 @@ export function createCampusLayer(sceneCtx) {
 
   }
 
+  function buildMaintenanceZones(campusData) {
+    clearGroup(maintenanceGroup);
+    maintenanceZones = [];
+    const zones = campusData?.branding?.maintenance_zones;
+    if (!Array.isArray(zones) || !zones.length) return;
+
+    for (const z of zones) {
+      if (!Array.isArray(z.polygon) || z.polygon.length < 3) continue;
+      const shape = new THREE.Shape();
+      z.polygon.forEach(([fx, fy], idx) => {
+        if (idx === 0) shape.moveTo(fx, fy);
+        else shape.lineTo(fx, fy);
+      });
+      shape.closePath();
+
+      const center = Array.isArray(z.center) && z.center.length === 2
+        ? { x: z.center[0], y: z.center[1] }
+        : footprintCentroid(z.polygon);
+      const sampleYs = z.polygon.map(([fx, fy]) => getCampusSurfaceY(fx, fy));
+      sampleYs.push(getCampusSurfaceY(center.x, center.y));
+      const minY = Math.min(...sampleYs);
+      const maxY = Math.max(...sampleYs);
+      const baseY = minY - 4;
+      const shadeHeight = Math.max(24, maxY - baseY + 14);
+
+      // Dark translucent shroud over both terrain and buildings inside the zone
+      const geom = new THREE.ExtrudeGeometry(shape, { depth: shadeHeight, bevelEnabled: false });
+      geom.rotateX(-Math.PI / 2);
+      const mat = new THREE.MeshBasicMaterial({
+        color: 0x03060d,
+        transparent: true,
+        opacity: 0.68,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      });
+      const mesh = new THREE.Mesh(geom, mat);
+      mesh.position.y = baseY;
+      mesh.renderOrder = 3;
+      maintenanceGroup.add(mesh);
+
+      // Subtle glowing perimeter border at top of the darkened zone
+      const borderPts = z.polygon.map(([fx, fy]) => new THREE.Vector3(fx, baseY + shadeHeight + 0.3, -fy));
+      borderPts.push(borderPts[0].clone());
+      const borderGeom = new THREE.BufferGeometry().setFromPoints(borderPts);
+      const borderMat = new THREE.LineBasicMaterial({
+        color: 0xf59e0b,
+        transparent: true,
+        opacity: 0.85,
+      });
+      maintenanceGroup.add(new THREE.Line(borderGeom, borderMat));
+
+      maintenanceZones.push({
+        id: z.id || 'maintenance',
+        label: z.label || { en: 'Under Maintenance', zh: '维护中', ms: 'Dalam Penyelenggaraan' },
+        worldPos: new THREE.Vector3(center.x, baseY + shadeHeight + 12, -center.y),
+      });
+    }
+  }
+
   function selectBuilding(buildingId) {
     selectedBuildingId = buildingId;
     for (const [id, entry] of buildingEntries) {
@@ -368,7 +429,7 @@ export function createCampusLayer(sceneCtx) {
       for (const m of mats) {
         if (!m) continue;
         m.transparent = dimmed;
-        m.opacity = dimmed ? 0.34 : 1.0;
+        m.opacity = dimmed ? 0.5 : 1.0;
         m.needsUpdate = true;
       }
     }
@@ -429,6 +490,7 @@ export function createCampusLayer(sceneCtx) {
     currentHasMainGlb = hasMainGlb;
     buildBuildingZones(campusData?.buildings || [], hasMainGlb);
     buildPathwaysOverlay(campusData);
+    buildMaintenanceZones(campusData);
 
     if (!bounds || bounds.isEmpty()) {
       bounds = new THREE.Box3().setFromObject(buildingsGroup);
@@ -444,8 +506,10 @@ export function createCampusLayer(sceneCtx) {
     refreshCampusOverlays(campusData) {
       buildBuildingZones(campusData?.buildings || [], currentHasMainGlb);
       buildPathwaysOverlay(campusData);
+      buildMaintenanceZones(campusData);
       sceneCtx.setPickTargets([...terrainMeshes, ...buildingsGroup.children.filter((c) => c.isMesh)]);
     },
+    getMaintenanceZones: () => maintenanceZones,
     getSurfaceY,
     getCampusSurfaceY,
     getBuildingEntry: (id) => buildingEntries.get(id) || null,
@@ -454,6 +518,13 @@ export function createCampusLayer(sceneCtx) {
     getSelectedBuilding: () => selectedBuildingId,
     resolveBuildingAtHit,
     setTerrainDimmed,
+    setCampusVisible(visible) {
+      const show = !!visible;
+      glbGroup.visible = show;
+      buildingsGroup.visible = show;
+      pathwaysGroup.visible = show;
+      maintenanceGroup.visible = show;
+    },
     setPathwaysVisible(visible) {
       pathwaysGroup.visible = !!visible;
     },

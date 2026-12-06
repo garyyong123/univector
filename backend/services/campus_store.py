@@ -82,9 +82,18 @@ class Campus:
         return [h for h in self.branding.get("highlights") or [] if h in self.nodes]
 
     def category_groups(self) -> dict[str, str]:
-        """{category: group} for every building / node category used on this campus."""
-        cats = {b.get("category") for b in self.buildings} | {n.get("category") for n in self.nodes.values()}
-        return {c: category_group(c) for c in sorted(c for c in cats if c)}
+        """{category: group} for every building / node category used on this campus (including multi-category tokens)."""
+        raw = {b.get("category") for b in self.buildings} | {n.get("category") for n in self.nodes.values()}
+        cats: set[str] = set()
+        for entry in raw:
+            if not entry:
+                continue
+            cats.add(entry)
+            for part in entry.split(","):
+                token = part.strip()
+                if token:
+                    cats.add(token)
+        return {c: category_group(c) for c in sorted(cats)}
 
     def to_json(self) -> dict[str, Any]:
         """Full campus for the 3D scene (GET /api/campus). The scene contains only buildings."""
