@@ -71,6 +71,12 @@ def register_frontend(app: Flask) -> None:
         # send_from_directory rejects paths that leave the folder
         return send_from_directory(dist() / "assets", filename, max_age=31536000)
 
+    @app.get("/logo.png")
+    def brand_logo():
+        if not (dist() / "logo.png").is_file():
+            abort(404)
+        return send_from_directory(dist(), "logo.png", max_age=3600)
+
 
 if __name__ == "__main__":
     application = create_app()
