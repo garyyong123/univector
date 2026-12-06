@@ -1503,35 +1503,6 @@
       }
     },
     {
-      "id": "A1_1_ailab",
-      "type": "room",
-      "building": "A1",
-      "floor": 1,
-      "x": -34.8,
-      "y": -123,
-      "name": {
-        "zh": "AI 与黑客松创新实验室",
-        "en": "AI & Hackathon Innovation Lab",
-        "ms": "Makmal Inovasi AI & Hackathon"
-      },
-      "aliases": [
-        "ai lab",
-        "computer lab",
-        "hackathon",
-        "A1",
-        "人工智能实验室",
-        "电脑室",
-        "makmal ai"
-      ],
-      "category": "lab",
-      "room_number": "A1-108",
-      "description": {
-        "zh": "配备GPU工作站的人工智能与软件工程实验室",
-        "en": "GPU-equipped AI research, robotics and hackathon collaboration lab.",
-        "ms": "Makmal penyelidikan AI dan kolaborasi hackathon."
-      }
-    },
-    {
       "id": "A2_0_ent",
       "type": "entrance",
       "building": "A2",
@@ -2265,21 +2236,6 @@
       "room_number": "101"
     },
     {
-      "id": "A2_2_rm_1",
-      "type": "room",
-      "building": "A2",
-      "floor": 2,
-      "x": 7,
-      "y": -119.6,
-      "name": {
-        "zh": "A3-201",
-        "en": "A3-201",
-        "ms": "A3-201"
-      },
-      "category": "classroom",
-      "room_number": "201"
-    },
-    {
       "id": "A2_0_rm_1",
       "type": "room",
       "building": "A2",
@@ -2383,6 +2339,1326 @@
       },
       "category": "classroom",
       "room_number": "104"
+    },
+    {
+      "id": "A2_2_rm_1",
+      "type": "room",
+      "building": "A2",
+      "floor": 2,
+      "x": 1,
+      "y": -86,
+      "name": {
+        "zh": "A2-201",
+        "en": "A2-201",
+        "ms": "A2-201"
+      },
+      "category": "classroom",
+      "room_number": "201"
+    },
+    {
+      "id": "A2_2_rm_2",
+      "type": "room",
+      "building": "A2",
+      "floor": 2,
+      "x": 28,
+      "y": -78.4,
+      "name": {
+        "zh": "A2-202",
+        "en": "A2-202",
+        "ms": "A2-202"
+      },
+      "category": "classroom",
+      "room_number": "202"
+    },
+    {
+      "id": "A2_2_rm_3",
+      "type": "room",
+      "building": "A2",
+      "floor": 2,
+      "x": 36,
+      "y": -107.1,
+      "name": {
+        "zh": "A2-203",
+        "en": "A2-203",
+        "ms": "A2-203"
+      },
+      "category": "classroom",
+      "room_number": "203"
+    },
+    {
+      "id": "A2_2_rm_4",
+      "type": "room",
+      "building": "A2",
+      "floor": 2,
+      "x": 11,
+      "y": -115.3,
+      "name": {
+        "zh": "A2-204",
+        "en": "A2-204",
+        "ms": "A2-204"
+      },
+      "category": "classroom",
+      "room_number": "204"
+    },
+    {
+      "id": "A2_3_rm_1",
+      "type": "room",
+      "building": "A2",
+      "floor": 3,
+      "x": 1,
+      "y": -86,
+      "name": {
+        "zh": "A2-301",
+        "en": "A2-301",
+        "ms": "A2-301"
+      },
+      "category": "classroom",
+      "room_number": "301"
+    },
+    {
+      "id": "A2_3_rm_2",
+      "type": "room",
+      "building": "A2",
+      "floor": 3,
+      "x": 28,
+      "y": -78.4,
+      "name": {
+        "zh": "A2-302",
+        "en": "A2-302",
+        "ms": "A2-302"
+      },
+      "category": "classroom",
+      "room_number": "302"
+    },
+    {
+      "id": "A2_3_rm_3",
+      "type": "room",
+      "building": "A2",
+      "floor": 3,
+      "x": 36,
+      "y": -107.1,
+      "name": {
+        "zh": "A2-303",
+        "en": "A2-303",
+        "ms": "A2-303"
+      },
+      "category": "classroom",
+      "room_number": "303"
+    },
+    {
+      "id": "A2_3_rm_4",
+      "type": "room",
+      "building": "A2",
+      "floor": 3,
+      "x": 11,
+      "y": -115.3,
+      "name": {
+        "zh": "A2-304",
+        "en": "A2-304",
+        "ms": "A2-304"
+      },
+      "category": "classroom",
+      "room_number": "304"
+    },
+    {
+      "id": "A2_4_rm_1",
+      "type": "room",
+      "building": "A2",
+      "floor": 4,
+      "x": 1,
+      "y": -86,
+      "name": {
+        "zh": "A2-401",
+        "en": "A2-401",
+        "ms": "A2-401"
+      },
+      "category": "classroom",
+      "room_number": "401"
+    },
+    {
+      "id": "A2_4_rm_2",
+      "type": "room",
+      "building": "A2",
+      "floor": 4,
+      "x": 28,
+      "y": -78.4,
+      "name": {
+        "zh": "A2-402",
+        "en": "A2-402",
+        "ms": "A2-402"
+      },
+      "category": "classroom",
+      "room_number": "402"
+    },
+    {
+      "id": "A2_4_rm_3",
+      "type": "room",
+      "building": "A2",
+      "floor": 4,
+      "x": 36,
+      "y": -107.1,
+      "name": {
+        "zh": "A2-403",
+        "en": "A2-403",
+        "ms": "A2-403"
+      },
+      "category": "classroom",
+      "room_number": "403"
+    },
+    {
+      "id": "A2_4_rm_4",
+      "type": "room",
+      "building": "A2",
+      "floor": 4,
+      "x": 11,
+      "y": -115.3,
+      "name": {
+        "zh": "A2-404",
+        "en": "A2-404",
+        "ms": "A2-404"
+      },
+      "category": "classroom",
+      "room_number": "404"
+    },
+    {
+      "id": "A2_5_rm_1",
+      "type": "room",
+      "building": "A2",
+      "floor": 5,
+      "x": 1,
+      "y": -86,
+      "name": {
+        "zh": "A2-501",
+        "en": "A2-501",
+        "ms": "A2-501"
+      },
+      "category": "classroom",
+      "room_number": "501"
+    },
+    {
+      "id": "A2_5_rm_2",
+      "type": "room",
+      "building": "A2",
+      "floor": 5,
+      "x": 28,
+      "y": -78.4,
+      "name": {
+        "zh": "A2-502",
+        "en": "A2-502",
+        "ms": "A2-502"
+      },
+      "category": "classroom",
+      "room_number": "502"
+    },
+    {
+      "id": "A2_5_rm_3",
+      "type": "room",
+      "building": "A2",
+      "floor": 5,
+      "x": 36,
+      "y": -107.1,
+      "name": {
+        "zh": "A2-503",
+        "en": "A2-503",
+        "ms": "A2-503"
+      },
+      "category": "classroom",
+      "room_number": "503"
+    },
+    {
+      "id": "A2_5_rm_4",
+      "type": "room",
+      "building": "A2",
+      "floor": 5,
+      "x": 11,
+      "y": -115.3,
+      "name": {
+        "zh": "A2-504",
+        "en": "A2-504",
+        "ms": "A2-504"
+      },
+      "category": "classroom",
+      "room_number": "504"
+    },
+    {
+      "id": "A1_0_rm_1",
+      "type": "room",
+      "building": "A1",
+      "floor": 0,
+      "x": -25.8,
+      "y": -98.6,
+      "name": {
+        "zh": "A1-G01",
+        "en": "A1-G01",
+        "ms": "A1-G01"
+      },
+      "category": "classroom",
+      "room_number": "G01"
+    },
+    {
+      "id": "A1_0_rm_2",
+      "type": "room",
+      "building": "A1",
+      "floor": 0,
+      "x": -55.8,
+      "y": -110.1,
+      "name": {
+        "zh": "A1-G02",
+        "en": "A1-G02",
+        "ms": "A1-G02"
+      },
+      "category": "classroom",
+      "room_number": "G02"
+    },
+    {
+      "id": "A1_0_rm_3",
+      "type": "room",
+      "building": "A1",
+      "floor": 0,
+      "x": -40.3,
+      "y": -140.8,
+      "name": {
+        "zh": "A1-G03",
+        "en": "A1-G03",
+        "ms": "A1-G03"
+      },
+      "category": "classroom",
+      "room_number": "G03"
+    },
+    {
+      "id": "A1_0_rm_4",
+      "type": "room",
+      "building": "A1",
+      "floor": 0,
+      "x": -14.9,
+      "y": -127.5,
+      "name": {
+        "zh": "A1-G04",
+        "en": "A1-G04",
+        "ms": "A1-G04"
+      },
+      "category": "classroom",
+      "room_number": "G04"
+    },
+    {
+      "id": "A1_1_rm_1",
+      "type": "room",
+      "building": "A1",
+      "floor": 1,
+      "x": -54.2,
+      "y": -110.7,
+      "name": {
+        "zh": "A1-101",
+        "en": "A1-101",
+        "ms": "A1-101"
+      },
+      "category": "classroom",
+      "room_number": "101"
+    },
+    {
+      "id": "A1_1_rm_2",
+      "type": "room",
+      "building": "A1",
+      "floor": 1,
+      "x": -28.4,
+      "y": -98.3,
+      "name": {
+        "zh": "A1-102",
+        "en": "A1-102",
+        "ms": "A1-102"
+      },
+      "category": "classroom",
+      "room_number": "102"
+    },
+    {
+      "id": "A1_1_rm_3",
+      "type": "room",
+      "building": "A1",
+      "floor": 1,
+      "x": -15.6,
+      "y": -125.2,
+      "name": {
+        "zh": "A1-103",
+        "en": "A1-103",
+        "ms": "A1-103"
+      },
+      "category": "classroom",
+      "room_number": "103"
+    },
+    {
+      "id": "A1_1_rm_4",
+      "type": "room",
+      "building": "A1",
+      "floor": 1,
+      "x": -39.3,
+      "y": -137.8,
+      "name": {
+        "zh": "A1-104",
+        "en": "A1-104",
+        "ms": "A1-104"
+      },
+      "category": "classroom",
+      "room_number": "104"
+    },
+    {
+      "id": "A1_2_rm_1",
+      "type": "room",
+      "building": "A1",
+      "floor": 2,
+      "x": -54.2,
+      "y": -110.7,
+      "name": {
+        "zh": "A1-201",
+        "en": "A1-201",
+        "ms": "A1-201"
+      },
+      "category": "classroom",
+      "room_number": "201"
+    },
+    {
+      "id": "A1_2_rm_2",
+      "type": "room",
+      "building": "A1",
+      "floor": 2,
+      "x": -28.4,
+      "y": -98.3,
+      "name": {
+        "zh": "A1-202",
+        "en": "A1-202",
+        "ms": "A1-202"
+      },
+      "category": "classroom",
+      "room_number": "202"
+    },
+    {
+      "id": "A1_2_rm_3",
+      "type": "room",
+      "building": "A1",
+      "floor": 2,
+      "x": -15.6,
+      "y": -125.2,
+      "name": {
+        "zh": "A1-203",
+        "en": "A1-203",
+        "ms": "A1-203"
+      },
+      "category": "classroom",
+      "room_number": "203"
+    },
+    {
+      "id": "A1_2_rm_4",
+      "type": "room",
+      "building": "A1",
+      "floor": 2,
+      "x": -39.3,
+      "y": -137.8,
+      "name": {
+        "zh": "A1-204",
+        "en": "A1-204",
+        "ms": "A1-204"
+      },
+      "category": "classroom",
+      "room_number": "204"
+    },
+    {
+      "id": "A1_3_rm_1",
+      "type": "room",
+      "building": "A1",
+      "floor": 3,
+      "x": -54.2,
+      "y": -110.7,
+      "name": {
+        "zh": "A1-301",
+        "en": "A1-301",
+        "ms": "A1-301"
+      },
+      "category": "classroom",
+      "room_number": "301"
+    },
+    {
+      "id": "A1_3_rm_2",
+      "type": "room",
+      "building": "A1",
+      "floor": 3,
+      "x": -28.4,
+      "y": -98.3,
+      "name": {
+        "zh": "A1-302",
+        "en": "A1-302",
+        "ms": "A1-302"
+      },
+      "category": "classroom",
+      "room_number": "302"
+    },
+    {
+      "id": "A1_3_rm_3",
+      "type": "room",
+      "building": "A1",
+      "floor": 3,
+      "x": -15.6,
+      "y": -125.2,
+      "name": {
+        "zh": "A1-303",
+        "en": "A1-303",
+        "ms": "A1-303"
+      },
+      "category": "classroom",
+      "room_number": "303"
+    },
+    {
+      "id": "A1_3_rm_4",
+      "type": "room",
+      "building": "A1",
+      "floor": 3,
+      "x": -39.3,
+      "y": -137.8,
+      "name": {
+        "zh": "A1-304",
+        "en": "A1-304",
+        "ms": "A1-304"
+      },
+      "category": "classroom",
+      "room_number": "304"
+    },
+    {
+      "id": "A1_4_rm_1",
+      "type": "room",
+      "building": "A1",
+      "floor": 4,
+      "x": -54.2,
+      "y": -110.7,
+      "name": {
+        "zh": "A1-401",
+        "en": "A1-401",
+        "ms": "A1-401"
+      },
+      "category": "classroom",
+      "room_number": "401"
+    },
+    {
+      "id": "A1_4_rm_2",
+      "type": "room",
+      "building": "A1",
+      "floor": 4,
+      "x": -28.4,
+      "y": -98.3,
+      "name": {
+        "zh": "A1-402",
+        "en": "A1-402",
+        "ms": "A1-402"
+      },
+      "category": "classroom",
+      "room_number": "402"
+    },
+    {
+      "id": "A1_4_rm_3",
+      "type": "room",
+      "building": "A1",
+      "floor": 4,
+      "x": -15.6,
+      "y": -125.2,
+      "name": {
+        "zh": "A1-403",
+        "en": "A1-403",
+        "ms": "A1-403"
+      },
+      "category": "classroom",
+      "room_number": "403"
+    },
+    {
+      "id": "A1_4_rm_4",
+      "type": "room",
+      "building": "A1",
+      "floor": 4,
+      "x": -39.3,
+      "y": -137.8,
+      "name": {
+        "zh": "A1-404",
+        "en": "A1-404",
+        "ms": "A1-404"
+      },
+      "category": "classroom",
+      "room_number": "404"
+    },
+    {
+      "id": "A1_5_rm_1",
+      "type": "room",
+      "building": "A1",
+      "floor": 5,
+      "x": -54.2,
+      "y": -110.7,
+      "name": {
+        "zh": "A1-501",
+        "en": "A1-501",
+        "ms": "A1-501"
+      },
+      "category": "classroom",
+      "room_number": "501"
+    },
+    {
+      "id": "A1_5_rm_2",
+      "type": "room",
+      "building": "A1",
+      "floor": 5,
+      "x": -28.4,
+      "y": -98.3,
+      "name": {
+        "zh": "A1-502",
+        "en": "A1-502",
+        "ms": "A1-502"
+      },
+      "category": "classroom",
+      "room_number": "502"
+    },
+    {
+      "id": "A1_5_rm_3",
+      "type": "room",
+      "building": "A1",
+      "floor": 5,
+      "x": -15.6,
+      "y": -125.2,
+      "name": {
+        "zh": "A1-503",
+        "en": "A1-503",
+        "ms": "A1-503"
+      },
+      "category": "classroom",
+      "room_number": "503"
+    },
+    {
+      "id": "A1_5_rm_4",
+      "type": "room",
+      "building": "A1",
+      "floor": 5,
+      "x": -39.3,
+      "y": -137.8,
+      "name": {
+        "zh": "A1-504",
+        "en": "A1-504",
+        "ms": "A1-504"
+      },
+      "category": "classroom",
+      "room_number": "504"
+    },
+    {
+      "id": "A4_0_rm_1",
+      "type": "room",
+      "building": "A4",
+      "floor": 0,
+      "x": 181.7,
+      "y": -66.1,
+      "name": {
+        "zh": "A4-G01",
+        "en": "A4-G01",
+        "ms": "A4-G01"
+      },
+      "category": "classroom",
+      "room_number": "G01"
+    },
+    {
+      "id": "A4_0_rm_2",
+      "type": "room",
+      "building": "A4",
+      "floor": 0,
+      "x": 153.1,
+      "y": -62.8,
+      "name": {
+        "zh": "A4-G02",
+        "en": "A4-G02",
+        "ms": "A4-G02"
+      },
+      "category": "classroom",
+      "room_number": "G02"
+    },
+    {
+      "id": "A4_0_rm_3",
+      "type": "room",
+      "building": "A4",
+      "floor": 0,
+      "x": 152.9,
+      "y": -97.2,
+      "name": {
+        "zh": "A4-G03",
+        "en": "A4-G03",
+        "ms": "A4-G03"
+      },
+      "category": "classroom",
+      "room_number": "G03"
+    },
+    {
+      "id": "A4_0_rm_4",
+      "type": "room",
+      "building": "A4",
+      "floor": 0,
+      "x": 178.6,
+      "y": -96.9,
+      "name": {
+        "zh": "A4-G04",
+        "en": "A4-G04",
+        "ms": "A4-G04"
+      },
+      "category": "classroom",
+      "room_number": "G04"
+    },
+    {
+      "id": "A4_1_rm_1",
+      "type": "room",
+      "building": "A4",
+      "floor": 1,
+      "x": 154.1,
+      "y": -64.1,
+      "name": {
+        "zh": "A4-101",
+        "en": "A4-101",
+        "ms": "A4-101"
+      },
+      "category": "classroom",
+      "room_number": "101"
+    },
+    {
+      "id": "A4_1_rm_2",
+      "type": "room",
+      "building": "A4",
+      "floor": 1,
+      "x": 179.7,
+      "y": -64.7,
+      "name": {
+        "zh": "A4-102",
+        "en": "A4-102",
+        "ms": "A4-102"
+      },
+      "category": "classroom",
+      "room_number": "102"
+    },
+    {
+      "id": "A4_1_rm_3",
+      "type": "room",
+      "building": "A4",
+      "floor": 1,
+      "x": 179.0,
+      "y": -94.5,
+      "name": {
+        "zh": "A4-103",
+        "en": "A4-103",
+        "ms": "A4-103"
+      },
+      "category": "classroom",
+      "room_number": "103"
+    },
+    {
+      "id": "A4_1_rm_4",
+      "type": "room",
+      "building": "A4",
+      "floor": 1,
+      "x": 154.9,
+      "y": -95.0,
+      "name": {
+        "zh": "A4-104",
+        "en": "A4-104",
+        "ms": "A4-104"
+      },
+      "category": "classroom",
+      "room_number": "104"
+    },
+    {
+      "id": "A4_2_rm_1",
+      "type": "room",
+      "building": "A4",
+      "floor": 2,
+      "x": 154.1,
+      "y": -64.1,
+      "name": {
+        "zh": "A4-201",
+        "en": "A4-201",
+        "ms": "A4-201"
+      },
+      "category": "classroom",
+      "room_number": "201"
+    },
+    {
+      "id": "A4_2_rm_2",
+      "type": "room",
+      "building": "A4",
+      "floor": 2,
+      "x": 179.7,
+      "y": -64.7,
+      "name": {
+        "zh": "A4-202",
+        "en": "A4-202",
+        "ms": "A4-202"
+      },
+      "category": "classroom",
+      "room_number": "202"
+    },
+    {
+      "id": "A4_2_rm_3",
+      "type": "room",
+      "building": "A4",
+      "floor": 2,
+      "x": 179.0,
+      "y": -94.5,
+      "name": {
+        "zh": "A4-203",
+        "en": "A4-203",
+        "ms": "A4-203"
+      },
+      "category": "classroom",
+      "room_number": "203"
+    },
+    {
+      "id": "A4_2_rm_4",
+      "type": "room",
+      "building": "A4",
+      "floor": 2,
+      "x": 154.9,
+      "y": -95.0,
+      "name": {
+        "zh": "A4-204",
+        "en": "A4-204",
+        "ms": "A4-204"
+      },
+      "category": "classroom",
+      "room_number": "204"
+    },
+    {
+      "id": "A4_3_rm_1",
+      "type": "room",
+      "building": "A4",
+      "floor": 3,
+      "x": 154.1,
+      "y": -64.1,
+      "name": {
+        "zh": "A4-301",
+        "en": "A4-301",
+        "ms": "A4-301"
+      },
+      "category": "classroom",
+      "room_number": "301"
+    },
+    {
+      "id": "A4_3_rm_2",
+      "type": "room",
+      "building": "A4",
+      "floor": 3,
+      "x": 179.7,
+      "y": -64.7,
+      "name": {
+        "zh": "A4-302",
+        "en": "A4-302",
+        "ms": "A4-302"
+      },
+      "category": "classroom",
+      "room_number": "302"
+    },
+    {
+      "id": "A4_3_rm_3",
+      "type": "room",
+      "building": "A4",
+      "floor": 3,
+      "x": 179.0,
+      "y": -94.5,
+      "name": {
+        "zh": "A4-303",
+        "en": "A4-303",
+        "ms": "A4-303"
+      },
+      "category": "classroom",
+      "room_number": "303"
+    },
+    {
+      "id": "A4_3_rm_4",
+      "type": "room",
+      "building": "A4",
+      "floor": 3,
+      "x": 154.9,
+      "y": -95.0,
+      "name": {
+        "zh": "A4-304",
+        "en": "A4-304",
+        "ms": "A4-304"
+      },
+      "category": "classroom",
+      "room_number": "304"
+    },
+    {
+      "id": "A4_4_rm_1",
+      "type": "room",
+      "building": "A4",
+      "floor": 4,
+      "x": 154.1,
+      "y": -64.1,
+      "name": {
+        "zh": "A4-401",
+        "en": "A4-401",
+        "ms": "A4-401"
+      },
+      "category": "classroom",
+      "room_number": "401"
+    },
+    {
+      "id": "A4_4_rm_2",
+      "type": "room",
+      "building": "A4",
+      "floor": 4,
+      "x": 179.7,
+      "y": -64.7,
+      "name": {
+        "zh": "A4-402",
+        "en": "A4-402",
+        "ms": "A4-402"
+      },
+      "category": "classroom",
+      "room_number": "402"
+    },
+    {
+      "id": "A4_4_rm_3",
+      "type": "room",
+      "building": "A4",
+      "floor": 4,
+      "x": 179.0,
+      "y": -94.5,
+      "name": {
+        "zh": "A4-403",
+        "en": "A4-403",
+        "ms": "A4-403"
+      },
+      "category": "classroom",
+      "room_number": "403"
+    },
+    {
+      "id": "A4_4_rm_4",
+      "type": "room",
+      "building": "A4",
+      "floor": 4,
+      "x": 154.9,
+      "y": -95.0,
+      "name": {
+        "zh": "A4-404",
+        "en": "A4-404",
+        "ms": "A4-404"
+      },
+      "category": "classroom",
+      "room_number": "404"
+    },
+    {
+      "id": "A4_5_rm_1",
+      "type": "room",
+      "building": "A4",
+      "floor": 5,
+      "x": 154.1,
+      "y": -64.1,
+      "name": {
+        "zh": "A4-501",
+        "en": "A4-501",
+        "ms": "A4-501"
+      },
+      "category": "classroom",
+      "room_number": "501"
+    },
+    {
+      "id": "A4_5_rm_2",
+      "type": "room",
+      "building": "A4",
+      "floor": 5,
+      "x": 179.7,
+      "y": -64.7,
+      "name": {
+        "zh": "A4-502",
+        "en": "A4-502",
+        "ms": "A4-502"
+      },
+      "category": "classroom",
+      "room_number": "502"
+    },
+    {
+      "id": "A4_5_rm_3",
+      "type": "room",
+      "building": "A4",
+      "floor": 5,
+      "x": 179.0,
+      "y": -94.5,
+      "name": {
+        "zh": "A4-503",
+        "en": "A4-503",
+        "ms": "A4-503"
+      },
+      "category": "classroom",
+      "room_number": "503"
+    },
+    {
+      "id": "A4_5_rm_4",
+      "type": "room",
+      "building": "A4",
+      "floor": 5,
+      "x": 154.9,
+      "y": -95.0,
+      "name": {
+        "zh": "A4-504",
+        "en": "A4-504",
+        "ms": "A4-504"
+      },
+      "category": "classroom",
+      "room_number": "504"
+    },
+    {
+      "id": "A5_0_rm_1",
+      "type": "room",
+      "building": "A5",
+      "floor": 0,
+      "x": 243.8,
+      "y": -72.4,
+      "name": {
+        "zh": "A5-G01",
+        "en": "A5-G01",
+        "ms": "A5-G01"
+      },
+      "category": "classroom",
+      "room_number": "G01"
+    },
+    {
+      "id": "A5_0_rm_2",
+      "type": "room",
+      "building": "A5",
+      "floor": 0,
+      "x": 214.0,
+      "y": -64.6,
+      "name": {
+        "zh": "A5-G02",
+        "en": "A5-G02",
+        "ms": "A5-G02"
+      },
+      "category": "classroom",
+      "room_number": "G02"
+    },
+    {
+      "id": "A5_0_rm_3",
+      "type": "room",
+      "building": "A5",
+      "floor": 0,
+      "x": 208.3,
+      "y": -103.0,
+      "name": {
+        "zh": "A5-G03",
+        "en": "A5-G03",
+        "ms": "A5-G03"
+      },
+      "category": "classroom",
+      "room_number": "G03"
+    },
+    {
+      "id": "A5_0_rm_4",
+      "type": "room",
+      "building": "A5",
+      "floor": 0,
+      "x": 235.7,
+      "y": -106.4,
+      "name": {
+        "zh": "A5-G04",
+        "en": "A5-G04",
+        "ms": "A5-G04"
+      },
+      "category": "classroom",
+      "room_number": "G04"
+    },
+    {
+      "id": "A5_1_rm_1",
+      "type": "room",
+      "building": "A5",
+      "floor": 1,
+      "x": 214.8,
+      "y": -66.1,
+      "name": {
+        "zh": "A5-101",
+        "en": "A5-101",
+        "ms": "A5-101"
+      },
+      "category": "classroom",
+      "room_number": "101"
+    },
+    {
+      "id": "A5_1_rm_2",
+      "type": "room",
+      "building": "A5",
+      "floor": 1,
+      "x": 241.9,
+      "y": -70.6,
+      "name": {
+        "zh": "A5-102",
+        "en": "A5-102",
+        "ms": "A5-102"
+      },
+      "category": "classroom",
+      "room_number": "102"
+    },
+    {
+      "id": "A5_1_rm_3",
+      "type": "room",
+      "building": "A5",
+      "floor": 1,
+      "x": 236.4,
+      "y": -103.7,
+      "name": {
+        "zh": "A5-103",
+        "en": "A5-103",
+        "ms": "A5-103"
+      },
+      "category": "classroom",
+      "room_number": "103"
+    },
+    {
+      "id": "A5_1_rm_4",
+      "type": "room",
+      "building": "A5",
+      "floor": 1,
+      "x": 210.8,
+      "y": -100.8,
+      "name": {
+        "zh": "A5-104",
+        "en": "A5-104",
+        "ms": "A5-104"
+      },
+      "category": "classroom",
+      "room_number": "104"
+    },
+    {
+      "id": "A5_2_rm_1",
+      "type": "room",
+      "building": "A5",
+      "floor": 2,
+      "x": 214.8,
+      "y": -66.1,
+      "name": {
+        "zh": "A5-201",
+        "en": "A5-201",
+        "ms": "A5-201"
+      },
+      "category": "classroom",
+      "room_number": "201"
+    },
+    {
+      "id": "A5_2_rm_2",
+      "type": "room",
+      "building": "A5",
+      "floor": 2,
+      "x": 241.9,
+      "y": -70.6,
+      "name": {
+        "zh": "A5-202",
+        "en": "A5-202",
+        "ms": "A5-202"
+      },
+      "category": "classroom",
+      "room_number": "202"
+    },
+    {
+      "id": "A5_2_rm_3",
+      "type": "room",
+      "building": "A5",
+      "floor": 2,
+      "x": 236.4,
+      "y": -103.7,
+      "name": {
+        "zh": "A5-203",
+        "en": "A5-203",
+        "ms": "A5-203"
+      },
+      "category": "classroom",
+      "room_number": "203"
+    },
+    {
+      "id": "A5_2_rm_4",
+      "type": "room",
+      "building": "A5",
+      "floor": 2,
+      "x": 210.8,
+      "y": -100.8,
+      "name": {
+        "zh": "A5-204",
+        "en": "A5-204",
+        "ms": "A5-204"
+      },
+      "category": "classroom",
+      "room_number": "204"
+    },
+    {
+      "id": "A5_3_rm_1",
+      "type": "room",
+      "building": "A5",
+      "floor": 3,
+      "x": 214.8,
+      "y": -66.1,
+      "name": {
+        "zh": "A5-301",
+        "en": "A5-301",
+        "ms": "A5-301"
+      },
+      "category": "classroom",
+      "room_number": "301"
+    },
+    {
+      "id": "A5_3_rm_2",
+      "type": "room",
+      "building": "A5",
+      "floor": 3,
+      "x": 241.9,
+      "y": -70.6,
+      "name": {
+        "zh": "A5-302",
+        "en": "A5-302",
+        "ms": "A5-302"
+      },
+      "category": "classroom",
+      "room_number": "302"
+    },
+    {
+      "id": "A5_3_rm_3",
+      "type": "room",
+      "building": "A5",
+      "floor": 3,
+      "x": 236.4,
+      "y": -103.7,
+      "name": {
+        "zh": "A5-303",
+        "en": "A5-303",
+        "ms": "A5-303"
+      },
+      "category": "classroom",
+      "room_number": "303"
+    },
+    {
+      "id": "A5_3_rm_4",
+      "type": "room",
+      "building": "A5",
+      "floor": 3,
+      "x": 210.8,
+      "y": -100.8,
+      "name": {
+        "zh": "A5-304",
+        "en": "A5-304",
+        "ms": "A5-304"
+      },
+      "category": "classroom",
+      "room_number": "304"
+    },
+    {
+      "id": "A5_4_rm_1",
+      "type": "room",
+      "building": "A5",
+      "floor": 4,
+      "x": 214.8,
+      "y": -66.1,
+      "name": {
+        "zh": "A5-401",
+        "en": "A5-401",
+        "ms": "A5-401"
+      },
+      "category": "classroom",
+      "room_number": "401"
+    },
+    {
+      "id": "A5_4_rm_2",
+      "type": "room",
+      "building": "A5",
+      "floor": 4,
+      "x": 241.9,
+      "y": -70.6,
+      "name": {
+        "zh": "A5-402",
+        "en": "A5-402",
+        "ms": "A5-402"
+      },
+      "category": "classroom",
+      "room_number": "402"
+    },
+    {
+      "id": "A5_4_rm_3",
+      "type": "room",
+      "building": "A5",
+      "floor": 4,
+      "x": 236.4,
+      "y": -103.7,
+      "name": {
+        "zh": "A5-403",
+        "en": "A5-403",
+        "ms": "A5-403"
+      },
+      "category": "classroom",
+      "room_number": "403"
+    },
+    {
+      "id": "A5_4_rm_4",
+      "type": "room",
+      "building": "A5",
+      "floor": 4,
+      "x": 210.8,
+      "y": -100.8,
+      "name": {
+        "zh": "A5-404",
+        "en": "A5-404",
+        "ms": "A5-404"
+      },
+      "category": "classroom",
+      "room_number": "404"
+    },
+    {
+      "id": "A5_5_rm_1",
+      "type": "room",
+      "building": "A5",
+      "floor": 5,
+      "x": 214.8,
+      "y": -66.1,
+      "name": {
+        "zh": "A5-501",
+        "en": "A5-501",
+        "ms": "A5-501"
+      },
+      "category": "classroom",
+      "room_number": "501"
+    },
+    {
+      "id": "A5_5_rm_2",
+      "type": "room",
+      "building": "A5",
+      "floor": 5,
+      "x": 241.9,
+      "y": -70.6,
+      "name": {
+        "zh": "A5-502",
+        "en": "A5-502",
+        "ms": "A5-502"
+      },
+      "category": "classroom",
+      "room_number": "502"
+    },
+    {
+      "id": "A5_5_rm_3",
+      "type": "room",
+      "building": "A5",
+      "floor": 5,
+      "x": 236.4,
+      "y": -103.7,
+      "name": {
+        "zh": "A5-503",
+        "en": "A5-503",
+        "ms": "A5-503"
+      },
+      "category": "classroom",
+      "room_number": "503"
+    },
+    {
+      "id": "A5_5_rm_4",
+      "type": "room",
+      "building": "A5",
+      "floor": 5,
+      "x": 210.8,
+      "y": -100.8,
+      "name": {
+        "zh": "A5-504",
+        "en": "A5-504",
+        "ms": "A5-504"
+      },
+      "category": "classroom",
+      "room_number": "504"
     }
   ],
   "edges": [
@@ -2427,20 +3703,6 @@
       "kind": "stairs",
       "length_m": 9,
       "accessible": false
-    },
-    {
-      "from": "A1_1_lift",
-      "to": "A1_1_ailab",
-      "kind": "walk",
-      "length_m": 14,
-      "accessible": true
-    },
-    {
-      "from": "A1_1_stairs",
-      "to": "A1_1_ailab",
-      "kind": "walk",
-      "length_m": 14,
-      "accessible": true
     },
     {
       "from": "OUT_A2_south",
@@ -3243,13 +4505,6 @@
       "accessible": true
     },
     {
-      "from": "A2_2_rm_1",
-      "to": "A2_0_ent",
-      "kind": "lift",
-      "length_m": 19,
-      "accessible": true
-    },
-    {
       "from": "A2_0_rm_1",
       "to": "A2_0_ent",
       "kind": "walk",
@@ -3296,6 +4551,783 @@
       "to": "A2_1_rm_3",
       "kind": "walk",
       "length_m": 26.3,
+      "accessible": true
+    },
+    {
+      "from": "A2_1_rm_1",
+      "to": "A2_1_rm_4",
+      "kind": "walk",
+      "length_m": 31.0,
+      "accessible": true
+    },
+    {
+      "from": "A2_2_rm_1",
+      "to": "A2_2_rm_2",
+      "kind": "walk",
+      "length_m": 28.0,
+      "accessible": true
+    },
+    {
+      "from": "A2_2_rm_2",
+      "to": "A2_2_rm_3",
+      "kind": "walk",
+      "length_m": 29.8,
+      "accessible": true
+    },
+    {
+      "from": "A2_2_rm_3",
+      "to": "A2_2_rm_4",
+      "kind": "walk",
+      "length_m": 26.3,
+      "accessible": true
+    },
+    {
+      "from": "A2_2_rm_4",
+      "to": "A2_2_rm_1",
+      "kind": "walk",
+      "length_m": 31.0,
+      "accessible": true
+    },
+    {
+      "from": "A2_1_rm_1",
+      "to": "A2_2_rm_1",
+      "kind": "lift",
+      "length_m": 4.0,
+      "accessible": true
+    },
+    {
+      "from": "A2_3_rm_1",
+      "to": "A2_3_rm_2",
+      "kind": "walk",
+      "length_m": 28.0,
+      "accessible": true
+    },
+    {
+      "from": "A2_3_rm_2",
+      "to": "A2_3_rm_3",
+      "kind": "walk",
+      "length_m": 29.8,
+      "accessible": true
+    },
+    {
+      "from": "A2_3_rm_3",
+      "to": "A2_3_rm_4",
+      "kind": "walk",
+      "length_m": 26.3,
+      "accessible": true
+    },
+    {
+      "from": "A2_3_rm_4",
+      "to": "A2_3_rm_1",
+      "kind": "walk",
+      "length_m": 31.0,
+      "accessible": true
+    },
+    {
+      "from": "A2_2_rm_1",
+      "to": "A2_3_rm_1",
+      "kind": "lift",
+      "length_m": 4.0,
+      "accessible": true
+    },
+    {
+      "from": "A2_4_rm_1",
+      "to": "A2_4_rm_2",
+      "kind": "walk",
+      "length_m": 28.0,
+      "accessible": true
+    },
+    {
+      "from": "A2_4_rm_2",
+      "to": "A2_4_rm_3",
+      "kind": "walk",
+      "length_m": 29.8,
+      "accessible": true
+    },
+    {
+      "from": "A2_4_rm_3",
+      "to": "A2_4_rm_4",
+      "kind": "walk",
+      "length_m": 26.3,
+      "accessible": true
+    },
+    {
+      "from": "A2_4_rm_4",
+      "to": "A2_4_rm_1",
+      "kind": "walk",
+      "length_m": 31.0,
+      "accessible": true
+    },
+    {
+      "from": "A2_3_rm_1",
+      "to": "A2_4_rm_1",
+      "kind": "lift",
+      "length_m": 4.0,
+      "accessible": true
+    },
+    {
+      "from": "A2_5_rm_1",
+      "to": "A2_5_rm_2",
+      "kind": "walk",
+      "length_m": 28.0,
+      "accessible": true
+    },
+    {
+      "from": "A2_5_rm_2",
+      "to": "A2_5_rm_3",
+      "kind": "walk",
+      "length_m": 29.8,
+      "accessible": true
+    },
+    {
+      "from": "A2_5_rm_3",
+      "to": "A2_5_rm_4",
+      "kind": "walk",
+      "length_m": 26.3,
+      "accessible": true
+    },
+    {
+      "from": "A2_5_rm_4",
+      "to": "A2_5_rm_1",
+      "kind": "walk",
+      "length_m": 31.0,
+      "accessible": true
+    },
+    {
+      "from": "A2_4_rm_1",
+      "to": "A2_5_rm_1",
+      "kind": "lift",
+      "length_m": 4.0,
+      "accessible": true
+    },
+    {
+      "from": "A1_0_rm_1",
+      "to": "A1_0_rm_2",
+      "kind": "walk",
+      "length_m": 32.1,
+      "accessible": true
+    },
+    {
+      "from": "A1_0_rm_2",
+      "to": "A1_0_rm_3",
+      "kind": "walk",
+      "length_m": 34.4,
+      "accessible": true
+    },
+    {
+      "from": "A1_0_rm_3",
+      "to": "A1_0_rm_4",
+      "kind": "walk",
+      "length_m": 28.7,
+      "accessible": true
+    },
+    {
+      "from": "A1_0_rm_4",
+      "to": "A1_0_rm_1",
+      "kind": "walk",
+      "length_m": 30.9,
+      "accessible": true
+    },
+    {
+      "from": "A1_0_ent",
+      "to": "A1_0_rm_3",
+      "kind": "walk",
+      "length_m": 5.6,
+      "accessible": true
+    },
+    {
+      "from": "A1_1_rm_1",
+      "to": "A1_1_rm_2",
+      "kind": "walk",
+      "length_m": 28.6,
+      "accessible": true
+    },
+    {
+      "from": "A1_1_rm_2",
+      "to": "A1_1_rm_3",
+      "kind": "walk",
+      "length_m": 29.8,
+      "accessible": true
+    },
+    {
+      "from": "A1_1_rm_3",
+      "to": "A1_1_rm_4",
+      "kind": "walk",
+      "length_m": 26.8,
+      "accessible": true
+    },
+    {
+      "from": "A1_1_rm_4",
+      "to": "A1_1_rm_1",
+      "kind": "walk",
+      "length_m": 30.9,
+      "accessible": true
+    },
+    {
+      "from": "A1_0_rm_1",
+      "to": "A1_1_rm_1",
+      "kind": "lift",
+      "length_m": 4.0,
+      "accessible": true
+    },
+    {
+      "from": "A1_2_rm_1",
+      "to": "A1_2_rm_2",
+      "kind": "walk",
+      "length_m": 28.6,
+      "accessible": true
+    },
+    {
+      "from": "A1_2_rm_2",
+      "to": "A1_2_rm_3",
+      "kind": "walk",
+      "length_m": 29.8,
+      "accessible": true
+    },
+    {
+      "from": "A1_2_rm_3",
+      "to": "A1_2_rm_4",
+      "kind": "walk",
+      "length_m": 26.8,
+      "accessible": true
+    },
+    {
+      "from": "A1_2_rm_4",
+      "to": "A1_2_rm_1",
+      "kind": "walk",
+      "length_m": 30.9,
+      "accessible": true
+    },
+    {
+      "from": "A1_1_rm_1",
+      "to": "A1_2_rm_1",
+      "kind": "lift",
+      "length_m": 4.0,
+      "accessible": true
+    },
+    {
+      "from": "A1_3_rm_1",
+      "to": "A1_3_rm_2",
+      "kind": "walk",
+      "length_m": 28.6,
+      "accessible": true
+    },
+    {
+      "from": "A1_3_rm_2",
+      "to": "A1_3_rm_3",
+      "kind": "walk",
+      "length_m": 29.8,
+      "accessible": true
+    },
+    {
+      "from": "A1_3_rm_3",
+      "to": "A1_3_rm_4",
+      "kind": "walk",
+      "length_m": 26.8,
+      "accessible": true
+    },
+    {
+      "from": "A1_3_rm_4",
+      "to": "A1_3_rm_1",
+      "kind": "walk",
+      "length_m": 30.9,
+      "accessible": true
+    },
+    {
+      "from": "A1_2_rm_1",
+      "to": "A1_3_rm_1",
+      "kind": "lift",
+      "length_m": 4.0,
+      "accessible": true
+    },
+    {
+      "from": "A1_4_rm_1",
+      "to": "A1_4_rm_2",
+      "kind": "walk",
+      "length_m": 28.6,
+      "accessible": true
+    },
+    {
+      "from": "A1_4_rm_2",
+      "to": "A1_4_rm_3",
+      "kind": "walk",
+      "length_m": 29.8,
+      "accessible": true
+    },
+    {
+      "from": "A1_4_rm_3",
+      "to": "A1_4_rm_4",
+      "kind": "walk",
+      "length_m": 26.8,
+      "accessible": true
+    },
+    {
+      "from": "A1_4_rm_4",
+      "to": "A1_4_rm_1",
+      "kind": "walk",
+      "length_m": 30.9,
+      "accessible": true
+    },
+    {
+      "from": "A1_3_rm_1",
+      "to": "A1_4_rm_1",
+      "kind": "lift",
+      "length_m": 4.0,
+      "accessible": true
+    },
+    {
+      "from": "A1_5_rm_1",
+      "to": "A1_5_rm_2",
+      "kind": "walk",
+      "length_m": 28.6,
+      "accessible": true
+    },
+    {
+      "from": "A1_5_rm_2",
+      "to": "A1_5_rm_3",
+      "kind": "walk",
+      "length_m": 29.8,
+      "accessible": true
+    },
+    {
+      "from": "A1_5_rm_3",
+      "to": "A1_5_rm_4",
+      "kind": "walk",
+      "length_m": 26.8,
+      "accessible": true
+    },
+    {
+      "from": "A1_5_rm_4",
+      "to": "A1_5_rm_1",
+      "kind": "walk",
+      "length_m": 30.9,
+      "accessible": true
+    },
+    {
+      "from": "A1_4_rm_1",
+      "to": "A1_5_rm_1",
+      "kind": "lift",
+      "length_m": 4.0,
+      "accessible": true
+    },
+    {
+      "from": "A4_0_rm_1",
+      "to": "A4_0_rm_2",
+      "kind": "walk",
+      "length_m": 28.8,
+      "accessible": true
+    },
+    {
+      "from": "A4_0_rm_2",
+      "to": "A4_0_rm_3",
+      "kind": "walk",
+      "length_m": 34.4,
+      "accessible": true
+    },
+    {
+      "from": "A4_0_rm_3",
+      "to": "A4_0_rm_4",
+      "kind": "walk",
+      "length_m": 25.7,
+      "accessible": true
+    },
+    {
+      "from": "A4_0_rm_4",
+      "to": "A4_0_rm_1",
+      "kind": "walk",
+      "length_m": 31.0,
+      "accessible": true
+    },
+    {
+      "from": "A4_ent_1",
+      "to": "A4_0_rm_4",
+      "kind": "walk",
+      "length_m": 12.9,
+      "accessible": true
+    },
+    {
+      "from": "A4_1_rm_1",
+      "to": "A4_1_rm_2",
+      "kind": "walk",
+      "length_m": 25.6,
+      "accessible": true
+    },
+    {
+      "from": "A4_1_rm_2",
+      "to": "A4_1_rm_3",
+      "kind": "walk",
+      "length_m": 29.8,
+      "accessible": true
+    },
+    {
+      "from": "A4_1_rm_3",
+      "to": "A4_1_rm_4",
+      "kind": "walk",
+      "length_m": 24.1,
+      "accessible": true
+    },
+    {
+      "from": "A4_1_rm_4",
+      "to": "A4_1_rm_1",
+      "kind": "walk",
+      "length_m": 30.9,
+      "accessible": true
+    },
+    {
+      "from": "A4_0_rm_1",
+      "to": "A4_1_rm_1",
+      "kind": "lift",
+      "length_m": 4.0,
+      "accessible": true
+    },
+    {
+      "from": "A4_2_rm_1",
+      "to": "A4_2_rm_2",
+      "kind": "walk",
+      "length_m": 25.6,
+      "accessible": true
+    },
+    {
+      "from": "A4_2_rm_2",
+      "to": "A4_2_rm_3",
+      "kind": "walk",
+      "length_m": 29.8,
+      "accessible": true
+    },
+    {
+      "from": "A4_2_rm_3",
+      "to": "A4_2_rm_4",
+      "kind": "walk",
+      "length_m": 24.1,
+      "accessible": true
+    },
+    {
+      "from": "A4_2_rm_4",
+      "to": "A4_2_rm_1",
+      "kind": "walk",
+      "length_m": 30.9,
+      "accessible": true
+    },
+    {
+      "from": "A4_1_rm_1",
+      "to": "A4_2_rm_1",
+      "kind": "lift",
+      "length_m": 4.0,
+      "accessible": true
+    },
+    {
+      "from": "A4_3_rm_1",
+      "to": "A4_3_rm_2",
+      "kind": "walk",
+      "length_m": 25.6,
+      "accessible": true
+    },
+    {
+      "from": "A4_3_rm_2",
+      "to": "A4_3_rm_3",
+      "kind": "walk",
+      "length_m": 29.8,
+      "accessible": true
+    },
+    {
+      "from": "A4_3_rm_3",
+      "to": "A4_3_rm_4",
+      "kind": "walk",
+      "length_m": 24.1,
+      "accessible": true
+    },
+    {
+      "from": "A4_3_rm_4",
+      "to": "A4_3_rm_1",
+      "kind": "walk",
+      "length_m": 30.9,
+      "accessible": true
+    },
+    {
+      "from": "A4_2_rm_1",
+      "to": "A4_3_rm_1",
+      "kind": "lift",
+      "length_m": 4.0,
+      "accessible": true
+    },
+    {
+      "from": "A4_4_rm_1",
+      "to": "A4_4_rm_2",
+      "kind": "walk",
+      "length_m": 25.6,
+      "accessible": true
+    },
+    {
+      "from": "A4_4_rm_2",
+      "to": "A4_4_rm_3",
+      "kind": "walk",
+      "length_m": 29.8,
+      "accessible": true
+    },
+    {
+      "from": "A4_4_rm_3",
+      "to": "A4_4_rm_4",
+      "kind": "walk",
+      "length_m": 24.1,
+      "accessible": true
+    },
+    {
+      "from": "A4_4_rm_4",
+      "to": "A4_4_rm_1",
+      "kind": "walk",
+      "length_m": 30.9,
+      "accessible": true
+    },
+    {
+      "from": "A4_3_rm_1",
+      "to": "A4_4_rm_1",
+      "kind": "lift",
+      "length_m": 4.0,
+      "accessible": true
+    },
+    {
+      "from": "A4_5_rm_1",
+      "to": "A4_5_rm_2",
+      "kind": "walk",
+      "length_m": 25.6,
+      "accessible": true
+    },
+    {
+      "from": "A4_5_rm_2",
+      "to": "A4_5_rm_3",
+      "kind": "walk",
+      "length_m": 29.8,
+      "accessible": true
+    },
+    {
+      "from": "A4_5_rm_3",
+      "to": "A4_5_rm_4",
+      "kind": "walk",
+      "length_m": 24.1,
+      "accessible": true
+    },
+    {
+      "from": "A4_5_rm_4",
+      "to": "A4_5_rm_1",
+      "kind": "walk",
+      "length_m": 30.9,
+      "accessible": true
+    },
+    {
+      "from": "A4_4_rm_1",
+      "to": "A4_5_rm_1",
+      "kind": "lift",
+      "length_m": 4.0,
+      "accessible": true
+    },
+    {
+      "from": "A5_0_rm_1",
+      "to": "A5_0_rm_2",
+      "kind": "walk",
+      "length_m": 30.8,
+      "accessible": true
+    },
+    {
+      "from": "A5_0_rm_2",
+      "to": "A5_0_rm_3",
+      "kind": "walk",
+      "length_m": 38.8,
+      "accessible": true
+    },
+    {
+      "from": "A5_0_rm_3",
+      "to": "A5_0_rm_4",
+      "kind": "walk",
+      "length_m": 27.6,
+      "accessible": true
+    },
+    {
+      "from": "A5_0_rm_4",
+      "to": "A5_0_rm_1",
+      "kind": "walk",
+      "length_m": 35.0,
+      "accessible": true
+    },
+    {
+      "from": "A5_ent_1",
+      "to": "A5_0_rm_4",
+      "kind": "walk",
+      "length_m": 13.0,
+      "accessible": true
+    },
+    {
+      "from": "A5_1_rm_1",
+      "to": "A5_1_rm_2",
+      "kind": "walk",
+      "length_m": 27.5,
+      "accessible": true
+    },
+    {
+      "from": "A5_1_rm_2",
+      "to": "A5_1_rm_3",
+      "kind": "walk",
+      "length_m": 33.6,
+      "accessible": true
+    },
+    {
+      "from": "A5_1_rm_3",
+      "to": "A5_1_rm_4",
+      "kind": "walk",
+      "length_m": 25.8,
+      "accessible": true
+    },
+    {
+      "from": "A5_1_rm_4",
+      "to": "A5_1_rm_1",
+      "kind": "walk",
+      "length_m": 34.9,
+      "accessible": true
+    },
+    {
+      "from": "A5_0_rm_1",
+      "to": "A5_1_rm_1",
+      "kind": "lift",
+      "length_m": 4.0,
+      "accessible": true
+    },
+    {
+      "from": "A5_2_rm_1",
+      "to": "A5_2_rm_2",
+      "kind": "walk",
+      "length_m": 27.5,
+      "accessible": true
+    },
+    {
+      "from": "A5_2_rm_2",
+      "to": "A5_2_rm_3",
+      "kind": "walk",
+      "length_m": 33.6,
+      "accessible": true
+    },
+    {
+      "from": "A5_2_rm_3",
+      "to": "A5_2_rm_4",
+      "kind": "walk",
+      "length_m": 25.8,
+      "accessible": true
+    },
+    {
+      "from": "A5_2_rm_4",
+      "to": "A5_2_rm_1",
+      "kind": "walk",
+      "length_m": 34.9,
+      "accessible": true
+    },
+    {
+      "from": "A5_1_rm_1",
+      "to": "A5_2_rm_1",
+      "kind": "lift",
+      "length_m": 4.0,
+      "accessible": true
+    },
+    {
+      "from": "A5_3_rm_1",
+      "to": "A5_3_rm_2",
+      "kind": "walk",
+      "length_m": 27.5,
+      "accessible": true
+    },
+    {
+      "from": "A5_3_rm_2",
+      "to": "A5_3_rm_3",
+      "kind": "walk",
+      "length_m": 33.6,
+      "accessible": true
+    },
+    {
+      "from": "A5_3_rm_3",
+      "to": "A5_3_rm_4",
+      "kind": "walk",
+      "length_m": 25.8,
+      "accessible": true
+    },
+    {
+      "from": "A5_3_rm_4",
+      "to": "A5_3_rm_1",
+      "kind": "walk",
+      "length_m": 34.9,
+      "accessible": true
+    },
+    {
+      "from": "A5_2_rm_1",
+      "to": "A5_3_rm_1",
+      "kind": "lift",
+      "length_m": 4.0,
+      "accessible": true
+    },
+    {
+      "from": "A5_4_rm_1",
+      "to": "A5_4_rm_2",
+      "kind": "walk",
+      "length_m": 27.5,
+      "accessible": true
+    },
+    {
+      "from": "A5_4_rm_2",
+      "to": "A5_4_rm_3",
+      "kind": "walk",
+      "length_m": 33.6,
+      "accessible": true
+    },
+    {
+      "from": "A5_4_rm_3",
+      "to": "A5_4_rm_4",
+      "kind": "walk",
+      "length_m": 25.8,
+      "accessible": true
+    },
+    {
+      "from": "A5_4_rm_4",
+      "to": "A5_4_rm_1",
+      "kind": "walk",
+      "length_m": 34.9,
+      "accessible": true
+    },
+    {
+      "from": "A5_3_rm_1",
+      "to": "A5_4_rm_1",
+      "kind": "lift",
+      "length_m": 4.0,
+      "accessible": true
+    },
+    {
+      "from": "A5_5_rm_1",
+      "to": "A5_5_rm_2",
+      "kind": "walk",
+      "length_m": 27.5,
+      "accessible": true
+    },
+    {
+      "from": "A5_5_rm_2",
+      "to": "A5_5_rm_3",
+      "kind": "walk",
+      "length_m": 33.6,
+      "accessible": true
+    },
+    {
+      "from": "A5_5_rm_3",
+      "to": "A5_5_rm_4",
+      "kind": "walk",
+      "length_m": 25.8,
+      "accessible": true
+    },
+    {
+      "from": "A5_5_rm_4",
+      "to": "A5_5_rm_1",
+      "kind": "walk",
+      "length_m": 34.9,
+      "accessible": true
+    },
+    {
+      "from": "A5_4_rm_1",
+      "to": "A5_5_rm_1",
+      "kind": "lift",
+      "length_m": 4.0,
       "accessible": true
     }
   ]
